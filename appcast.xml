@@ -4,22 +4,14 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.9.0</title>
-      <pubDate>Fri, 27 Nov 2026 15:18:55 +0000</pubDate>
-      <sparkle:version>11</sparkle:version>
-      <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
+      <title>Flux 0.9.1</title>
+      <pubDate>Sat, 28 Nov 2026 14:59:12 +0000</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>0.9.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Home</b>: Flux now opens on a briefing with today's figures, trending topics covered by several sources, your smart folders and the unread articles of the last 24 hours.</li>
-<li><b>Notifications</b> of new articles (all feeds, or a selection of folders, feeds, smart folders and keywords), with background refresh and an option to <b>keep Flux in the menu bar</b> when the window is closed.</li>
-<li><b>Summaries with Apple Intelligence</b>, on your Mac, with the Summarize button or automatically (macOS 26, Apple silicon).</li>
-<li><b>Five new themes</b> (Sepia, Dawn, Pure black, Nord, Forest), day and night themes in automatic mode, and a choice of accent color.</li>
-<li>Fix: a window resized to fill the screen (without full screen) no longer reopens with an empty band at the top.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Accueil</b> : Flux s'ouvre maintenant sur un point du jour avec les chiffres du jour, les sujets repris par plusieurs sources, tes dossiers intelligents et les non-lus des dernières 24 heures.</li>
-<li><b>Notifications</b> des nouveaux articles (tous les flux, ou une sélection de dossiers, flux, dossiers intelligents et mots-clés), avec une actualisation en arrière-plan et une option pour <b>garder Flux dans la barre des menus</b> quand la fenêtre est fermée.</li>
-<li><b>Résumés par Apple Intelligence</b>, sur ton Mac, avec le bouton Résumer ou automatiquement (macOS 26, Apple Silicon).</li>
-<li><b>Cinq nouveaux thèmes</b> (Sépia, Aube, Noir pur, Nord, Forêt), thèmes de jour et de nuit en automatique, et choix de la couleur d'accent.</li>
-<li>Correction : une fenêtre agrandie à tout l'écran (sans plein écran) ne se rouvre plus avec une bande vide en haut.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.9.0/Flux-0.9.0.dmg" type="application/octet-stream" sparkle:edSignature="gxPw9eG8TZxFsk/MTWs5qmWjNN6tj0Z7Er48q4DbU0+FCgJ0ngxL2zzcclLH4ZXIK+3nOYmhDqBDmvFYUZEoAA==" length="18716083" />
+      <description><![CDATA[<ul><li>Fix: with <b>Keep Flux in the menu bar</b> turned on, closing the window now also removes Flux from the Dock and the app switcher (⌘Tab). It comes back as soon as you reopen the window.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Correction : avec <b>Garder Flux dans la barre des menus</b>, fermer la fenêtre retire aussi Flux du Dock et du sélecteur d'apps (⌘Tab). Il y revient dès que tu rouvres la fenêtre.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.9.1/Flux-0.9.1.dmg" type="application/octet-stream" sparkle:edSignature="nWP7W1r3twqiJVW/2G8n1O4k3RAtQVPuhaNhjKf4AouM81TD3V0j33Ey7M/ENCJn9R2NKfWqVVQwgJvHj4EwBw==" length="18712634" />
     </item>
   </channel>
 </rss>
