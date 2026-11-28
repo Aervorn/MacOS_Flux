@@ -32,11 +32,15 @@ Flux is a [Tauri](https://tauri.app) app (Rust core, React interface), available
   <img src="docs/home_grid_en.png" width="800" alt="Flux main window" />
 </p>
 
-| **List with thumbnails** | **Full-width thumbnails** |
+| **Home: today's briefing** | **List with thumbnails** |
 |:---:|:---:|
-| <img src="docs/home_list_en.png" width="400" alt="List with thumbnails" /> | <img src="docs/home_grid-only_en.png" width="400" alt="Full-width thumbnails" /> |
-| **Similar articles grouped** | **Reading settings** |
-| <img src="docs/similar_articles_en.png" width="400" alt="Similar articles grouped" /> | <img src="docs/parameter_reading_en.png" width="400" alt="Reading settings" /> |
+| <img src="docs/home_briefing_en.png" width="400" alt="Home with today's briefing" /> | <img src="docs/home_list_en.png" width="400" alt="List with thumbnails" /> |
+| **Full-width thumbnails** | **Summary by Apple Intelligence** |
+| <img src="docs/home_grid-only_en.png" width="400" alt="Full-width thumbnails" /> | <img src="docs/summary_en.png" width="400" alt="Article with a summary by Apple Intelligence" /> |
+| **Similar articles grouped** | **Themes** |
+| <img src="docs/similar_articles_en.png" width="400" alt="Similar articles grouped" /> | <img src="docs/themes_en.png" width="400" alt="Appearance settings with the themes" /> |
+| **Reading settings** | **Notifications and menu bar** |
+| <img src="docs/parameter_reading_en.png" width="400" alt="Reading settings" /> | <img src="docs/notifications_en.png" width="400" alt="Notification settings" /> |
 | **Filter rules** | **iCloud sync** |
 | <img src="docs/exclusion_rules_en.png" width="400" alt="Filter rules" /> | <img src="docs/sync_en.png" width="400" alt="iCloud sync settings" /> |
 | **Reading statistics** |  |

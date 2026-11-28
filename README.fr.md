@@ -32,11 +32,15 @@ Flux est une app [Tauri](https://tauri.app) (cœur en Rust, interface en React),
   <img src="docs/home_grid_fr.png" width="800" alt="Fenêtre principale de Flux" />
 </p>
 
-| **Liste avec miniatures** | **Grille pleine largeur** |
+| **Accueil : le point du jour** | **Liste avec miniatures** |
 |:---:|:---:|
-| <img src="docs/home_list_fr.png" width="400" alt="Liste avec miniatures" /> | <img src="docs/home_grid-only_fr.png" width="400" alt="Grille pleine largeur" /> |
-| **Articles similaires regroupés** | **Réglages de lecture** |
-| <img src="docs/similar_articles_fr.png" width="400" alt="Articles similaires regroupés" /> | <img src="docs/parameter_reading_fr.png" width="400" alt="Réglages de lecture" /> |
+| <img src="docs/home_briefing_fr.png" width="400" alt="Accueil avec le point du jour" /> | <img src="docs/home_list_fr.png" width="400" alt="Liste avec miniatures" /> |
+| **Grille pleine largeur** | **Résumé par Apple Intelligence** |
+| <img src="docs/home_grid-only_fr.png" width="400" alt="Grille pleine largeur" /> | <img src="docs/summary_fr.png" width="400" alt="Article avec un résumé par Apple Intelligence" /> |
+| **Articles similaires regroupés** | **Thèmes** |
+| <img src="docs/similar_articles_fr.png" width="400" alt="Articles similaires regroupés" /> | <img src="docs/themes_fr.png" width="400" alt="Réglages d'apparence avec les thèmes" /> |
+| **Réglages de lecture** | **Notifications et barre des menus** |
+| <img src="docs/parameter_reading_fr.png" width="400" alt="Réglages de lecture" /> | <img src="docs/notifications_fr.png" width="400" alt="Réglages des notifications" /> |
 | **Règles de filtrage** | **Synchronisation iCloud** |
 | <img src="docs/exclusion_rules_fr.png" width="400" alt="Règles de filtrage" /> | <img src="docs/sync_fr.png" width="400" alt="Réglages de synchronisation iCloud" /> |
 | **Statistiques de lecture** |  |
