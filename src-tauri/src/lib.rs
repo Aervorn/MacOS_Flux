@@ -1050,7 +1050,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
-        // Avec l'option « barre des menus », fermer la fenêtre la masque seulement.
+        // Avec l'option « barre des menus », fermer la fenêtre la masque et retire Flux du Dock.
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let keep = window
@@ -1058,7 +1058,7 @@ pub fn run() {
                     .is_some_and(|s| s.keep_in_menu_bar.load(Ordering::SeqCst));
                 if window.label() == "main" && keep {
                     api.prevent_close();
-                    let _ = window.hide();
+                    notifications::hide_to_menu_bar(window.app_handle());
                 }
             }
         })

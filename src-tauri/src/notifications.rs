@@ -133,13 +133,25 @@ pub fn listen(app: &AppHandle) {
     }
 }
 
-/// Fait réapparaître la fenêtre principale (masquée, réduite ou derrière d'autres).
+/// Fait réapparaître la fenêtre principale (masquée, réduite ou derrière d'autres),
+/// avec l'icône du Dock.
 pub fn show_main(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
     }
+}
+
+/// Masque la fenêtre et retire Flux du Dock : il ne reste que l'icône de la barre des menus.
+pub fn hide_to_menu_bar(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.hide();
+    }
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 }
 
 fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {

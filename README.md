@@ -123,7 +123,7 @@ Settings › Feeds › *Prepare articles for offline reading*: after each refres
 Settings › Notifications: get notified of new articles, from all feeds or only from the folders, feeds, smart folders and title keywords you choose. Clicking a notification opens the article; more than three articles at once are grouped into a single notification, which opens Unread. Flux checks the permission macOS gives it and takes you to System Settings when notifications are turned off. An option keeps Flux in the **menu bar** when you close its window, so it keeps refreshing and notifying you; ⌘Q always quits it.
 
 - Refreshing now happens in the background, at the interval you choose, even when the window is closed.
-- **Limitations:** no notification while Flux is in front, unless you check the option for it. Articles hidden or marked as read by a filter, duplicates and articles published more than 48 hours ago don't trigger any. Without the menu bar option, notifications only come while Flux is open (its window can be minimized). These settings are specific to each Mac.
+- **Limitations:** no notification while Flux is in front, unless you check the option for it. Articles hidden or marked as read by a filter, duplicates and articles published more than 48 hours ago don't trigger any. Without the menu bar option, notifications only come while Flux is open (its window can be minimized). With the option on, closing the window also removes Flux from the Dock; a utility that manages the Dock or the menu bar (such as Vorssaint) can prevent this, quit it if Flux stays in the Dock. These settings are specific to each Mac.
 
 ### ☁️ Sync between Macs
 
@@ -197,6 +197,9 @@ Your reading history and reading times are imported too, so your statistics carr
 Flux checks for a new version at launch (or app menu › **Check for updates…**) and offers to install it. Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 0.9.1
+- Fix: with **Keep Flux in the menu bar** turned on, closing the window now also removes Flux from the Dock and the app switcher (⌘Tab). It comes back as soon as you reopen the window.
 
 ### 0.9.0
 - **Home**: Flux now opens on a briefing with today's figures, trending topics covered by several sources, your smart folders and the unread articles of the last 24 hours.

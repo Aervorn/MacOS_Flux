@@ -123,7 +123,7 @@ Réglages › Flux › *Préparer les articles pour la lecture hors ligne* : apr
 Réglages › Notifications : sois prévenu des nouveaux articles, de tous les flux ou seulement des dossiers, flux, dossiers intelligents et mots-clés du titre que tu choisis. Un clic sur une notification ouvre l'article ; au-delà de trois articles d'un coup, une seule notification les regroupe et ouvre les non-lus. Flux vérifie l'autorisation que lui donne macOS et t'amène dans les Réglages Système quand les notifications sont désactivées. Une option garde Flux dans la **barre des menus** quand tu fermes sa fenêtre : il continue alors d'actualiser et de te prévenir ; ⌘Q le quitte toujours.
 
 - L'actualisation se fait désormais en arrière-plan, au rythme choisi, même fenêtre fermée.
-- **Limites :** pas de notification quand Flux est au premier plan, sauf si tu coches l'option prévue. Les articles masqués ou marqués comme lus par un filtre, les doublons et ceux publiés il y a plus de 48 heures n'en déclenchent pas. Sans l'option de la barre des menus, les notifications n'arrivent que tant que Flux est ouvert (sa fenêtre peut être réduite). Ces réglages sont propres à chaque Mac.
+- **Limites :** pas de notification quand Flux est au premier plan, sauf si tu coches l'option prévue. Les articles masqués ou marqués comme lus par un filtre, les doublons et ceux publiés il y a plus de 48 heures n'en déclenchent pas. Sans l'option de la barre des menus, les notifications n'arrivent que tant que Flux est ouvert (sa fenêtre peut être réduite). Avec l'option, fermer la fenêtre retire aussi Flux du Dock ; un utilitaire qui gère le Dock ou la barre des menus (comme Vorssaint) peut l'en empêcher, quitte-le si Flux reste dans le Dock. Ces réglages sont propres à chaque Mac.
 
 ### ☁️ Synchronisation entre Mac
 
@@ -197,6 +197,9 @@ Ton historique et tes temps de lecture sont importés aussi : tes statistiques c
 Flux recherche une nouvelle version au lancement (ou menu de l'app › **Rechercher les mises à jour…**) et propose de l'installer. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 0.9.1
+- Correction : avec **Garder Flux dans la barre des menus**, fermer la fenêtre retire aussi Flux du Dock et du sélecteur d'apps (⌘Tab). Il y revient dès que tu rouvres la fenêtre.
 
 ### 0.9.0
 - **Accueil** : Flux s'ouvre maintenant sur un point du jour avec les chiffres du jour, les sujets repris par plusieurs sources, tes dossiers intelligents et les non-lus des dernières 24 heures.
