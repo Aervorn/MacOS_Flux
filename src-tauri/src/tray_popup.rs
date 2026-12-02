@@ -30,6 +30,10 @@ pub struct TrayPopup {
     hidden_at: Mutex<Option<Instant>>,
     /// Position et taille de l'icône au dernier clic (pixels physiques).
     anchor: Mutex<Option<Rect>>,
+    /// Un clic sur l'icône a demandé l'ouverture, en attente que l'interface soit prête.
+    /// Sans ce drapeau, l'actualisation des flux en arrière-plan (qui recharge la fenêtre masquée
+    /// puis appelle `tray_ready`) rouvrait la fenêtre toute seule.
+    show_requested: Mutex<bool>,
 }
 
 /// Délai de double-clic choisi dans Réglages Système › Souris (ou Trackpad).
@@ -84,6 +88,9 @@ pub fn on_left_click(app: &AppHandle, rect: Rect) {
         }
         // Premier clic : la fenêtre est créée masquée ; l'interface l'affichera une fois prête.
         None => {
+            if let Ok(mut requested) = state.show_requested.lock() {
+                *requested = true;
+            }
             if let Err(e) = create(app) {
                 eprintln!("barre des menus : {e}");
             }
@@ -92,6 +99,9 @@ pub fn on_left_click(app: &AppHandle, rect: Rect) {
 }
 
 pub fn hide(app: &AppHandle) {
+    if let Ok(mut requested) = app.state::<TrayPopup>().show_requested.lock() {
+        *requested = false;
+    }
     if let Some(window) = app.get_webview_window(LABEL) {
         if window.is_visible().unwrap_or(false) {
             let _ = window.hide();
@@ -103,13 +113,25 @@ pub fn hide(app: &AppHandle) {
 }
 
 /// Appelée par l'interface quand le contenu est prêt (et après un changement de hauteur).
+/// N'affiche la fenêtre que si un clic sur l'icône l'a demandé : l'interface recharge aussi les
+/// articles quand les flux sont actualisés, y compris quand la fenêtre est masquée.
 pub fn ready(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window(LABEL) {
+    let Some(window) = app.get_webview_window(LABEL) else { return };
+    if window.is_visible().unwrap_or(false) {
+        // Déjà ouverte : la hauteur a pu changer, on la replace sous l'icône.
         place(&window);
-        if !window.is_visible().unwrap_or(false) {
-            let _ = window.show();
-            let _ = window.set_focus();
-        }
+        return;
+    }
+    let requested = app
+        .state::<TrayPopup>()
+        .show_requested
+        .lock()
+        .map(|mut r| std::mem::replace(&mut *r, false))
+        .unwrap_or(false);
+    if requested {
+        place(&window);
+        let _ = window.show();
+        let _ = window.set_focus();
     }
 }
 

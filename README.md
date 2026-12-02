@@ -203,6 +203,9 @@ Flux checks for a new version at launch (or app menu › **Check for updates…*
 
 ## 📝 Changelog
 
+### 0.10.1
+- Fix: the latest articles window of the menu bar no longer opens on its own when feeds are refreshed in the background.
+
 ### 0.10.0
 - **Latest articles from the menu bar**: click the Flux icon to see the 5 most recent articles with their thumbnail and source, and open one in a click. Double-click the icon to open Flux; the menu is now on right-click.
 - **Clear search** button (✕) in the search field; Esc clears it too.

@@ -203,6 +203,9 @@ Flux recherche une nouvelle version au lancement (ou menu de l'app › **Recherc
 
 ## 📝 Historique des versions
 
+### 0.10.1
+- Correction : la fenêtre des derniers articles de la barre des menus ne s'ouvre plus toute seule quand les flux sont actualisés en arrière-plan.
+
 ### 0.10.0
 - **Derniers articles depuis la barre des menus** : un clic sur l'icône de Flux affiche les 5 articles les plus récents avec leur miniature et leur source, et en ouvre un d'un clic. Un double-clic sur l'icône ouvre Flux ; le menu passe au clic droit.
 - Bouton **Effacer la recherche** (✕) dans le champ de recherche ; Échap le vide aussi.
