@@ -1,14 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions de la fen\u00eatre principale",
+  "description": "Permissions de la fenêtre principale et de la petite fenêtre de la barre des menus",
   "windows": [
-    "main"
+    "main",
+    "tray"
   ],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",
     "dialog:default",
-    "window-state:default"
+    "window-state:default",
+    "core:window:allow-set-size"
   ]
 }

@@ -7,7 +7,8 @@ import en from "./locales/en.json";
 export type Lang = "fr" | "en";
 const STORAGE_KEY = "flux.lang";
 
-function initialLang(): Lang {
+/** Langue choisie (enregistrée), sinon celle du système. */
+export function initialLang(): Lang {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === "fr" || saved === "en") return saved;

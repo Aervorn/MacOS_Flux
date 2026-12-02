@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckCheck, Eye, EyeOff, LayoutGrid, List, Menu, PanelTop, Search, SlidersHorizontal, WifiOff } from "lucide-react";
+import { CheckCheck, Eye, EyeOff, LayoutGrid, List, Menu, PanelTop, Search, SlidersHorizontal, WifiOff, X } from "lucide-react";
 import type { ArticleLayout } from "../api";
 import styles from "./Toolbar.module.css";
 
@@ -74,7 +74,32 @@ export default function Toolbar({ title, search, onSearch, searchInTitle, search
           onChange={(e) => onSearch(e.target.value)}
           placeholder={t("toolbar.search")}
           spellCheck={false}
+          onKeyDown={(e) => {
+            // Échap vide le champ (comme la croix) ; un second Échap n'a plus rien à faire ici
+            if (e.key === "Escape" && search) {
+              e.preventDefault();
+              e.stopPropagation();
+              onSearch("");
+            }
+          }}
         />
+        {search && (
+          <button
+            type="button"
+            className={styles.clearSearch}
+            // Le bouton est dans le <label> : on évite que le clic soit renvoyé au champ, puis on y remet le curseur
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={(e) => {
+              e.preventDefault();
+              onSearch("");
+              (e.currentTarget.parentElement?.querySelector("input") as HTMLInputElement | null)?.focus();
+            }}
+            title={t("toolbar.clearSearch")}
+            aria-label={t("toolbar.clearSearch")}
+          >
+            <X size={12} strokeWidth={2.5} />
+          </button>
+        )}
       </label>
 
       <div className={styles.scope} ref={scopeRef}>

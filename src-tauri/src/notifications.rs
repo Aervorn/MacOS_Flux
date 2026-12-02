@@ -9,7 +9,7 @@ use std::sync::Mutex;
 
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuBuilder, MenuItem};
-use tauri::tray::TrayIconBuilder;
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
@@ -173,9 +173,24 @@ pub fn setup_tray(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .icon_as_template(true)
         .tooltip("Flux")
         .menu(&tray_menu(app)?)
-        .show_menu_on_left_click(true)
+        // Clic gauche : derniers articles (voir `tray_popup`) ; le menu passe au clic droit.
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                rect,
+                ..
+            } = event
+            {
+                crate::tray_popup::on_left_click(tray.app_handle(), rect);
+            }
+        })
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "tray_open" => show_main(app),
+            "tray_open" => {
+                crate::tray_popup::hide(app);
+                show_main(app);
+            }
             "tray_refresh" => {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {

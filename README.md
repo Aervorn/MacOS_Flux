@@ -67,7 +67,7 @@ Flux opens on **Home**, a briefing of what's new, with nothing to set up: today'
 
 - Three layouts, switched in the toolbar: **list** (thumbnail, source, date, title and 0 to 4 lines of the start of the article, 2 by default), **grid** (cards with the title, the number of columns adapts to the width) and **full-width grid**, where an article opens in place, with a back arrow.
 - Thumbnails come from the feed (`media:thumbnail`, `enclosure`…), from the first image of the article, or as a last resort from the page's `og:image`.
-- **Search** the articles of the current view, in the title, the body or both, **hide read articles** with one button, **mark all as read**.
+- **Search** the articles of the current view, in the title, the body or both (the ✕ button or Esc clears the field), **hide read articles** with one button, **mark all as read**.
 - Views: Home, All articles, Unread, Favorites, History, folders, feeds and tags.
 - **Keyboard:** J / K (or the arrows) move through the list, Space scrolls the article and moves on to the next one at the bottom, M toggles read, S toggles favorite, B opens the article in your browser. Also ⌘A (select all), ⌘N (add a feed), ⌘R (refresh), ⇧⌘K (mark all as read), ⌥⌘S (statistics).
 - **Multiple selection:** ⌘-click or ⇧-click to select several articles, then right-click to mark them as read, favorite them or tag them at once.
@@ -127,7 +127,8 @@ Settings › Feeds › *Prepare articles for offline reading*: after each refres
 Settings › Notifications: get notified of new articles, from all feeds or only from the folders, feeds, smart folders and title keywords you choose. Clicking a notification opens the article; more than three articles at once are grouped into a single notification, which opens Unread. Flux checks the permission macOS gives it and takes you to System Settings when notifications are turned off. An option keeps Flux in the **menu bar** when you close its window, so it keeps refreshing and notifying you; ⌘Q always quits it.
 
 - Refreshing now happens in the background, at the interval you choose, even when the window is closed.
-- **Limitations:** no notification while Flux is in front, unless you check the option for it. Articles hidden or marked as read by a filter, duplicates and articles published more than 48 hours ago don't trigger any. Without the menu bar option, notifications only come while Flux is open (its window can be minimized). With the option on, closing the window also removes Flux from the Dock; a utility that manages the Dock or the menu bar (such as Vorssaint) can prevent this, quit it if Flux stays in the Dock. These settings are specific to each Mac.
+- In the menu bar, **click** the Flux icon to see the **5 latest articles** (thumbnail, title, source) and open one in a click, **double-click** it to open Flux, **right-click** it for the menu (Open, Refresh, Quit).
+- **Limitations:** no notification while Flux is in front, unless you check the option for it. Articles hidden or marked as read by a filter, duplicates and articles published more than 48 hours ago don't trigger any. Without the menu bar option, notifications only come while Flux is open (its window can be minimized). With the option on, closing the window also removes Flux from the Dock; a utility that manages the Dock or the menu bar (such as Vorssaint) can prevent this, quit it if Flux stays in the Dock. These settings are specific to each Mac. The latest articles window shows the 5 most recent articles from all feeds, read or not (hidden articles and duplicates excluded); its number isn't configurable. Since macOS doesn't report double-clicks on menu bar icons, Flux detects them itself using your double-click speed: on a double-click, the small window briefly appears before Flux opens.
 
 ### ☁️ Sync between Macs
 
@@ -201,6 +202,10 @@ Your reading history and reading times are imported too, so your statistics carr
 Flux checks for a new version at launch (or app menu › **Check for updates…**) and offers to install it. Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 0.10.0
+- **Latest articles from the menu bar**: click the Flux icon to see the 5 most recent articles with their thumbnail and source, and open one in a click. Double-click the icon to open Flux; the menu is now on right-click.
+- **Clear search** button (✕) in the search field; Esc clears it too.
 
 ### 0.9.1
 - Fix: with **Keep Flux in the menu bar** turned on, closing the window now also removes Flux from the Dock and the app switcher (⌘Tab). It comes back as soon as you reopen the window.

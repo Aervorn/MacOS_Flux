@@ -1,6 +1,7 @@
 mod ai;
 mod notifications;
 mod pdf;
+mod tray_popup;
 mod window_frame;
 
 use std::borrow::Cow;
@@ -142,6 +143,28 @@ fn set_ui_language(app: tauri::AppHandle, state: State<'_, AppState>, lang: Stri
         notifications::relabel_tray(&app);
     }
     Ok(())
+}
+
+/// Petite fenêtre de la barre des menus : contenu prêt, on la place et on l'affiche.
+#[tauri::command]
+fn tray_ready(app: tauri::AppHandle) {
+    tray_popup::ready(&app);
+}
+
+#[tauri::command]
+fn tray_hide(app: tauri::AppHandle) {
+    tray_popup::hide(&app);
+}
+
+/// Depuis la petite fenêtre : ouvre Flux, sur l'article choisi s'il y en a un.
+#[tauri::command]
+fn tray_open(app: tauri::AppHandle, key: Option<String>) {
+    tray_popup::hide(&app);
+    notifications::show_main(&app);
+    if let Some(key) = key {
+        // Même chemin qu'un clic sur une notification
+        let _ = app.emit_to("main", "notification-open", Some(key));
+    }
 }
 
 #[tauri::command]
@@ -1046,12 +1069,20 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(StateFlags::VISIBLE | StateFlags::FULLSCREEN)
+                // La petite fenêtre de la barre des menus ne doit jamais se rouvrir toute seule
+                .with_denylist(&[tray_popup::LABEL])
                 .build(),
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         // Avec l'option « barre des menus », fermer la fenêtre la masque et retire Flux du Dock.
         .on_window_event(|window, event| {
+            // La petite fenêtre de la barre des menus se referme dès qu'on clique ailleurs
+            if let tauri::WindowEvent::Focused(false) = event {
+                if window.label() == tray_popup::LABEL {
+                    tray_popup::hide(window.app_handle());
+                }
+            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let keep = window
                     .try_state::<AppState>()
@@ -1146,6 +1177,7 @@ pub fn run() {
                 language: Mutex::new(language),
                 notifier: notifications::Notifier::default(),
             });
+            app.manage(tray_popup::TrayPopup::default());
             notifications::listen(app.handle());
             if let Err(e) = notifications::setup_tray(app.handle(), startup_prefs.menu_bar) {
                 eprintln!("barre des menus : {e}");
@@ -1231,7 +1263,10 @@ pub fn run() {
             request_notification_permission,
             open_notification_settings,
             ai_status,
-            summarize_article
+            summarize_article,
+            tray_ready,
+            tray_hide,
+            tray_open
         ])
         .build(tauri::generate_context!())
         .expect("erreur au lancement de Flux")

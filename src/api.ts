@@ -223,6 +223,8 @@ export interface ListQuery {
   hideRead: boolean;
   hideTaggedFavorites: boolean;
   sticky: string[];
+  /** Nombre maximal d'articles (aucune limite si absent). */
+  limit?: number;
 }
 
 export interface ImportReport {
@@ -392,6 +394,9 @@ export const api = {
   openNotificationSettings: () => invoke<void>("open_notification_settings"),
   aiStatus: () => invoke<AiStatus>("ai_status"),
   summarize: (text: string, lang: string) => invoke<string>("summarize_article", { text, lang }),
+  trayReady: () => invoke<void>("tray_ready"),
+  trayHide: () => invoke<void>("tray_hide"),
+  trayOpen: (key: string | null) => invoke<void>("tray_open", { key }),
   setUiLanguage: (lang: string) => invoke<void>("set_ui_language", { lang }),
   renameFeed: (url: string, name: string) => invoke<void>("rename_feed", { url, name }),
   moveFeed: (url: string, folderUid: string | null) => invoke<void>("move_feed", { url, folderUid }),

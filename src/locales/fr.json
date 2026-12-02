@@ -41,8 +41,15 @@
     "readingMinutes": "{{count}} min",
     "otherSources": "{{count}} autre(s) source(s) sur ce sujet"
   },
+  "tray": {
+    "latest": "Derniers articles",
+    "empty": "Aucun article pour l’instant.",
+    "unread": "Non lu",
+    "open": "Ouvrir Flux"
+  },
   "toolbar": {
     "search": "Rechercher",
+    "clearSearch": "Effacer la recherche",
     "hideRead": "Masquer les articles lus",
     "showRead": "Afficher les articles lus",
     "layoutList": "Liste",

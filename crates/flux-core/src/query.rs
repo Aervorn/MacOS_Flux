@@ -214,6 +214,8 @@ pub struct ListQuery {
     pub hide_tagged_favorites: bool,
     /// Clés d'articles lus à garder visibles (l'article ouvert ne disparaît pas de la liste).
     pub sticky: Vec<String>,
+    /// Nombre maximal d'articles (aucune limite si absent) : la barre des menus n'en montre que quelques-uns.
+    pub limit: Option<usize>,
 }
 
 impl Default for ListQuery {
@@ -226,6 +228,7 @@ impl Default for ListQuery {
             hide_read: false,
             hide_tagged_favorites: false,
             sticky: Vec::new(),
+            limit: None,
         }
     }
 }
@@ -361,6 +364,9 @@ pub fn list_articles(conn: &Connection, q: &ListQuery) -> Result<Vec<ArticleRow>
     let mut rows = stmt.query(params_from_iter(params.iter()))?;
     let mut out = Vec::new();
     while let Some(row) = rows.next()? {
+        if q.limit.is_some_and(|limit| out.len() >= limit) {
+            break;
+        }
         let title: String = row.get(1)?;
         if searching {
             let text: Option<String> = row.get(14)?;
@@ -465,6 +471,13 @@ mod tests {
         assert_eq!(keys(list_articles(&c, &q).unwrap()), ["e", "b", "a"]);
         let q = ListQuery { hide_read: true, ..q };
         assert_eq!(keys(list_articles(&c, &q).unwrap()), ["e", "a"]);
+    }
+
+    #[test]
+    fn limit_keeps_the_most_recent() {
+        let c = fixture();
+        let q = ListQuery { limit: Some(2), ..query(Selection::All) };
+        assert_eq!(keys(list_articles(&c, &q).unwrap()), ["e", "b"]);
     }
 
     #[test]

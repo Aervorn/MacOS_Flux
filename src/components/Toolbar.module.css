@@ -40,6 +40,26 @@
   user-select: text;
 }
 
+/* Croix qui vide la recherche (pastille ronde, comme dans les champs de recherche de macOS) */
+.clearSearch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  color: var(--pill);
+  cursor: pointer;
+}
+
+.clearSearch:hover {
+  background: var(--text-muted);
+}
+
 .segmented {
   display: flex;
   gap: 2px;
