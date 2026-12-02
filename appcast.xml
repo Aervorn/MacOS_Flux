@@ -4,14 +4,16 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.9.1</title>
-      <pubDate>Sat, 28 Nov 2026 14:59:12 +0000</pubDate>
-      <sparkle:version>12</sparkle:version>
-      <sparkle:shortVersionString>0.9.1</sparkle:shortVersionString>
+      <title>Flux 0.10.0</title>
+      <pubDate>Wed, 02 Dec 2026 10:56:03 +0000</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>0.10.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Fix: with <b>Keep Flux in the menu bar</b> turned on, closing the window now also removes Flux from the Dock and the app switcher (⌘Tab). It comes back as soon as you reopen the window.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Correction : avec <b>Garder Flux dans la barre des menus</b>, fermer la fenêtre retire aussi Flux du Dock et du sélecteur d'apps (⌘Tab). Il y revient dès que tu rouvres la fenêtre.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.9.1/Flux-0.9.1.dmg" type="application/octet-stream" sparkle:edSignature="nWP7W1r3twqiJVW/2G8n1O4k3RAtQVPuhaNhjKf4AouM81TD3V0j33Ey7M/ENCJn9R2NKfWqVVQwgJvHj4EwBw==" length="18712634" />
+      <description><![CDATA[<ul><li><b>Latest articles from the menu bar</b>: click the Flux icon to see the 5 most recent articles with their thumbnail and source, and open one in a click. Double-click the icon to open Flux; the menu is now on right-click.</li>
+<li><b>Clear search</b> button (✕) in the search field; Esc clears it too.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Derniers articles depuis la barre des menus</b> : un clic sur l'icône de Flux affiche les 5 articles les plus récents avec leur miniature et leur source, et en ouvre un d'un clic. Un double-clic sur l'icône ouvre Flux ; le menu passe au clic droit.</li>
+<li>Bouton <b>Effacer la recherche</b> (✕) dans le champ de recherche ; Échap le vide aussi.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.10.0/Flux-0.10.0.dmg" type="application/octet-stream" sparkle:edSignature="sAxzwfl+aykk0eoU1JkgC2cS2NtlqWuPwKb8ggUCxW2VHKa3UgwgSIgDrWjKJwM9oBrRu09SGCNWSxmbURpiBQ==" length="18777448" />
     </item>
   </channel>
 </rss>
