@@ -4,22 +4,16 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.11.0</title>
-      <pubDate>Sun, 06 Dec 2026 07:57:23 +0000</pubDate>
-      <sparkle:version>15</sparkle:version>
-      <sparkle:shortVersionString>0.11.0</sparkle:shortVersionString>
+      <title>Flux 0.11.1</title>
+      <pubDate>Sun, 06 Dec 2026 08:34:18 +0000</pubDate>
+      <sparkle:version>16</sparkle:version>
+      <sparkle:shortVersionString>0.11.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Launch at login</b>: a new option in Settings › Notifications. With <b>Keep Flux in the menu bar</b> on, Flux starts at login without opening its window.</li>
-<li><b>Menu bar window</b>: it now only lists <b>unread</b> articles, and a <b>right-click</b> on an article marks it as read without opening Flux.</li>
-<li><b>Dock icon</b> now follows the light / dark appearance of macOS while Flux is running (the icon of a closed app pinned in the Dock stays light).</li>
-<li>Esc, or a click in an empty area of the list, <b>deselects the article</b>: with *Hide read articles* on, you can now get the empty view after reading the last unread article.</li>
-<li>The update error message about a missing update is now translated.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Lancement à l'ouverture de session</b> : une nouvelle option dans Réglages › Notifications. Avec <b>Garder Flux dans la barre des menus</b>, Flux démarre à l'ouverture de session sans ouvrir sa fenêtre.</li>
-<li><b>Fenêtre de la barre des menus</b> : elle ne liste plus que les articles <b>non lus</b>, et un <b>clic droit</b> sur un article le marque comme lu sans ouvrir Flux.</li>
-<li><b>L'icône du Dock</b> suit maintenant l'apparence clair / sombre de macOS tant que Flux tourne (l'icône d'une app fermée et épinglée dans le Dock reste claire).</li>
-<li>Échap, ou un clic dans une zone vide de la liste, <b>désélectionne l'article</b> : avec *Masquer les articles lus*, on peut maintenant retrouver la vue vide après avoir lu le dernier non lu.</li>
-<li>Le message d'erreur de mise à jour quand il n'y a pas de mise à jour est maintenant traduit.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.11.0/Flux-0.11.0.dmg" type="application/octet-stream" sparkle:edSignature="FwGxQ4yVaUuHapbC69ANC6xJaZBpSWsAGfPOk/TT6WzP/uMWWJWIkbPBSfyfcrkQ1MQ3uX7k2A6DYQMUvD4zDg==" length="18911803" />
+      <description><![CDATA[<ul><li>Fix: with <b>Launch at login</b> on, Flux no longer starts twice at login (two icons in the menu bar): a second Flux now quits at once if one is already running.</li>
+<li>Fix: the <b>Dock icon</b> now follows the light / dark appearance of macOS (it stayed light).</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Correction : avec <b>Lancer Flux à l'ouverture de session</b>, Flux ne démarre plus deux fois à l'ouverture de session (deux icônes dans la barre des menus) : un second Flux s'arrête aussitôt si un autre tourne déjà.</li>
+<li>Correction : l'<b>icône du Dock</b> suit maintenant l'apparence clair / sombre de macOS (elle restait claire).</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.11.1/Flux-0.11.1.dmg" type="application/octet-stream" sparkle:edSignature="PIduFIsjzp3lNOLHvbkEqDnR1wunyGa1ijI/7+uBiFubrH8LCeF+Afd8igSoAJwS6FWXZ/p2u0CY/8k/eq2HAQ==" length="18920068" />
     </item>
   </channel>
 </rss>
