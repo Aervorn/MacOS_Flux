@@ -5,13 +5,13 @@
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
       <title>Flux 0.11.2</title>
-      <pubDate>Sun, 06 Dec 2026 08:41:16 +0000</pubDate>
+      <pubDate>Sun, 06 Dec 2026 08:50:06 +0000</pubDate>
       <sparkle:version>17</sparkle:version>
       <sparkle:shortVersionString>0.11.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[<ul><li>Fix: the <b>Dock icon</b> now follows the light / dark appearance of macOS 26 or later, including when Flux is closed and pinned in the Dock. It is now an Icon Composer icon with a dark variant (the previous attempt, swapping the image while running, did not work). macOS 14 and 15 keep the light icon.</li></ul>]]></description>
       <description xml:lang="fr"><![CDATA[<ul><li>Correction : l'<b>icône du Dock</b> suit maintenant l'apparence clair / sombre de macOS 26 ou plus récent, y compris quand Flux est fermé et épinglé dans le Dock. C'est désormais une icône Icon Composer avec une variante sombre (l'essai précédent, qui changeait l'image pendant l'exécution, ne marchait pas). macOS 14 et 15 gardent l'icône claire.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.11.2/Flux-0.11.2.dmg" type="application/octet-stream" sparkle:edSignature="rHxpzSWZNixMm425mZA7TV9Di8K1+4dwbuFjdzFkDSP6VuIlZ9VGuwrAFsqYcCLeEKn0NckyS4MmKqdYqXQdBg==" length="20838563" />
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.11.2/Flux-0.11.2.dmg" type="application/octet-stream" sparkle:edSignature="h3/QSUAI3zx132Bjqo62qALYTz15oChT9xVHid+w4xl4at/H/tlS8MHmd6OuE0o7S+YhlHzpwKlgbnGHN3HeDA==" length="20752429" />
     </item>
   </channel>
 </rss>
