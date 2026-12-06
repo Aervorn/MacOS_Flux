@@ -213,6 +213,15 @@ export default function App() {
     return () => off?.();
   }, [refresh]);
 
+  // Un article a été marqué comme lu depuis la petite fenêtre de la barre des menus
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    listen("articles-changed", () => refresh())
+      .then((un) => (off = un))
+      .catch(() => undefined);
+    return () => off?.();
+  }, [refresh]);
+
   // Synchro iCloud : un autre Mac a changé des choses (la liste se recharge ; les nouveaux flux
   // sont actualisés), et on resynchronise au retour dans l'app.
   const syncEnabled = prefs?.syncEnabled ?? false;
@@ -277,6 +286,17 @@ export default function App() {
     setSelectedKeys(key ? [key] : []);
     setCursorKey(key);
     anchorRef.current = key;
+  }, []);
+
+  // Échap, ou clic dans une zone vide de la liste : plus aucun article sélectionné. La liste est
+  // rechargée : avec « masquer les articles lus », l'article qu'on vient de lire (gardé à l'écran
+  // tant qu'il était ouvert) disparaît, et on retrouve la vue vide si c'était le dernier.
+  const deselect = useCallback(() => {
+    setSelectedKey(null);
+    setSelectedKeys([]);
+    setCursorKey(null);
+    anchorRef.current = null;
+    setReloadTick((n) => n + 1);
   }, []);
 
   // Un changement de vue repart sans sélection.
@@ -432,6 +452,12 @@ export default function App() {
     const grid = prefs.articleLayout !== "list";
     const stop = () => e.preventDefault();
     switch (e.key) {
+      case "Escape":
+        if (selectedKey || selectedKeys.length > 0) {
+          stop();
+          deselect();
+        }
+        return;
       case "ArrowDown":
         if (!grid) { stop(); moveCursor(1, e.shiftKey); }
         return;
@@ -625,7 +651,9 @@ export default function App() {
     try {
       await api.installUpdate(); // relance l'app en cas de succès
     } catch (e) {
-      setNotice(t("update.error", { message: String(e) }));
+      // « no-update » est un code du cœur Rust, traduit ici ; le reste vient du plugin, tel quel
+      const message = String(e) === "no-update" ? t("update.none") : String(e);
+      setNotice(t("update.error", { message }));
     }
   };
 
@@ -675,7 +703,13 @@ export default function App() {
   const listWidth = dragList ?? prefs.articleListWidth;
 
   const list = (
-    <div className={styles.scroll}>
+    <div
+      className={styles.scroll}
+      onClick={(e) => {
+        // Clic dans une zone vide (pas sur un article) : désélectionne
+        if (!(e.target as HTMLElement).closest("[data-article-key]") && (selectedKey || selectedKeys.length > 0)) deselect();
+      }}
+    >
       <ArticleList
         articles={articles}
         layout={prefs.articleLayout}

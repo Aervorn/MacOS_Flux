@@ -42,9 +42,10 @@
     "otherSources": "{{count}} other source(s) on this story"
   },
   "tray": {
-    "latest": "Latest articles",
-    "empty": "No articles yet.",
+    "latest": "Latest unread articles",
+    "empty": "Nothing unread right now.",
     "unread": "Unread",
+    "markRead": "Mark as read",
     "open": "Open Flux"
   },
   "toolbar": {
@@ -138,6 +139,9 @@
     "keywordsHelp": "Whole word, ignoring case and accents.",
     "emptySelection": "Choose at least one folder, feed, smart folder or keyword, or no notification will be sent.",
     "menuBar": "Keep Flux in the menu bar when the window is closed",
+    "launchAtLogin": "Launch Flux at login",
+    "launchAtLoginHelp": "Flux starts by itself when you log in to macOS. With the option above, it starts without opening the window: it stays in the menu bar.",
+    "launchAtLoginDev": "Only available in the installed app (not in development mode).",
     "menuBarHelp": "Flux then keeps refreshing your feeds and notifying you; click its icon to reopen the window. Without this option, it only does so while it’s open (the window can be minimized). ⌘Q always quits Flux.",
     "test": "Send a test notification",
     "testSent": "Notification sent. If nothing shows up, check System Settings › Notifications › Flux.",
@@ -403,6 +407,7 @@
     "install": "Install and restart",
     "installing": "Downloading the update… Flux will restart by itself.",
     "upToDate": "Flux is up to date (version {{version}}).",
+    "none": "no update available",
     "error": "Update failed: {{message}}"
   },
   "onboarding": {

@@ -1,4 +1,6 @@
 mod ai;
+mod autostart;
+mod dock_icon;
 mod notifications;
 mod pdf;
 mod tray_popup;
@@ -143,6 +145,18 @@ fn set_ui_language(app: tauri::AppHandle, state: State<'_, AppState>, lang: Stri
         notifications::relabel_tray(&app);
     }
     Ok(())
+}
+
+/// Lancement de Flux à l'ouverture de session (voir `autostart`).
+#[tauri::command]
+fn get_launch_at_login(app: tauri::AppHandle) -> bool {
+    autostart::enabled(&app)
+}
+
+/// Erreur « not-bundled » : Flux n'est pas lancé depuis une app (mode développement).
+#[tauri::command]
+fn set_launch_at_login(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    autostart::set(&app, enabled)
 }
 
 /// Petite fenêtre de la barre des menus : contenu prêt, on la place et on l'affiche.
@@ -1025,7 +1039,7 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
         .check()
         .await
         .map_err(|e| e.to_string())?
-        .ok_or_else(|| "aucune mise à jour disponible".to_string())?;
+        .ok_or_else(|| "no-update".to_string())?;
     update
         .download_and_install(|_, _| {}, || {})
         .await
@@ -1081,6 +1095,12 @@ pub fn run() {
             if let tauri::WindowEvent::Focused(false) = event {
                 if window.label() == tray_popup::LABEL {
                     tray_popup::hide(window.app_handle());
+                }
+            }
+            // Dock clair ou sombre selon l'apparence de macOS
+            if let tauri::WindowEvent::ThemeChanged(theme) = event {
+                if window.label() == "main" {
+                    dock_icon::apply(window.app_handle(), *theme);
                 }
             }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -1182,6 +1202,12 @@ pub fn run() {
             if let Err(e) = notifications::setup_tray(app.handle(), startup_prefs.menu_bar) {
                 eprintln!("barre des menus : {e}");
             }
+            dock_icon::apply_current(app.handle());
+            autostart::refresh(app.handle());
+            // Lancé par l'ouverture de session avec l'option « barre des menus » : pas de fenêtre
+            if autostart::launched_at_login() && startup_prefs.menu_bar {
+                notifications::hide_to_menu_bar(app.handle());
+            }
             let handle = app.handle().clone();
             std::thread::spawn(move || refresh_loop(handle));
             let handle = app.handle().clone();
@@ -1264,6 +1290,8 @@ pub fn run() {
             open_notification_settings,
             ai_status,
             summarize_article,
+            get_launch_at_login,
+            set_launch_at_login,
             tray_ready,
             tray_hide,
             tray_open

@@ -137,7 +137,11 @@ pub fn listen(app: &AppHandle) {
 /// avec l'icône du Dock.
 pub fn show_main(app: &AppHandle) {
     #[cfg(target_os = "macos")]
-    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    {
+        let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+        // Le Dock reprend l'icône qui va avec l'apparence actuelle
+        crate::dock_icon::apply_current(app);
+    }
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();

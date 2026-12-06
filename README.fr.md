@@ -67,7 +67,7 @@ Flux s'ouvre sur l'**Accueil**, un point sur les nouveautés, sans rien à régl
 
 - Trois dispositions, à choisir dans la barre d'outils : **liste** (miniature, source, date, titre et 0 à 4 lignes du début de l'article, 2 par défaut), **grille** (cartes avec le titre, le nombre de colonnes s'adapte à la largeur) et **grille pleine largeur**, où l'article s'ouvre à sa place, avec une flèche de retour.
 - Les miniatures viennent du flux (`media:thumbnail`, `enclosure`…), de la première image de l'article ou, en dernier recours, de l'`og:image` de la page.
-- **Recherche** dans les articles de la vue en cours, dans le titre, le corps ou les deux (le bouton ✕ ou Échap vide le champ), bouton pour **masquer les articles lus**, **tout marquer comme lu**.
+- **Recherche** dans les articles de la vue en cours, dans le titre, le corps ou les deux (le bouton ✕ ou Échap vide le champ), bouton pour **masquer les articles lus**, **tout marquer comme lu**. Échap, ou un clic dans une zone vide de la liste, désélectionne l'article ouvert.
 - Vues : Accueil, Tous les articles, Non lus, Favoris, Historique, dossiers, flux et tags.
 - **Clavier :** J / K (ou les flèches) pour parcourir la liste, Espace pour faire défiler l'article puis passer au suivant en bas, M pour lu / non lu, S pour favori, B pour ouvrir l'article dans ton navigateur. Aussi ⌘A (tout sélectionner), ⌘N (ajouter un flux), ⌘R (actualiser), ⇧⌘K (tout marquer comme lu), ⌥⌘S (statistiques).
 - **Sélection multiple :** ⌘-clic ou ⇧-clic pour sélectionner plusieurs articles, puis clic droit pour les marquer comme lus, les mettre en favoris ou leur ajouter un tag d'un coup.
@@ -127,8 +127,8 @@ Réglages › Flux › *Préparer les articles pour la lecture hors ligne* : apr
 Réglages › Notifications : sois prévenu des nouveaux articles, de tous les flux ou seulement des dossiers, flux, dossiers intelligents et mots-clés du titre que tu choisis. Un clic sur une notification ouvre l'article ; au-delà de trois articles d'un coup, une seule notification les regroupe et ouvre les non-lus. Flux vérifie l'autorisation que lui donne macOS et t'amène dans les Réglages Système quand les notifications sont désactivées. Une option garde Flux dans la **barre des menus** quand tu fermes sa fenêtre : il continue alors d'actualiser et de te prévenir ; ⌘Q le quitte toujours.
 
 - L'actualisation se fait désormais en arrière-plan, au rythme choisi, même fenêtre fermée.
-- Dans la barre des menus, un **clic** sur l'icône de Flux affiche les **5 derniers articles** (miniature, titre, source) et en ouvre un d'un clic, un **double-clic** ouvre Flux, un **clic droit** affiche le menu (Ouvrir, Actualiser, Quitter).
-- **Limites :** pas de notification quand Flux est au premier plan, sauf si tu coches l'option prévue. Les articles masqués ou marqués comme lus par un filtre, les doublons et ceux publiés il y a plus de 48 heures n'en déclenchent pas. Sans l'option de la barre des menus, les notifications n'arrivent que tant que Flux est ouvert (sa fenêtre peut être réduite). Avec l'option, fermer la fenêtre retire aussi Flux du Dock ; un utilitaire qui gère le Dock ou la barre des menus (comme Vorssaint) peut l'en empêcher, quitte-le si Flux reste dans le Dock. Ces réglages sont propres à chaque Mac. La fenêtre des derniers articles montre les 5 articles les plus récents de tous les flux, lus ou non (hors articles masqués et doublons) ; ce nombre n'est pas réglable. macOS ne signale pas les double-clics sur les icônes de la barre des menus : Flux les reconnaît lui-même d'après la vitesse de double-clic réglée sur le Mac, et la petite fenêtre apparaît donc un instant avant l'ouverture de Flux.
+- Dans la barre des menus, un **clic** sur l'icône de Flux affiche les **5 derniers articles non lus** (miniature, titre, source) et en ouvre un d'un clic ; un **clic droit sur un article** permet de le marquer comme lu sans ouvrir Flux. Un **double-clic** sur l'icône ouvre Flux, un **clic droit** affiche le menu (Ouvrir, Actualiser, Quitter).
+- **Limites :** pas de notification quand Flux est au premier plan, sauf si tu coches l'option prévue. Les articles masqués ou marqués comme lus par un filtre, les doublons et ceux publiés il y a plus de 48 heures n'en déclenchent pas. Sans l'option de la barre des menus, les notifications n'arrivent que tant que Flux est ouvert (sa fenêtre peut être réduite). Avec l'option, fermer la fenêtre retire aussi Flux du Dock ; un utilitaire qui gère le Dock ou la barre des menus (comme Vorssaint) peut l'en empêcher, quitte-le si Flux reste dans le Dock. Ces réglages sont propres à chaque Mac. La fenêtre des derniers articles montre les 5 articles non lus les plus récents de tous les flux (hors articles masqués et doublons) ; ce nombre n'est pas réglable. Une option de la même page **lance Flux à l'ouverture de session** (avec l'option de la barre des menus, il démarre alors sans ouvrir sa fenêtre) ; elle ne marche que dans l'app installée, et macOS peut t'indiquer qu'un élément d'arrière-plan a été ajouté. macOS ne signale pas les double-clics sur les icônes de la barre des menus : Flux les reconnaît lui-même d'après la vitesse de double-clic réglée sur le Mac, et la petite fenêtre apparaît donc un instant avant l'ouverture de Flux.
 
 ### ☁️ Synchronisation entre Mac
 
@@ -152,7 +152,7 @@ Sept thèmes : **Clair**, **Sépia** et **Aube** côté clair, **Sombre**, **Noi
 
 ### ⚙️ Réglages
 
-Apparence (sept thèmes, thèmes de jour et de nuit en automatique, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue, fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications et barre des menus, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
+Apparence (sept thèmes, thèmes de jour et de nuit en automatique, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue, fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
 
 ## 🧩 Compatibilité
 
@@ -202,6 +202,13 @@ Ton historique et tes temps de lecture sont importés aussi : tes statistiques c
 Flux recherche une nouvelle version au lancement (ou menu de l'app › **Rechercher les mises à jour…**) et propose de l'installer. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 0.11.0
+- **Lancement à l'ouverture de session** : une nouvelle option dans Réglages › Notifications. Avec **Garder Flux dans la barre des menus**, Flux démarre à l'ouverture de session sans ouvrir sa fenêtre.
+- **Fenêtre de la barre des menus** : elle ne liste plus que les articles **non lus**, et un **clic droit** sur un article le marque comme lu sans ouvrir Flux.
+- **L'icône du Dock** suit maintenant l'apparence clair / sombre de macOS tant que Flux tourne (l'icône d'une app fermée et épinglée dans le Dock reste claire).
+- Échap, ou un clic dans une zone vide de la liste, **désélectionne l'article** : avec *Masquer les articles lus*, on peut maintenant retrouver la vue vide après avoir lu le dernier non lu.
+- Le message d'erreur de mise à jour quand il n'y a pas de mise à jour est maintenant traduit.
 
 ### 0.10.1
 - Correction : la fenêtre des derniers articles de la barre des menus ne s'ouvre plus toute seule quand les flux sont actualisés en arrière-plan.

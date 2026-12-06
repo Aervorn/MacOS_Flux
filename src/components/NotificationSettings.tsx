@@ -24,6 +24,21 @@ export default function NotificationSettings({ prefs, onPrefs, feeds, folders, s
   const [keyword, setKeyword] = useState("");
   const [testResult, setTestResult] = useState<string | null>(null);
   const [permission, setPermission] = useState<NotificationPermission>("unknown");
+  const [launchAtLogin, setLaunchAtLogin] = useState(false);
+  const [launchError, setLaunchError] = useState<string | null>(null);
+
+  // Lancement à l'ouverture de session : l'état est celui de macOS (fichier de lancement), pas un réglage de la base
+  useEffect(() => {
+    api.launchAtLogin().then(setLaunchAtLogin).catch(() => undefined);
+  }, []);
+
+  const changeLaunchAtLogin = (on: boolean) => {
+    setLaunchError(null);
+    api
+      .setLaunchAtLogin(on)
+      .then(() => setLaunchAtLogin(on))
+      .catch((e) => setLaunchError(String(e) === "not-bundled" ? t("notifications.launchAtLoginDev") : String(e)));
+  };
 
   // Autorisation de macOS : au chargement, et au retour dans Flux (après un passage dans les Réglages Système)
   useEffect(() => {
@@ -179,6 +194,12 @@ export default function NotificationSettings({ prefs, onPrefs, feeds, folders, s
       <div className={styles.group}>
         {toggle(t("notifications.menuBar"), prefs.menuBar, (menuBar) => onPrefs({ menuBar }))}
         <p className={styles.help}>{t("notifications.menuBarHelp")}</p>
+      </div>
+
+      <div className={styles.group}>
+        {toggle(t("notifications.launchAtLogin"), launchAtLogin, changeLaunchAtLogin)}
+        <p className={styles.help}>{t("notifications.launchAtLoginHelp")}</p>
+        {launchError && <p className={styles.help}>{launchError}</p>}
       </div>
 
       <div className={styles.group}>

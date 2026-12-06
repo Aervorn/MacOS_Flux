@@ -42,9 +42,10 @@
     "otherSources": "{{count}} autre(s) source(s) sur ce sujet"
   },
   "tray": {
-    "latest": "Derniers articles",
-    "empty": "Aucun article pour l’instant.",
+    "latest": "Derniers articles non lus",
+    "empty": "Rien de non lu pour l’instant.",
     "unread": "Non lu",
+    "markRead": "Marquer comme lu",
     "open": "Ouvrir Flux"
   },
   "toolbar": {
@@ -138,6 +139,9 @@
     "keywordsHelp": "Mot entier, sans tenir compte des majuscules ni des accents.",
     "emptySelection": "Choisis au moins un dossier, un flux, un dossier intelligent ou un mot-clé : sinon, aucune notification.",
     "menuBar": "Garder Flux dans la barre des menus quand la fenêtre est fermée",
+    "launchAtLogin": "Lancer Flux à l’ouverture de session",
+    "launchAtLoginHelp": "Flux démarre tout seul quand tu ouvres ta session macOS. Avec l’option ci-dessus, il démarre sans ouvrir la fenêtre : il reste dans la barre des menus.",
+    "launchAtLoginDev": "Disponible seulement dans l’app installée (pas en mode développement).",
     "menuBarHelp": "Flux continue alors d’actualiser tes flux et de te prévenir ; clique sur son icône pour rouvrir la fenêtre. Sans cette option, il ne le fait que tant qu’il est ouvert (la fenêtre peut être réduite). ⌘Q quitte Flux dans tous les cas.",
     "test": "Envoyer une notification de test",
     "testSent": "Notification envoyée. Si rien n’apparaît, regarde dans Réglages Système › Notifications › Flux.",
@@ -403,6 +407,7 @@
     "install": "Installer et redémarrer",
     "installing": "Téléchargement de la mise à jour… Flux redémarrera tout seul.",
     "upToDate": "Flux est à jour (version {{version}}).",
+    "none": "aucune mise à jour disponible",
     "error": "Mise à jour impossible : {{message}}"
   },
   "onboarding": {
