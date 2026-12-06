@@ -203,6 +203,9 @@ Flux checks for a new version at launch (or app menu › **Check for updates…*
 
 ## 📝 Changelog
 
+### 0.11.3
+- Fix: **thumbnails** that were missing for some recent articles now come back. When a site publishes its image a little after the article, Flux used to try once and give up; it now retries on each refresh for 3 days (30 images at most per refresh).
+
 ### 0.11.2
 - Fix: the **Dock icon** now follows the light / dark appearance of macOS 26 or later, including when Flux is closed and pinned in the Dock. It is now an Icon Composer icon with a dark variant (the previous attempt, swapping the image while running, did not work). macOS 14 and 15 keep the light icon.
 

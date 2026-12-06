@@ -203,6 +203,9 @@ Flux recherche une nouvelle version au lancement (ou menu de l'app › **Recherc
 
 ## 📝 Historique des versions
 
+### 0.11.3
+- Correction : des **miniatures** manquaient sur certains articles récents, elles reviennent. Quand un site publie son image un peu après l'article, Flux essayait une seule fois puis abandonnait ; il réessaie maintenant à chaque actualisation pendant 3 jours (30 images au plus par actualisation).
+
 ### 0.11.2
 - Correction : l'**icône du Dock** suit maintenant l'apparence clair / sombre de macOS 26 ou plus récent, y compris quand Flux est fermé et épinglé dans le Dock. C'est désormais une icône Icon Composer avec une variante sombre (l'essai précédent, qui changeait l'image pendant l'exécution, ne marchait pas). macOS 14 et 15 gardent l'icône claire.
 

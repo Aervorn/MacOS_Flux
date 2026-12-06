@@ -268,6 +268,7 @@ pub async fn refresh_all(db: &Mutex<Connection>, prefs: &Prefs, images: &ImageDi
 
     if !offline {
         fill_images(db, &added, images).await;
+        retry_recent_images(db, images).await;
     }
     Ok(report)
 }
@@ -283,6 +284,39 @@ pub(crate) async fn fetch_to_cache(images: &ImageDirs, url: &str) -> bool {
         return false;
     }
     fs::create_dir_all(&images.own).is_ok() && fs::write(images.own.join(&name), &response.data).is_ok()
+}
+
+/// Durée pendant laquelle on réessaie de télécharger la miniature d'un article récent.
+const IMAGE_RETRY_WINDOW_SECS: f64 = 3.0 * 86_400.0;
+/// Nombre maximal d'images réessayées à chaque actualisation.
+const MAX_IMAGE_RETRIES: usize = 30;
+
+/// Réessaie les miniatures des articles récents dont l'adresse est connue mais dont l'image n'est pas
+/// dans le cache : elle n'était pas encore en ligne à l'arrivée de l'article, ou le site a mal répondu.
+/// Sans cela, `fill_images` (qui ne traite que les nouveaux articles) ne retenterait jamais.
+async fn retry_recent_images(db: &Mutex<Connection>, images: &ImageDirs) {
+    let since = feeds::now() - IMAGE_RETRY_WINDOW_SECS;
+    let candidates: Vec<String> = {
+        let Ok(conn) = lock(db) else { return };
+        let Ok(mut stmt) = conn.prepare(
+            "SELECT image_url FROM articles WHERE image_url IS NOT NULL AND published > ?1 \
+             ORDER BY published DESC LIMIT 200",
+        ) else {
+            return;
+        };
+        let Ok(rows) = stmt.query_map(rusqlite::params![since], |r| r.get::<_, String>(0)) else { return };
+        let found: Vec<String> = rows.filter_map(|r| r.ok()).collect();
+        found
+    };
+
+    let mut missing: Vec<String> = candidates.into_iter().filter(|url| !images.has(&cache_name(url))).collect();
+    missing.dedup();
+    missing.truncate(MAX_IMAGE_RETRIES);
+
+    stream::iter(missing.into_iter().map(|url| async move { fetch_to_cache(images, &url).await }))
+        .buffer_unordered(IMAGE_CONCURRENCY)
+        .collect::<Vec<bool>>()
+        .await;
 }
 
 /// og:image de la page d'un article.
