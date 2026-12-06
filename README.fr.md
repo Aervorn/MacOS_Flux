@@ -203,6 +203,9 @@ Flux recherche une nouvelle version au lancement (ou menu de l'app › **Recherc
 
 ## 📝 Historique des versions
 
+### 0.11.2
+- Correction : l'**icône du Dock** suit maintenant l'apparence clair / sombre de macOS 26 ou plus récent, y compris quand Flux est fermé et épinglé dans le Dock. C'est désormais une icône Icon Composer avec une variante sombre (l'essai précédent, qui changeait l'image pendant l'exécution, ne marchait pas). macOS 14 et 15 gardent l'icône claire.
+
 ### 0.11.1
 - Correction : avec **Lancer Flux à l'ouverture de session**, Flux ne démarre plus deux fois à l'ouverture de session (deux icônes dans la barre des menus) : un second Flux s'arrête aussitôt si un autre tourne déjà.
 - Correction : l'**icône du Dock** suit maintenant l'apparence clair / sombre de macOS (elle restait claire).

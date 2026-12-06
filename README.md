@@ -203,6 +203,9 @@ Flux checks for a new version at launch (or app menu › **Check for updates…*
 
 ## 📝 Changelog
 
+### 0.11.2
+- Fix: the **Dock icon** now follows the light / dark appearance of macOS 26 or later, including when Flux is closed and pinned in the Dock. It is now an Icon Composer icon with a dark variant (the previous attempt, swapping the image while running, did not work). macOS 14 and 15 keep the light icon.
+
 ### 0.11.1
 - Fix: with **Launch at login** on, Flux no longer starts twice at login (two icons in the menu bar): a second Flux now quits at once if one is already running.
 - Fix: the **Dock icon** now follows the light / dark appearance of macOS (it stayed light).

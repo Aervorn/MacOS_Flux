@@ -10,3 +10,7 @@ Tous sur le même canevas de 1024 × 1024, à pleine taille : ils se superposent
 | `3-onde-pale.svg` | Troisième onde, blanche | Opacité 38 % (l'onde qui s'estompe) |
 
 Pas de coins arrondis, d'ombre ni de reflet : macOS les ajoute lui-même.
+
+## Version Tauri
+
+L'icône utilisée par l'app Tauri est `src-tauri/icons/AppIcon.icon` (copie de `swift/Flux/AppIcon.icon` avec une variante sombre du fond via `fill-specializations`). Elle est déclarée dans `bundle.icon` de `src-tauri/tauri.conf.json` ; macOS 26 choisit la variante clair / sombre tout seul.

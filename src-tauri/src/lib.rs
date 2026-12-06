@@ -1,6 +1,5 @@
 mod ai;
 mod autostart;
-mod dock_icon;
 mod notifications;
 mod pdf;
 mod single_instance;
@@ -1098,12 +1097,6 @@ pub fn run() {
                     tray_popup::hide(window.app_handle());
                 }
             }
-            // Dock clair ou sombre selon l'apparence de macOS
-            if let tauri::WindowEvent::ThemeChanged(_) = event {
-                if window.label() == "main" {
-                    dock_icon::refresh(window.app_handle());
-                }
-            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let keep = window
                     .try_state::<AppState>()
@@ -1207,7 +1200,6 @@ pub fn run() {
             if let Err(e) = notifications::setup_tray(app.handle(), startup_prefs.menu_bar) {
                 eprintln!("barre des menus : {e}");
             }
-            dock_icon::start(app.handle());
             autostart::refresh(app.handle());
             // Lancé par l'ouverture de session avec l'option « barre des menus » : pas de fenêtre
             if autostart::launched_at_login() && startup_prefs.menu_bar {
