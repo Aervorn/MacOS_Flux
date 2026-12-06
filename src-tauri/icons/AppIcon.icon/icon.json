@@ -24,11 +24,43 @@
         {
           "image-name": "3-onde-pale.svg",
           "name": "3-onde-pale",
-          "opacity": 0.38
+          "opacity": 0.38,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.90088,0.66162,0.37158,1.00000",
+                  "display-p3:0.82275,0.26587,0.41479,1.00000"
+                ]
+              }
+            }
+          ]
         },
         {
           "image-name": "2-ondes.svg",
-          "name": "2-ondes"
+          "name": "2-ondes",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "display-p3:0.90088,0.66162,0.37158,1.00000",
+                  "display-p3:0.82275,0.26587,0.41479,1.00000"
+                ]
+              }
+            }
+          ]
         }
       ],
       "shadow": {
