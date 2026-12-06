@@ -203,6 +203,10 @@ Flux checks for a new version at launch (or app menu › **Check for updates…*
 
 ## 📝 Changelog
 
+### 0.11.1
+- Fix: with **Launch at login** on, Flux no longer starts twice at login (two icons in the menu bar): a second Flux now quits at once if one is already running.
+- Fix: the **Dock icon** now follows the light / dark appearance of macOS (it stayed light).
+
 ### 0.11.0
 - **Launch at login**: a new option in Settings › Notifications. With **Keep Flux in the menu bar** on, Flux starts at login without opening its window.
 - **Menu bar window**: it now only lists **unread** articles, and a **right-click** on an article marks it as read without opening Flux.

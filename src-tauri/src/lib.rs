@@ -3,6 +3,7 @@ mod autostart;
 mod dock_icon;
 mod notifications;
 mod pdf;
+mod single_instance;
 mod tray_popup;
 mod window_frame;
 
@@ -1098,9 +1099,9 @@ pub fn run() {
                 }
             }
             // Dock clair ou sombre selon l'apparence de macOS
-            if let tauri::WindowEvent::ThemeChanged(theme) = event {
+            if let tauri::WindowEvent::ThemeChanged(_) = event {
                 if window.label() == "main" {
-                    dock_icon::apply(window.app_handle(), *theme);
+                    dock_icon::refresh(window.app_handle());
                 }
             }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -1115,6 +1116,10 @@ pub fn run() {
         })
         .register_uri_scheme_protocol("flux-image", |ctx, request| serve_image(ctx, request))
         .setup(|app| {
+            // Déjà lancé (agent de lancement + réouverture de macOS au démarrage) : on laisse l'ancienne instance
+            if single_instance::older_instance_running(&app.config().identifier) {
+                std::process::exit(0);
+            }
             // Menu par défaut de macOS, mais « Tout sélectionner » (⌘A) est géré par l'interface :
             // il sélectionne les articles de la liste, ou le texte d'un champ en cours de saisie.
             {
@@ -1202,7 +1207,7 @@ pub fn run() {
             if let Err(e) = notifications::setup_tray(app.handle(), startup_prefs.menu_bar) {
                 eprintln!("barre des menus : {e}");
             }
-            dock_icon::apply_current(app.handle());
+            dock_icon::start(app.handle());
             autostart::refresh(app.handle());
             // Lancé par l'ouverture de session avec l'option « barre des menus » : pas de fenêtre
             if autostart::launched_at_login() && startup_prefs.menu_bar {

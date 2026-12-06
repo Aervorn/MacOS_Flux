@@ -203,6 +203,10 @@ Flux recherche une nouvelle version au lancement (ou menu de l'app › **Recherc
 
 ## 📝 Historique des versions
 
+### 0.11.1
+- Correction : avec **Lancer Flux à l'ouverture de session**, Flux ne démarre plus deux fois à l'ouverture de session (deux icônes dans la barre des menus) : un second Flux s'arrête aussitôt si un autre tourne déjà.
+- Correction : l'**icône du Dock** suit maintenant l'apparence clair / sombre de macOS (elle restait claire).
+
 ### 0.11.0
 - **Lancement à l'ouverture de session** : une nouvelle option dans Réglages › Notifications. Avec **Garder Flux dans la barre des menus**, Flux démarre à l'ouverture de session sans ouvrir sa fenêtre.
 - **Fenêtre de la barre des menus** : elle ne liste plus que les articles **non lus**, et un **clic droit** sur un article le marque comme lu sans ouvrir Flux.
