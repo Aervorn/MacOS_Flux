@@ -36,14 +36,14 @@ pub struct Prefs {
     pub offline_enabled: bool,
     /// Synchronisation entre Mac par iCloud Drive.
     pub sync_enabled: bool,
-    /// "system" (automatique) ou un thème : "light", "sepia", "dawn", "dark", "pureBlack",
-    /// "nord" ou "forest"
+    /// "system" (automatique), "light" ou "dark". Les anciens thèmes ("sepia", "dawn", "pureBlack",
+    /// "nord", "forest") sont ramenés à clair ou sombre par l'interface.
     pub appearance: String,
-    /// Thème de jour du mode automatique : "light", "sepia" ou "dawn".
+    /// Plus utilisé depuis la 0.12 (ancien thème de jour) ; gardé pour le format des réglages.
     pub light_theme: String,
-    /// Thème de nuit du mode automatique : "dark", "pureBlack", "nord" ou "forest".
+    /// Plus utilisé depuis la 0.12 (ancien thème de nuit) ; gardé pour le format des réglages.
     pub dark_theme: String,
-    /// "theme" (celle du thème), "blue", "violet", "pink", "red", "orange" ou "green"
+    /// Couleur d'accent : "system" (celle de macOS), "aurora", "ocean", "forest", "sunset", "rose" ou "graphite". Les anciennes valeurs ("theme", "blue"…) sont migrées par l'interface.
     pub accent: String,
     /// "list", "grid" ou "gridFull"
     pub article_layout: String,
@@ -107,7 +107,7 @@ impl Default for Prefs {
             appearance: "system".into(),
             light_theme: "light".into(),
             dark_theme: "dark".into(),
-            accent: "theme".into(),
+            accent: "system".into(),
             article_layout: "list".into(),
             article_list_width: 400.0,
             sidebar_width: 260.0,
@@ -160,7 +160,7 @@ mod tests {
         assert_eq!(p.retention_days, 14);
         assert_eq!(p.refresh_minutes, 30);
         // Réglages enregistrés avant les nouveaux thèmes
-        assert_eq!((p.light_theme.as_str(), p.dark_theme.as_str(), p.accent.as_str()), ("light", "dark", "theme"));
+        assert_eq!((p.light_theme.as_str(), p.dark_theme.as_str(), p.accent.as_str()), ("light", "dark", "system"));
         assert!(!p.notify_enabled && p.notify_all && !p.menu_bar);
     }
 }

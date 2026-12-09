@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, ChevronRight, CircleDot, FolderPlus, History, House, Inbox, Plus, RefreshCw, Star, Tag } from "lucide-react";
+import { AlertTriangle, BarChart3, ChevronDown, ChevronRight, CircleDot, FolderPlus, History, House, Inbox, Plus, RefreshCw, Settings, Star, Tag } from "lucide-react";
 import type { Selection, Sidebar as SidebarData, SidebarFeed, SidebarFolder, SidebarSmartFolder, SidebarTag } from "../api";
 import { sameSelection } from "../api";
 import Favicon from "./Favicon";
@@ -14,7 +14,11 @@ interface Props {
   onSelect: (s: Selection) => void;
   favoritesExpanded: boolean;
   onToggleFavorites: () => void;
-  footer?: React.ReactNode;
+  /** Pied de la barre latérale : statistiques, réglages, version et résumé. */
+  version: string | null;
+  onStats: () => void;
+  onSettings: () => void;
+  onCheckUpdate: () => void;
   refreshing: boolean;
   onRefresh: () => void;
   onAddFeed: () => void;
@@ -33,7 +37,7 @@ function Count({ n }: { n: number }) {
   return n > 0 ? <span className={styles.count}>{n}</span> : null;
 }
 
-export default function Sidebar({ data, selection, onSelect, favoritesExpanded, onToggleFavorites, footer, refreshing,
+export default function Sidebar({ data, selection, onSelect, favoritesExpanded, onToggleFavorites, version, onStats, onSettings, onCheckUpdate, refreshing,
   onRefresh,
   onAddFeed,
   onAddFolder,
@@ -200,6 +204,7 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
         {row({ kind: "history" }, <History size={16} />, t("sidebar.history"))}
 
         {/* Dossiers intelligents : au même niveau que « Flux » */}
+        <div className={styles.separator} role="separator" />
         <div className={styles.section}>
           <span className={styles.sectionTitle}>{t("sidebar.smartFolders")}</span>
           <button
@@ -268,7 +273,35 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
         )}
       </nav>
 
-      {footer && <div className={styles.footer}>{footer}</div>}
+      {/* Statistiques, réglages, version, puis le résumé des flux */}
+      <div className={styles.footer}>
+        <button className={`${styles.row} ${styles.footerRow}`} onClick={onStats}>
+          <span className={styles.icon}><BarChart3 size={15} strokeWidth={1.75} /></span>
+          <span className={styles.label}>{t("sidebar.stats")}</span>
+        </button>
+        <button className={`${styles.row} ${styles.footerRow}`} onClick={onSettings}>
+          <span className={styles.icon}><Settings size={15} strokeWidth={1.75} /></span>
+          <span className={styles.label}>{t("sidebar.settings")}</span>
+          <span className={styles.shortcut}>⌘,</span>
+        </button>
+        <button className={`${styles.row} ${styles.footerRow}`} onClick={onCheckUpdate} title={t("sidebar.checkUpdates")}>
+          <span className={styles.icon}><RefreshCw size={15} strokeWidth={1.75} /></span>
+          <span className={styles.label}>{t("sidebar.version")}</span>
+          <span className={styles.count}>{version ?? ""}</span>
+        </button>
+        <div className={styles.summary}>
+          <span className={styles.summaryBadge}>Fx</span>
+          <span className={styles.summaryText}>
+            <strong>{t("app.name")}</strong>
+            <span className={styles.detail}>
+              {t("sidebar.summary", {
+                feeds: (data?.feeds.length ?? 0) + (data?.folders.reduce((n, f) => n + f.feeds.length, 0) ?? 0),
+                unread: data?.unread ?? 0,
+              })}
+            </span>
+          </span>
+        </div>
+      </div>
       {ghost && (
         <div className={styles.ghost} style={{ left: ghost.x + 12, top: ghost.y + 8 }}>
           {ghost.title}

@@ -1,27 +1,43 @@
 import { describe, expect, it } from "vitest";
-import { resolveTheme, schemeOf, type ThemeChoice } from "./theme";
+import { migrateAccent, migrateAppearance } from "./theme";
 
-const auto: ThemeChoice = { appearance: "system", lightTheme: "sepia", darkTheme: "nord", accent: "theme" };
-
-describe("choix du thème", () => {
-  it("suit le thème de jour et le thème de nuit en automatique", () => {
-    expect(resolveTheme(auto, false)).toBe("sepia");
-    expect(resolveTheme(auto, true)).toBe("nord");
+describe("apparence", () => {
+  it("garde clair, sombre et automatique", () => {
+    expect(migrateAppearance("light")).toBe("light");
+    expect(migrateAppearance("dark")).toBe("dark");
+    expect(migrateAppearance("system")).toBe("system");
   });
 
-  it("garde un thème précis quelle que soit l'apparence de macOS", () => {
-    expect(resolveTheme({ ...auto, appearance: "dawn" }, true)).toBe("dawn");
-    expect(resolveTheme({ ...auto, appearance: "forest" }, false)).toBe("forest");
+  it("ramène les anciens thèmes à clair ou sombre", () => {
+    expect(migrateAppearance("sepia")).toBe("light");
+    expect(migrateAppearance("dawn")).toBe("light");
+    expect(migrateAppearance("pureBlack")).toBe("dark");
+    expect(migrateAppearance("nord")).toBe("dark");
+    expect(migrateAppearance("forest")).toBe("dark");
   });
 
-  it("retombe sur Clair ou Sombre pour une valeur inconnue", () => {
-    const odd = { ...auto, lightTheme: "?", darkTheme: "?", appearance: "?" } as unknown as ThemeChoice;
-    expect(resolveTheme(odd, false)).toBe("light");
-    expect(resolveTheme(odd, true)).toBe("dark");
+  it("retombe sur automatique pour une valeur inconnue", () => {
+    expect(migrateAppearance("?")).toBe("system");
+    expect(migrateAppearance(undefined)).toBe("system");
+  });
+});
+
+describe("couleur d'accent", () => {
+  it("garde les couleurs actuelles", () => {
+    expect(migrateAccent("ocean")).toBe("ocean");
+    expect(migrateAccent("system")).toBe("system");
   });
 
-  it("distingue les thèmes clairs des thèmes sombres", () => {
-    expect(schemeOf("sepia")).toBe("light");
-    expect(schemeOf("pureBlack")).toBe("dark");
+  it("reprend les anciennes couleurs", () => {
+    expect(migrateAccent("theme")).toBe("system");
+    expect(migrateAccent("blue")).toBe("ocean");
+    expect(migrateAccent("violet")).toBe("aurora");
+    expect(migrateAccent("pink")).toBe("rose");
+    expect(migrateAccent("orange")).toBe("sunset");
+    expect(migrateAccent("green")).toBe("forest");
+  });
+
+  it("retombe sur la couleur de macOS pour une valeur inconnue", () => {
+    expect(migrateAccent("?")).toBe("system");
   });
 });

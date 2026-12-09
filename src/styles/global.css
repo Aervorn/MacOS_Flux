@@ -14,33 +14,46 @@ body,
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font);
-  font-size: 14px;
+  font-family: var(--font-ui);
+  font-size: var(--text-m);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+  /* WebKit (la fenêtre de l'app) ne lit que la forme préfixée */
+  -webkit-user-select: none;
   user-select: none;
   cursor: default;
+  overflow: hidden;
 }
 
-button {
+button,
+input,
+textarea,
+select {
   font: inherit;
   color: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--separator) padding-box;
 }
 
 /* Impression / PDF : toujours en clair, sans les éléments d'interface. */
 @media print {
   /* sélecteur renforcé : il doit l'emporter sur le thème et sur la couleur d'accent choisie */
-  :root:root[data-theme][data-scheme] {
+  html:root:root:root {
     color-scheme: light;
     --bg: #ffffff;
-    --surface: #ffffff;
-    --surface-hover: #f0f0f0;
-    --pill: #f0f0f0;
-    --border: #dddddd;
     --text: #111111;
     --text-secondary: #444444;
-    --text-muted: #777777;
-    --accent: #1a55b8;
+    --text-tertiary: #777777;
+    --accent: #1a55b8 !important;
   }
 
   [data-noprint] {

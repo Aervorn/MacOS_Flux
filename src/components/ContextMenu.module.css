@@ -8,13 +8,14 @@
   position: fixed;
 }
 
+/* Comme Nuvora : carte sans bordure, ombre douce, lignes de 28 px */
 .menu {
   min-width: 230px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  padding: 5px;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
 }
 
 .submenu {
@@ -35,21 +36,22 @@
 .item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 9px 10px;
+  height: 28px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 14px;
+  color: var(--text);
+  font-size: var(--text-m);
   text-align: left;
   cursor: pointer;
 }
 
 .item:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .item:disabled {
@@ -58,11 +60,12 @@
 }
 
 .danger {
-  color: #f0506e;
+  color: var(--danger);
 }
 
 .danger:hover:not(:disabled) {
-  color: #f0506e;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
 }
 
 .icon {
@@ -77,11 +80,11 @@
 
 .chevron {
   flex: none;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .separator {
   height: 1px;
-  margin: 6px 4px;
+  margin: 5px 6px;
   background: var(--border);
 }

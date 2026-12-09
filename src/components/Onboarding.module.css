@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--backdrop);
 }
 
 .dialog {
@@ -14,9 +14,9 @@
   width: 520px;
   min-height: 440px;
   padding: 18px 24px 20px;
-  border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
 }
 
 .top {

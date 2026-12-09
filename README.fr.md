@@ -21,7 +21,7 @@ Flux est un lecteur RSS simple et soigné pour macOS.
 
 Tu ajoutes tes flux toi-même (pas d'annuaire, pas de compte, pas de recommandations), tu parcours les articles en liste avec miniatures ou en grille, et tu lis **l'article complet directement dans l'app**, sans ouvrir ton navigateur. Tout reste sur ton Mac.
 
-Flux est une app [Tauri](https://tauri.app) (cœur en Rust, interface en React), en français et en anglais, avec sept thèmes. Les versions jusqu'à la 0.6 étaient des apps SwiftUI natives ; ce code est conservé dans le dossier [`swift/`](swift) et au tag `swift-final`.
+Flux est une app [Tauri](https://tauri.app) (cœur en Rust, interface en React), en français et en anglais, avec une apparence claire, sombre ou automatique et sept couleurs d'accent. Les versions jusqu'à la 0.6 étaient des apps SwiftUI natives ; ce code est conservé dans le dossier [`swift/`](swift) et au tag `swift-final`.
 
 > [!NOTE]
 > **Développé avec l'aide d'une IA.** Flux est un projet perso que j'ai construit avec [Claude](https://claude.ai), l'assistant d'Anthropic : mes compétences ne m'auraient pas permis de le coder entièrement seul. J'ai défini ce que l'app devait faire, fait les choix d'interface et testé chaque version au quotidien ; Claude a écrit une grande partie du code. Autant jouer cartes sur table.
@@ -37,8 +37,8 @@ Flux est une app [Tauri](https://tauri.app) (cœur en Rust, interface en React),
 | <img src="docs/home_briefing_fr.png" width="400" alt="Accueil avec le point du jour" /> | <img src="docs/home_list_fr.png" width="400" alt="Liste avec miniatures" /> |
 | **Grille pleine largeur** | **Résumé par Apple Intelligence** |
 | <img src="docs/home_grid-only_fr.png" width="400" alt="Grille pleine largeur" /> | <img src="docs/summary_fr.png" width="400" alt="Article avec un résumé par Apple Intelligence" /> |
-| **Articles similaires regroupés** | **Thèmes** |
-| <img src="docs/similar_articles_fr.png" width="400" alt="Articles similaires regroupés" /> | <img src="docs/themes_fr.png" width="400" alt="Réglages d'apparence avec les thèmes" /> |
+| **Articles similaires regroupés** | **Apparence** |
+| <img src="docs/similar_articles_fr.png" width="400" alt="Articles similaires regroupés" /> | <img src="docs/themes_fr.png" width="400" alt="Réglages d'apparence" /> |
 | **Réglages de lecture** | **Notifications et barre des menus** |
 | <img src="docs/parameter_reading_fr.png" width="400" alt="Réglages de lecture" /> | <img src="docs/notifications_fr.png" width="400" alt="Réglages des notifications" /> |
 | **Règles de filtrage** | **Synchronisation iCloud** |
@@ -144,15 +144,15 @@ Réglages › Sauvegarde : une fois par jour, Flux stocke une copie complète de
 - **Restaurer** remplace le contenu actuel au lancement suivant ; le contenu actuel est mis de côté avant.
 - **Limite :** les sauvegardes de la version Swift ont un autre format et ne peuvent pas être restaurées ici (utilise plutôt l'import décrit plus bas).
 
-### 🎨 Thèmes
+### 🎨 Apparence
 
-Sept thèmes : **Clair**, **Sépia** et **Aube** côté clair, **Sombre**, **Noir pur**, **Nord** et **Forêt** côté sombre. En mode **Automatique**, Flux suit l'apparence de macOS avec le thème de jour et le thème de nuit de ton choix. La couleur d'accent peut être celle du thème, ou bleue, violette, rose, rouge, orange ou verte. L'impression et l'export PDF restent en clair.
+L'interface suit le même design que les autres apps de l'auteur (Nuvora, Glypho, Octopus) : une barre latérale pleine hauteur avec un pied (statistiques, réglages, version), une barre d'en-tête, des menus et des dialogues légers. **Automatique** suit macOS, y compris quand il passe du clair au sombre en cours de journée ; tu peux aussi forcer **Clair** ou **Sombre**. La couleur d'accent est celle de macOS, ou Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite. L'impression et l'export PDF restent en clair.
 
-- **Limites :** thème et couleur d'accent se règlent sur chaque Mac (pas de synchro) ; il n'y a pas d'éditeur de thème.
+- **Limites :** l'apparence et la couleur d'accent se règlent sur chaque Mac (pas de synchro) ; il n'y a pas d'éditeur de thème. Les thèmes Sépia, Aube, Noir pur, Nord et Forêt des versions précédentes n'existent plus : un ancien réglage devient Clair ou Sombre, et l'ancienne couleur d'accent la nouvelle la plus proche. Les réglages restent une fenêtre avec une liste à gauche.
 
 ### ⚙️ Réglages
 
-Apparence (sept thèmes, thèmes de jour et de nuit en automatique, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue, fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
+Apparence (automatique, clair ou sombre, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue, fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
 
 ## 🧩 Compatibilité
 
@@ -202,6 +202,13 @@ Ton historique et tes temps de lecture sont importés aussi : tes statistiques c
 Flux recherche une nouvelle version au lancement (ou menu de l'app › **Rechercher les mises à jour…**) et propose de l'installer. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 0.12.0
+- Nouveau : **nouveau look**, le même que Nuvora, Glypho et Octopus : une barre latérale pleine hauteur avec des sections en petites capitales et un trait de séparation avant les dossiers intelligents, une barre d'en-tête de 52 px, des menus et des dialogues plus plats, de nouveaux boutons et champs.
+- Nouveau : la barre latérale a un **pied** avec Statistiques, Réglages (⌘,), la version (un clic recherche les mises à jour) et un résumé de tes flux.
+- Changement : les **thèmes** sont remplacés par une apparence (Automatique, Clair ou Sombre) et une couleur d'accent (macOS, Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite). Sépia, Aube, Noir pur, Nord et Forêt disparaissent ; ton réglage actuel est converti vers le plus proche.
+- Correction : **À propos de Flux** dans le menu Flux ouvre maintenant la même fenêtre que celle du menu de l'app, au lieu du panneau standard de macOS. Le menu est aussi traduit, et a **Réglages…** (⌘,).
+- Limite : les réglages restent une fenêtre avec une liste à gauche, pas des panneaux côte à côte.
 
 ### 0.11.3
 - Correction : des **miniatures** manquaient sur certains articles récents, elles reviennent. Quand un site publie son image un peu après l'article, Flux essayait une seule fois puis abandonnait ; il réessaie maintenant à chaque actualisation pendant 3 jours (30 images au plus par actualisation).

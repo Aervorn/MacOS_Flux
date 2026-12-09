@@ -21,7 +21,7 @@ Flux is a simple, good-looking RSS reader for macOS.
 
 You add your feeds yourself (no directory, no account, no recommendations), you browse the articles as a list with thumbnails or as a grid, and you read the **full article right inside the app**, without opening your browser. Everything stays on your Mac.
 
-Flux is a [Tauri](https://tauri.app) app (Rust core, React interface), available in English and French, with seven themes. Versions up to 0.6 were native SwiftUI apps; that code is kept in the [`swift/`](swift) folder and at the `swift-final` tag.
+Flux is a [Tauri](https://tauri.app) app (Rust core, React interface), available in English and French, with a light, dark or automatic appearance and seven accent colors. Versions up to 0.6 were native SwiftUI apps; that code is kept in the [`swift/`](swift) folder and at the `swift-final` tag.
 
 > [!NOTE]
 > **Built with the help of AI.** Flux is a personal project I built with [Claude](https://claude.ai), Anthropic's AI assistant: my skills alone wouldn't have been enough to code it entirely by myself. I decided what the app should do, made the design choices and tested every version in daily use; Claude wrote a large part of the code. Just being upfront about it.
@@ -37,8 +37,8 @@ Flux is a [Tauri](https://tauri.app) app (Rust core, React interface), available
 | <img src="docs/home_briefing_en.png" width="400" alt="Home with today's briefing" /> | <img src="docs/home_list_en.png" width="400" alt="List with thumbnails" /> |
 | **Full-width thumbnails** | **Summary by Apple Intelligence** |
 | <img src="docs/home_grid-only_en.png" width="400" alt="Full-width thumbnails" /> | <img src="docs/summary_en.png" width="400" alt="Article with a summary by Apple Intelligence" /> |
-| **Similar articles grouped** | **Themes** |
-| <img src="docs/similar_articles_en.png" width="400" alt="Similar articles grouped" /> | <img src="docs/themes_en.png" width="400" alt="Appearance settings with the themes" /> |
+| **Similar articles grouped** | **Appearance** |
+| <img src="docs/similar_articles_en.png" width="400" alt="Similar articles grouped" /> | <img src="docs/themes_en.png" width="400" alt="Appearance settings" /> |
 | **Reading settings** | **Notifications and menu bar** |
 | <img src="docs/parameter_reading_en.png" width="400" alt="Reading settings" /> | <img src="docs/notifications_en.png" width="400" alt="Notification settings" /> |
 | **Filter rules** | **iCloud sync** |
@@ -144,15 +144,15 @@ Settings › Backup: once a day, Flux stores a complete copy of its database (fe
 - **Restore** replaces the current contents at the next launch; the current contents are set aside first.
 - **Limitation:** backups made by the Swift version use another format and can't be restored here (use the import described below instead).
 
-### 🎨 Themes
+### 🎨 Appearance
 
-Seven themes: **Light**, **Sepia** and **Dawn** on the light side, **Dark**, **Pure black**, **Nord** and **Forest** on the dark side. In **Automatic** mode, Flux follows the macOS appearance with the day theme and the night theme of your choice. The accent color can be the theme's own, or blue, violet, pink, red, orange or green. Printing and PDF export stay light.
+The interface follows the same design as the author's other apps (Nuvora, Glypho, Octopus): a full-height sidebar with a footer (statistics, settings, version), a header bar, light menus and dialogs. **Automatic** follows macOS, including when it switches between light and dark during the day; you can also force **Light** or **Dark**. The accent color is the one of macOS, or Aurora, Ocean, Forest, Sunset, Rose or Graphite. Printing and PDF export stay light.
 
-- **Limitations:** themes and accent color are set per Mac (not synced); there's no theme editor.
+- **Limitations:** appearance and accent color are set per Mac (not synced); there's no theme editor. The Sepia, Dawn, Pure black, Nord and Forest themes of earlier versions no longer exist: an old setting becomes Light or Dark, and the old accent the closest new color. Settings are still a window with a list on the left.
 
 ### ⚙️ Settings
 
-Appearance (seven themes, day and night themes in automatic mode, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language, refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
+Appearance (automatic, light or dark, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language, refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
 
 ## 🧩 Compatibility
 
@@ -202,6 +202,13 @@ Your reading history and reading times are imported too, so your statistics carr
 Flux checks for a new version at launch (or app menu › **Check for updates…**) and offers to install it. Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 0.12.0
+- New: **new look**, the same as Nuvora, Glypho and Octopus: a full-height sidebar with small-caps sections and a separator line before the smart folders, a 52 px header bar, flatter menus and dialogs, new buttons and fields.
+- New: the sidebar has a **footer** with Statistics, Settings (⌘,), the version (a click checks for updates) and a summary of your feeds.
+- Change: the **themes** are replaced by an appearance (Automatic, Light or Dark) and an accent color (macOS, Aurora, Ocean, Forest, Sunset, Rose or Graphite). Sepia, Dawn, Pure black, Nord and Forest are gone; your current setting is converted to the closest one.
+- Fix: **About Flux** in the Flux menu now opens the same window as the one in the app menu, instead of the standard macOS panel. The menu is also translated, and has **Settings…** (⌘,).
+- Limit: the settings are still a window with a list on the left, not side-by-side panels.
 
 ### 0.11.3
 - Fix: **thumbnails** that were missing for some recent articles now come back. When a site publishes its image a little after the article, Flux used to try once and give up; it now retries on each refresh for 3 days (30 images at most per refresh).

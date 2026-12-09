@@ -1,223 +1,119 @@
 /*
- * Jetons de design de Flux.
- * Thème sombre : mesuré sur la capture Turbo Reader (voir rapport, §14).
+ * Variables de l'interface, reprises de Nuvora (DA de décembre 2026), comme Glypho et Octopus.
+ * Toutes les couleurs passent par ici.
  *
- * Chaque palette n'est écrite qu'ici. Elle s'applique à toute l'app (data-theme sur <html>)
- * et aux vignettes des réglages (data-swatch). Le mode automatique est résolu par theme.ts,
- * qui pose le thème de jour ou de nuit choisi.
+ * Clair ou sombre : chaque couleur est écrite `light-dark(clair, sombre)` et `color-scheme` choisit, d'après
+ * le réglage « Apparence » (`data-appearance` sur <html>, posé par theme.ts). Sans choix, celle de macOS,
+ * y compris quand elle change en cours de journée. Le thème de couleur remplace `--accent`.
+ *
+ * Les anciens noms (--surface, --pill, --border, --text-muted…) sont gardés en alias tout en bas : ils
+ * pointent vers les nouvelles variables pour que les feuilles de style existantes suivent la nouvelle DA.
  */
 
-:root,
-:root[data-theme="dark"],
-[data-swatch="dark"] {
-  color-scheme: dark;
-  --bg: #0d0d0d;
-  --surface: #131313;
-  --surface-hover: #1f1f1f;
-  --pill: #1c1c1c;
-  --border: #202020;
-  --text: #ededed;
-  --text-secondary: #949494;
-  --text-muted: #666666;
-  --accent: #64a1f7;
-  --placeholder-from: #33272b;
-  --placeholder-to: #221e1d;
-}
-
-:root[data-theme="pureBlack"],
-[data-swatch="pureBlack"] {
-  color-scheme: dark;
-  --bg: #000000;
-  --surface: #000000;
-  --surface-hover: #161616;
-  --pill: #131313;
-  --border: #262626;
-  --text: #f5f5f5;
-  --text-secondary: #a3a3a3;
-  --text-muted: #767676;
-  --accent: #6cabff;
-  --placeholder-from: #2b2226;
-  --placeholder-to: #181515;
-}
-
-:root[data-theme="nord"],
-[data-swatch="nord"] {
-  color-scheme: dark;
-  --bg: #242933;
-  --surface: #2e3440;
-  --surface-hover: #3b4252;
-  --pill: #3b4252;
-  --border: #434c5e;
-  --text: #eceff4;
-  --text-secondary: #c0c8d6;
-  --text-muted: #8c96aa;
-  --accent: #88c0d0;
-  --placeholder-from: #4c566a;
-  --placeholder-to: #3b4252;
-}
-
-:root[data-theme="forest"],
-[data-swatch="forest"] {
-  color-scheme: dark;
-  --bg: #0e1512;
-  --surface: #141e19;
-  --surface-hover: #1e2c25;
-  --pill: #1b2721;
-  --border: #253329;
-  --text: #e6efe9;
-  --text-secondary: #a3b5aa;
-  --text-muted: #74887c;
-  --accent: #6fcf97;
-  --placeholder-from: #284036;
-  --placeholder-to: #1a2922;
-}
-
-:root[data-theme="light"],
-[data-swatch="light"] {
-  color-scheme: light;
-  --bg: #f5f5f5;
-  --surface: #ffffff;
-  --surface-hover: #ececec;
-  --pill: #e8e8e8;
-  --border: #e2e2e2;
-  --text: #171717;
-  --text-secondary: #5c5c5c;
-  --text-muted: #8a8a8a;
-  --accent: #2f6fdb;
-  --placeholder-from: #e6dcdf;
-  --placeholder-to: #d9d4d2;
-}
-
-:root[data-theme="sepia"],
-[data-swatch="sepia"] {
-  color-scheme: light;
-  --bg: #ebe0cc;
-  --surface: #f5ecd9;
-  --surface-hover: #eadfc7;
-  --pill: #e6dac0;
-  --border: #dccdb0;
-  --text: #3b2f20;
-  --text-secondary: #665440;
-  --text-muted: #8a765c;
-  --accent: #94521f;
-  --placeholder-from: #e2d0b0;
-  --placeholder-to: #d5c19c;
-}
-
-:root[data-theme="dawn"],
-[data-swatch="dawn"] {
-  color-scheme: light;
-  --bg: #f6f1ec;
-  --surface: #fffbf7;
-  --surface-hover: #f4ebe4;
-  --pill: #efe5dd;
-  --border: #e9ddd3;
-  --text: #2a2220;
-  --text-secondary: #655955;
-  --text-muted: #8d807a;
-  --accent: #bf4430;
-  --placeholder-from: #f3d9cf;
-  --placeholder-to: #e8c8bd;
-}
-
-/* Couleurs qui dépendent seulement du caractère clair ou sombre du thème. */
 :root {
-  /* texte posé sur un fond de couleur d'accent */
-  --on-accent: #0d0d0d;
-  --danger-text: #ff6b6b;
-  --warning-text: #f5a524;
-}
+  color-scheme: light dark;
 
-:root[data-scheme="light"] {
-  --on-accent: #ffffff;
-  --danger-text: #b3261e;
-  --warning-text: #8a5300;
-}
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-ui: var(--font-system);
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-/* Couleur d'accent choisie (sans choix : celle du thème), dans une teinte adaptée au fond. */
-:root[data-scheme="dark"][data-accent="blue"],
-[data-accent-swatch="blue"][data-scheme="dark"] {
-  --accent: #64a1f7;
-}
+  /* Tailles de texte : interface dense, petits libellés en capitales espacées */
+  --text-xs: 10.5px;
+  --text-s: 11.5px;
+  --text-m: 13px;
+  --text-l: 15px;
+  /* Espacement des libellés en capitales (« FLUX », « DOSSIERS INTELLIGENTS ») */
+  --label-tracking: 0.08em;
 
-:root[data-scheme="light"][data-accent="blue"],
-[data-accent-swatch="blue"][data-scheme="light"] {
-  --accent: #1f5fc4;
-}
-
-:root[data-scheme="dark"][data-accent="violet"],
-[data-accent-swatch="violet"][data-scheme="dark"] {
-  --accent: #b49bff;
-}
-
-:root[data-scheme="light"][data-accent="violet"],
-[data-accent-swatch="violet"][data-scheme="light"] {
-  --accent: #6d46c9;
-}
-
-:root[data-scheme="dark"][data-accent="pink"],
-[data-accent-swatch="pink"][data-scheme="dark"] {
-  --accent: #ff8cc0;
-}
-
-:root[data-scheme="light"][data-accent="pink"],
-[data-accent-swatch="pink"][data-scheme="light"] {
-  --accent: #a82766;
-}
-
-:root[data-scheme="dark"][data-accent="red"],
-[data-accent-swatch="red"][data-scheme="dark"] {
-  --accent: #ff8078;
-}
-
-:root[data-scheme="light"][data-accent="red"],
-[data-accent-swatch="red"][data-scheme="light"] {
-  --accent: #b02e25;
-}
-
-:root[data-scheme="dark"][data-accent="orange"],
-[data-accent-swatch="orange"][data-scheme="dark"] {
-  --accent: #ffa457;
-}
-
-:root[data-scheme="light"][data-accent="orange"],
-[data-accent-swatch="orange"][data-scheme="light"] {
-  --accent: #8f4706;
-}
-
-:root[data-scheme="dark"][data-accent="green"],
-[data-accent-swatch="green"][data-scheme="dark"] {
-  --accent: #6fd69a;
-}
-
-:root[data-scheme="light"][data-accent="green"],
-[data-accent-swatch="green"][data-scheme="light"] {
-  --accent: #1b6a40;
-}
-
-:root {
-  --font: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
   --radius-card: 12px;
-  --gap: 16px;
-  --sidebar-width: 260px;
-}
 
-/* Densité de la barre latérale : taille du texte, marge verticale des lignes, espace entre elles. */
-:root,
-:root[data-density="normal"] {
-  --sb-font: 14px;
+  --sidebar-width: 250px;
+  --titlebar-height: 52px;
+
+  /* Accent : couleur de macOS par défaut (thème « Couleur de macOS ») */
+  --accent: AccentColor;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --on-accent: #ffffff;
+
+  /* Fonds : tons légèrement chauds, presque blancs en clair, presque noirs en sombre */
+  --bg: light-dark(#f7f6f3, #1a1a19);
+  --bg-sidebar: light-dark(#efeeea, #151514);
+  --bg-elevated: light-dark(#ffffff, #252523);
+  --text: light-dark(#1f1f1d, #ecebe8);
+  --text-secondary: light-dark(#6b6a65, #a09f9a);
+  /* Compteurs, raccourcis, textes d'appoint */
+  --text-tertiary: light-dark(#9c9b95, #6d6c68);
+  --separator: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  --hover: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
+  /* Ligne choisie (barre latérale) : une pastille plus claire que le fond */
+  --selected: light-dark(#ffffff, #2a2a28);
+  --danger: light-dark(#d70015, #ff453a);
+  --warning: light-dark(#a35f00, #f5a524);
+  --success: light-dark(#2f9e5b, #4cc36d);
+
+  /* Petites touches de raccourcis (⌘ F) et pastilles */
+  --kbd-bg: light-dark(#ffffff, #2a2a28);
+  --kbd-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --chip-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07));
+
+  /* Cartes (panneaux des réglages) */
+  --card: light-dark(#ffffff, #232321);
+  --card-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+
+  /* Ombres : très douces */
+  --shadow-card: 0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.25));
+  --shadow-segment: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3));
+  --shadow-menu:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)),
+    0 10px 30px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.45));
+  --shadow-panel: 0 10px 24px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
+  --backdrop: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45));
+
+  /* Teintes des panneaux des réglages */
+  --settings-blue: light-dark(#1f6fd6, #4d9bff);
+  --settings-purple: light-dark(#8a3fd1, #b07cf2);
+  --settings-green: light-dark(#2a9449, #4cc36d);
+
+  /* Fond des vignettes sans image */
+  --placeholder-from: light-dark(#e6dcdf, #33272b);
+  --placeholder-to: light-dark(#d9d4d2, #221e1d);
+
+  /* Densité de la barre latérale : taille du texte, marge verticale des lignes, espace entre elles. */
+  --sb-font: var(--text-m);
   --sb-row-py: 5px;
   --sb-gap: 1px;
+
+  /* ── Anciens noms, en alias des nouvelles variables ─────────────────────── */
+  --font: var(--font-ui);
+  --gap: 0px;
+  --surface: var(--bg-elevated);
+  --surface-hover: var(--hover);
+  --pill: var(--chip-bg);
+  --border: var(--separator);
+  --text-muted: var(--text-tertiary);
+  --warning-text: var(--warning);
+  --danger-text: var(--danger);
 }
 
+/* Apparence forcée (réglages) ; sans elle, celle de macOS */
+:root[data-appearance="light"] {
+  color-scheme: light;
+}
+
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+}
+
+/* Densité de la barre latérale (réglage existant) */
 :root[data-density="compact"] {
-  --sb-font: 13px;
   --sb-row-py: 3px;
   --sb-gap: 0px;
 }
 
 :root[data-density="spacious"] {
-  --sb-font: 14px;
   --sb-row-py: 7px;
   --sb-gap: 2px;
 }

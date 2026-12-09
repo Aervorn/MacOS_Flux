@@ -21,11 +21,10 @@ export type NotificationPermission = "notDetermined" | "denied" | "authorized" |
 export type AiStatus = "available" | "unsupported" | "deviceNotEligible" | "notEnabled" | "notReady" | "unavailable";
 
 export type ArticleLayout = "list" | "grid" | "gridFull";
-export type LightTheme = "light" | "sepia" | "dawn";
-export type DarkTheme = "dark" | "pureBlack" | "nord" | "forest";
-export type ThemeId = LightTheme | DarkTheme;
-export type Appearance = "system" | ThemeId;
-export type AccentChoice = "theme" | "blue" | "violet" | "pink" | "red" | "orange" | "green";
+/** Apparence : clair, sombre ou celle de macOS. */
+export type Appearance = "system" | "light" | "dark";
+/** Couleur d'accent (celles de Nuvora). Les anciennes valeurs (« theme », « blue »…) sont migrées par `theme.ts`. */
+export type AccentChoice = "system" | "aurora" | "ocean" | "forest" | "sunset" | "rose" | "graphite";
 
 /** Miroir de `flux_core::prefs::Prefs` (clés en camelCase). */
 export interface Prefs {
@@ -52,9 +51,9 @@ export interface Prefs {
   autoMarkReadDays: number;
   offlineEnabled: boolean;
   appearance: Appearance;
-  /** Thèmes utilisés en mode automatique, selon l'apparence de macOS. */
-  lightTheme: LightTheme;
-  darkTheme: DarkTheme;
+  /** Plus utilisés depuis la 0.12 (les thèmes Sépia, Nord… ont disparu) ; gardés pour le format des réglages. */
+  lightTheme: string;
+  darkTheme: string;
   accent: AccentChoice;
   articleLayout: ArticleLayout;
   articleListWidth: number;

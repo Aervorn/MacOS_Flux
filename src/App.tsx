@@ -502,6 +502,21 @@ export default function App() {
       .catch(() => undefined);
     return () => off?.();
   }, []);
+  // Éléments du menu de macOS : « À propos de Flux » ouvre la même fenêtre que les réglages
+  useEffect(() => {
+    const offs: Array<() => void> = [];
+    let stopped = false;
+    const bind = (name: string, action: () => void) =>
+      listen(name, action)
+        .then((un) => (stopped ? un() : offs.push(un)))
+        .catch(() => undefined);
+    void bind("menu-about", () => setShowAbout(true));
+    void bind("menu-settings", () => setSettings("appearance"));
+    return () => {
+      stopped = true;
+      offs.forEach((off) => off());
+    };
+  }, []);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => onKeyRef.current(e);
     window.addEventListener("keydown", handler);
@@ -740,6 +755,10 @@ export default function App() {
         onSelect={select}
         favoritesExpanded={prefs.favoritesExpanded}
         onToggleFavorites={() => updatePrefs({ favoritesExpanded: !prefs.favoritesExpanded })}
+        version={info?.version ?? null}
+        onStats={() => setShowStats(true)}
+        onSettings={() => setSettings("appearance")}
+        onCheckUpdate={() => void checkUpdateNow()}
         refreshing={refreshing}
         onRefresh={() => void refreshFeeds(true)}
         onAddFeed={() => setShowAddFeed(true)}

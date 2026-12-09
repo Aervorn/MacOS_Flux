@@ -1,5 +1,6 @@
 mod ai;
 mod autostart;
+mod menu;
 mod notifications;
 mod pdf;
 mod single_instance;
@@ -143,6 +144,8 @@ fn set_ui_language(app: tauri::AppHandle, state: State<'_, AppState>, lang: Stri
             let _ = flux_core::db::save_setting(&conn, "uiLanguage", &lang);
         }
         notifications::relabel_tray(&app);
+        // Le menu de macOS suit la langue
+        menu::install(&app, &lang).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -1113,51 +1116,7 @@ pub fn run() {
             if single_instance::older_instance_running(&app.config().identifier) {
                 std::process::exit(0);
             }
-            // Menu par défaut de macOS, mais « Tout sélectionner » (⌘A) est géré par l'interface :
-            // il sélectionne les articles de la liste, ou le texte d'un champ en cours de saisie.
-            {
-                use tauri::menu::{MenuBuilder, MenuItem, SubmenuBuilder};
-                use tauri::Emitter;
-                // Menu construit de zéro (plutôt que modifié) : « Tout sélectionner » (⌘A) est géré
-                // par l'interface, il sélectionne les articles de la liste ou le texte d'un champ.
-                let select_all = MenuItem::with_id(app, "select_all", "Select All", true, Some("CmdOrCtrl+A"))?;
-                let app_menu = SubmenuBuilder::new(app, "Flux")
-                    .about(None)
-                    .separator()
-                    .services()
-                    .separator()
-                    .hide()
-                    .hide_others()
-                    .show_all()
-                    .separator()
-                    .quit()
-                    .build()?;
-                let edit_menu = SubmenuBuilder::new(app, "Edit")
-                    .undo()
-                    .redo()
-                    .separator()
-                    .cut()
-                    .copy()
-                    .paste()
-                    .item(&select_all)
-                    .build()?;
-                let view_menu = SubmenuBuilder::new(app, "View").fullscreen().build()?;
-                let window_menu = SubmenuBuilder::new(app, "Window")
-                    .minimize()
-                    .maximize()
-                    .separator()
-                    .close_window()
-                    .build()?;
-                let menu = MenuBuilder::new(app)
-                    .items(&[&app_menu, &edit_menu, &view_menu, &window_menu])
-                    .build()?;
-                app.set_menu(menu)?;
-                app.on_menu_event(|app, event| {
-                    if event.id().as_ref() == "select_all" {
-                        let _ = app.emit("select-all", ());
-                    }
-                });
-            }
+            // Menu construit de zéro (voir `menu.rs`) ; il est posé plus bas, quand la langue est connue
             if let Some(window) = app.get_webview_window("main") {
                 window_frame::remember(&window);
             }
@@ -1192,10 +1151,12 @@ pub fn run() {
                 // l'interface actualise au lancement ; la boucle prend le relais ensuite
                 last_refresh: Mutex::new(flux_core::feeds::now()),
                 keep_in_menu_bar: AtomicBool::new(startup_prefs.menu_bar),
-                language: Mutex::new(language),
+                language: Mutex::new(language.clone()),
                 notifier: notifications::Notifier::default(),
             });
             app.manage(tray_popup::TrayPopup::default());
+            menu::install(app.handle(), &language)?;
+            app.on_menu_event(|app, event| menu::on_event(app, event));
             notifications::listen(app.handle());
             if let Err(e) = notifications::setup_tray(app.handle(), startup_prefs.menu_bar) {
                 eprintln!("barre des menus : {e}");

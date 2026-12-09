@@ -1,10 +1,9 @@
+/* Comme Nuvora : la barre latérale et le contenu occupent toute la fenêtre, séparés par un trait fin */
 .app {
   display: grid;
   position: relative;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  gap: var(--gap);
   height: 100%;
-  padding: var(--gap);
 }
 
 .main {
@@ -12,9 +11,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -37,7 +34,7 @@
   flex: none;
   flex-direction: column;
   max-width: 60%;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--separator);
 }
 
 .detail {

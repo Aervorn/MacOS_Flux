@@ -3,31 +3,44 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  border-right: 1px solid var(--separator);
+  background: var(--bg-sidebar);
 }
 
 .titlebar {
   flex: none;
-  height: 28px;
+  height: 24px;
 }
 
+/* Les boutons rouge / jaune / vert sont à gauche, au-dessus : le nom de l'app est un petit libellé */
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 4px;
-  padding: 8px 12px 16px;
+  gap: 2px;
+  height: 32px;
+  margin-bottom: 4px;
+  padding: 0 12px 0 20px;
 }
 
 .brandName {
   flex: 1;
-  font-size: 18px;
+  font-size: var(--text-xs);
   font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
 }
 
 .headerButton {
   display: inline-flex;
-  padding: 6px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
@@ -51,6 +64,7 @@
 .nav {
   flex: 1;
   min-height: 0;
+  padding: 0 12px 12px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -68,10 +82,10 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: var(--sb-row-py, 7px) 12px;
-  font-size: var(--sb-font, 14px);
+  padding: var(--sb-row-py, 7px) 10px;
+  font-size: var(--sb-font, 13px);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: transparent;
   color: var(--text-secondary);
   text-align: left;
@@ -79,13 +93,23 @@
 }
 
 .row:hover {
-  background: var(--surface-hover);
+  background: var(--hover);
+}
+
+.footerRow {
+  color: var(--text-secondary);
 }
 
 .active,
 .active:hover {
-  background: var(--surface-hover);
+  background: var(--selected);
+  box-shadow: var(--shadow-segment);
   color: var(--text);
+}
+
+/* La vue choisie prend la couleur du thème */
+.active .icon {
+  color: var(--accent);
 }
 
 .indent {
@@ -107,11 +131,10 @@
 
 .count {
   flex: none;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--pill);
-  color: var(--text-secondary);
-  font-size: 12px;
+  padding: 0 2px;
+  color: var(--text-tertiary);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
   line-height: 20px;
 }
 
@@ -122,7 +145,7 @@
 
 .chevron {
   position: absolute;
-  right: 8px;
+  right: 6px;
   top: var(--sb-row-py, 7px);
   display: inline-flex;
   padding: 3px;
@@ -137,15 +160,22 @@
   color: var(--text);
 }
 
+.separator {
+  height: 1px;
+  margin: 8px 4px 0;
+  background: var(--separator);
+}
+
 .section {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 12px 4px;
-  font-size: 12px;
-  color: var(--text-muted);
+  padding: 14px 4px 4px 10px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-tracking);
 }
 
 .sectionTitle {
@@ -174,14 +204,78 @@
   font-size: 12px;
 }
 
+/* Pied : statistiques, réglages, version, résumé des flux (comme Glypho et Nuvora) */
 .footer {
-  padding-top: 12px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sb-gap, 1px);
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--separator);
+}
+
+.footerRow:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.shortcut {
+  flex: none;
+  font-size: var(--text-s);
+  color: var(--text-tertiary);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-l);
+  background: var(--selected);
+  box-shadow: var(--shadow-segment);
+}
+
+.summaryBadge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-m);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.summaryText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.summaryText strong {
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.detail {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .errorBadge {
   display: inline-flex;
   flex: none;
-  color: #ff9f0a;
+  color: var(--warning);
 }
 
 .block {
@@ -212,5 +306,5 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-menu);
 }

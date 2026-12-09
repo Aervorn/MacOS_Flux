@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--backdrop);
 }
 
 .dialog {
@@ -14,14 +14,15 @@
   gap: 12px;
   width: 460px;
   padding: 20px;
-  border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
 }
 
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-l);
+  font-weight: 600;
 }
 
 .help {
@@ -33,12 +34,17 @@
 }
 
 .field {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--pill);
+  padding: 6px 9px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-m);
+  background: var(--bg);
   color: var(--text);
+  outline: none;
   user-select: text;
+}
+
+.field:focus {
+  border-color: var(--accent);
 }
 
 .row {
@@ -65,20 +71,28 @@
   gap: 8px;
 }
 
+/* Boutons de Nuvora (mêmes formes que `.button` de global.css) */
 .button,
 .primary {
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-m);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-segment);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .primary {
-  border-color: var(--accent);
+  border-color: transparent;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
 }
 
 .button:disabled,
