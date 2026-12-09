@@ -4,14 +4,22 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.11.3</title>
-      <pubDate>Sun, 06 Dec 2026 12:10:21 +0000</pubDate>
-      <sparkle:version>18</sparkle:version>
-      <sparkle:shortVersionString>0.11.3</sparkle:shortVersionString>
+      <title>Flux 0.12.0</title>
+      <pubDate>Wed, 09 Dec 2026 20:34:48 +0000</pubDate>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>0.12.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Fix: <b>thumbnails</b> that were missing for some recent articles now come back. When a site publishes its image a little after the article, Flux used to try once and give up; it now retries on each refresh for 3 days (30 images at most per refresh).</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Correction : des <b>miniatures</b> manquaient sur certains articles récents, elles reviennent. Quand un site publie son image un peu après l'article, Flux essayait une seule fois puis abandonnait ; il réessaie maintenant à chaque actualisation pendant 3 jours (30 images au plus par actualisation).</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.11.3/Flux-0.11.3.dmg" type="application/octet-stream" sparkle:edSignature="XoKv5xL+QotzapOpLOQW9LrpwWzpt5s3VPxh3pl9Lyz/LoSfBeSfctTTKND8KB5uIvHaGnjP8D7Fh0g/dbE/BQ==" length="20811517" />
+      <description><![CDATA[<ul><li>New: <b>new look</b>, the same as Nuvora, Glypho and Octopus: a full-height sidebar with small-caps sections and a separator line before the smart folders, a 52 px header bar, flatter menus and dialogs, new buttons and fields.</li>
+<li>New: the sidebar has a <b>footer</b> with Statistics, Settings (⌘,), the version (a click checks for updates) and a summary of your feeds.</li>
+<li>Change: the <b>themes</b> are replaced by an appearance (Automatic, Light or Dark) and an accent color (macOS, Aurora, Ocean, Forest, Sunset, Rose or Graphite). Sepia, Dawn, Pure black, Nord and Forest are gone; your current setting is converted to the closest one.</li>
+<li>Fix: <b>About Flux</b> in the Flux menu now opens the same window as the one in the app menu, instead of the standard macOS panel. The menu is also translated, and has <b>Settings…</b> (⌘,).</li>
+<li>Limit: the settings are still a window with a list on the left, not side-by-side panels.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : <b>nouveau look</b>, le même que Nuvora, Glypho et Octopus : une barre latérale pleine hauteur avec des sections en petites capitales et un trait de séparation avant les dossiers intelligents, une barre d'en-tête de 52 px, des menus et des dialogues plus plats, de nouveaux boutons et champs.</li>
+<li>Nouveau : la barre latérale a un <b>pied</b> avec Statistiques, Réglages (⌘,), la version (un clic recherche les mises à jour) et un résumé de tes flux.</li>
+<li>Changement : les <b>thèmes</b> sont remplacés par une apparence (Automatique, Clair ou Sombre) et une couleur d'accent (macOS, Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite). Sépia, Aube, Noir pur, Nord et Forêt disparaissent ; ton réglage actuel est converti vers le plus proche.</li>
+<li>Correction : <b>À propos de Flux</b> dans le menu Flux ouvre maintenant la même fenêtre que celle du menu de l'app, au lieu du panneau standard de macOS. Le menu est aussi traduit, et a <b>Réglages…</b> (⌘,).</li>
+<li>Limite : les réglages restent une fenêtre avec une liste à gauche, pas des panneaux côte à côte.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.12.0/Flux-0.12.0.dmg" type="application/octet-stream" sparkle:edSignature="26j4RxxZgUMaxHWPTPL35qxovMAmW0oGyGWpESZ2MyJGq49Rr9WOdnprYLLBuhUu78sFQsZawQavkK+jW7/BCQ==" length="20780877" />
     </item>
   </channel>
 </rss>
