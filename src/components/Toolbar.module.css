@@ -57,13 +57,13 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
-  color: var(--pill);
+  background: color-mix(in srgb, var(--text-tertiary) 55%, transparent);
+  color: var(--chip-bg);
   cursor: pointer;
 }
 
 .clearSearch:hover {
-  background: var(--text-muted);
+  background: var(--text-tertiary);
 }
 
 .segmented {
@@ -86,7 +86,7 @@
 }
 
 .iconButton:hover {
-  background: var(--surface-hover);
+  background: var(--hover);
   color: var(--text);
 }
 
@@ -102,8 +102,8 @@
   gap: 5px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--warning-text) 18%, transparent);
-  color: var(--warning-text);
+  background: color-mix(in srgb, var(--warning) 18%, transparent);
+  color: var(--warning);
   font-size: var(--text-12);
   font-weight: 600;
 }
@@ -126,13 +126,13 @@
   padding: 10px 12px;
   border: 0;
   border-radius: var(--radius-l);
-  background: var(--surface);
+  background: var(--bg-elevated);
   box-shadow: var(--shadow-menu);
 }
 
 .scopeHeading {
   font-size: var(--text-12);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .scopeOption {

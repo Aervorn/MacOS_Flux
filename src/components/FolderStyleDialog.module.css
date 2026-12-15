@@ -8,7 +8,7 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--radius-m);
-  background: var(--pill);
+  background: var(--chip-bg);
   font-size: var(--text-l);
 }
 
@@ -53,7 +53,7 @@
   height: 36px;
   border: 1px solid transparent;
   border-radius: var(--radius-m);
-  background: var(--pill);
+  background: var(--chip-bg);
   cursor: pointer;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .cell:hover {
-  background: var(--surface-hover);
+  background: var(--hover);
 }
 
 .selected {

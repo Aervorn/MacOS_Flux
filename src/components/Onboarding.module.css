@@ -78,7 +78,7 @@
 .tips li {
   padding: 8px 12px;
   border-radius: var(--radius-m);
-  background: var(--pill);
+  background: var(--chip-bg);
 }
 
 .dots {
@@ -95,7 +95,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: var(--text-tertiary);
   opacity: 0.4;
   cursor: pointer;
 }

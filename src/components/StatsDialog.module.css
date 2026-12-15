@@ -54,7 +54,7 @@
   align-self: flex-start;
   padding: 3px;
   border-radius: 999px;
-  background: var(--pill);
+  background: var(--chip-bg);
 }
 
 .periods button {
@@ -83,7 +83,7 @@
   gap: 2px;
   padding: 10px 12px;
   border-radius: var(--radius-m);
-  background: var(--pill);
+  background: var(--chip-bg);
 }
 
 .tiles strong {
@@ -118,7 +118,7 @@
   align-items: flex-end;
   height: 100%;
   border-radius: 2px;
-  background: var(--pill);
+  background: var(--chip-bg);
 }
 
 .bar > span {
@@ -151,7 +151,7 @@
 .sourceBar {
   height: 6px;
   border-radius: 3px;
-  background: var(--pill);
+  background: var(--chip-bg);
 }
 
 .sourceBar > span {

@@ -51,7 +51,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--warning-text);
+  color: var(--warning);
 }
 
 .section {
@@ -81,14 +81,14 @@
 }
 
 .help {
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   font-size: var(--text-12);
 }
 
 .empty {
   margin: 0;
   padding: 12px;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   font-size: var(--text-m);
 }
 
@@ -101,7 +101,7 @@
 
 .smartCard {
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--separator);
   border-radius: var(--radius-card);
   background: var(--bg);
 }
@@ -134,7 +134,7 @@
 }
 
 .count {
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   font-size: var(--text-12);
   font-weight: 500;
 }

@@ -1,6 +1,5 @@
 /* Variables de l'interface : la base commune vient de aervorn-ui ; ce fichier ne garde que ce qui est propre à Flux
-   (vignettes sans image, densité de la barre latérale) et les anciens noms, en alias des variables communes
-   (--surface, --pill, --border, --text-muted…), que les feuilles de style existantes utilisent encore. */
+   (vignettes sans image, densité de la barre latérale). */
 @import "aervorn-ui/tokens.css";
 
 :root {
@@ -15,17 +14,6 @@
   --sb-font: var(--text-m);
   --sb-row-py: 5px;
   --sb-gap: 1px;
-
-  /* ── Anciens noms, en alias des nouvelles variables ─────────────────────── */
-  --font: var(--font-ui);
-  --gap: 0px;
-  --surface: var(--bg-elevated);
-  --surface-hover: var(--hover);
-  --pill: var(--chip-bg);
-  --border: var(--separator);
-  --text-muted: var(--text-tertiary);
-  --warning-text: var(--warning);
-  --danger-text: var(--danger);
 }
 
 /* Densité de la barre latérale (réglage existant) */

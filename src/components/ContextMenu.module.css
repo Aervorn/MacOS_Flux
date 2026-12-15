@@ -86,5 +86,5 @@
 .separator {
   height: 1px;
   margin: 5px 6px;
-  background: var(--border);
+  background: var(--separator);
 }

@@ -46,7 +46,7 @@
 .placeholder {
   margin: 0;
   padding: 48px 24px;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   text-align: center;
 }
 
@@ -57,14 +57,14 @@
   gap: 8px;
   padding: 12px;
   border-radius: var(--radius-card);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  border: 1px solid var(--separator);
 }
 
 .label {
   margin: 0;
   font-size: var(--text-12);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .segmented {
@@ -76,15 +76,15 @@
 .segmentActive {
   flex: 1;
   padding: 5px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--separator);
   border-radius: var(--radius-m);
-  background: var(--pill);
+  background: var(--chip-bg);
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .segmentActive {
-  background: var(--surface-hover);
+  background: var(--hover);
   color: var(--text);
   border-color: var(--accent);
 }
@@ -92,7 +92,7 @@
 .dev summary {
   cursor: pointer;
   font-size: var(--text-12);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .devButton {
@@ -100,9 +100,9 @@
   width: 100%;
   margin-top: 8px;
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--separator);
   border-radius: var(--radius-m);
-  background: var(--pill);
+  background: var(--chip-bg);
   cursor: pointer;
 }
 

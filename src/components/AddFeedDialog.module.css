@@ -61,7 +61,7 @@
 .error {
   margin: 0;
   font-size: var(--text-m);
-  color: var(--danger-text);
+  color: var(--danger);
   user-select: text;
 }
 

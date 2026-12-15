@@ -26,8 +26,8 @@ export function applyLook(prefs: Pick<Prefs, "uiFont" | "articleFont" | "sidebar
   const root = document.documentElement;
   const ui = UI_FONTS.find((f) => f.id === prefs.uiFont) ?? UI_FONTS[0];
   const article = ARTICLE_FONTS.find((f) => f.id === prefs.articleFont) ?? ARTICLE_FONTS[0];
-  root.style.setProperty("--font", ui.stack);
-  root.style.setProperty("--font-article", article.body ?? "var(--font)");
+  root.style.setProperty("--font-ui", ui.stack);
+  root.style.setProperty("--font-article", article.body ?? "var(--font-ui)");
   root.style.setProperty("--font-article-title", article.title);
   root.dataset.density = prefs.sidebarDensity;
 }

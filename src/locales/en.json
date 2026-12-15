@@ -211,7 +211,7 @@
     "forever": "Never",
     "retentionHelp": "Unread articles and favorites are always kept. Read articles stay findable in History and search until they are deleted.",
     "uiFont": "Interface font",
-    "fontSystem": "System (SF Pro)",
+    "fontSystem": "System",
     "sidebarDensity": "Sidebar density",
     "densityCompact": "Compact",
     "densityNormal": "Normal",

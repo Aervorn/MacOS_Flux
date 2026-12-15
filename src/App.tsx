@@ -760,7 +760,7 @@ export default function App() {
         value={sidebarWidth}
         min={180}
         max={420}
-        left={`calc(var(--gap) + ${sidebarWidth}px + var(--gap) / 2)`}
+        left={`${sidebarWidth}px`}
         onPreview={setDragSidebar}
         onCommit={(v) => {
           updatePrefs({ sidebarWidth: v });

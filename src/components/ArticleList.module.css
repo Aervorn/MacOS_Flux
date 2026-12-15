@@ -1,7 +1,7 @@
 .empty {
   margin: 0;
   padding: 24px;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   text-align: center;
 }
 
@@ -18,7 +18,7 @@
   gap: 12px;
   width: 100%;
   padding: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--separator);
   border-radius: var(--radius-m);
   background: transparent;
   color: inherit;
@@ -28,7 +28,7 @@
 
 .item:hover,
 .item.selected {
-  background: var(--surface-hover);
+  background: var(--hover);
 }
 
 /* La miniature suit la hauteur de la carte (méta, titre et résumé), avec 64 px au minimum. */
@@ -54,7 +54,7 @@
   gap: 7px;
   min-width: 0;
   padding: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--separator);
   border-radius: var(--radius-l);
   background: transparent;
   color: inherit;
@@ -69,7 +69,7 @@
 
 .item.selected,
 .card.selected {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--separator));
 }
 
 .cardMedia {
@@ -170,7 +170,7 @@
   gap: 8px;
   min-width: 0;
   font-size: var(--text-12);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 

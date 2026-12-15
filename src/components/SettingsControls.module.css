@@ -13,7 +13,7 @@
 .help {
   margin: 0;
   font-size: var(--text-12);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 /* Contrôle segmenté de macOS : la valeur choisie est une pastille claire sur un fond creusé */
@@ -28,7 +28,7 @@
 .segment,
 .segmentActive {
   flex: 1;
-  height: 26px;
+  min-height: 26px;
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-s);
@@ -69,7 +69,7 @@
 }
 
 .fontCard:hover {
-  background: var(--surface-hover);
+  background: var(--hover);
 }
 
 .fontCardActive {
@@ -96,7 +96,7 @@
 
 .fontDesc {
   font-size: var(--text-s);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .toggle {
