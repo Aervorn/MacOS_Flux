@@ -37,7 +37,7 @@
   align-self: stretch;
   width: 96px;
   min-height: 64px;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
 }
 
 /* --- Grille : cartes de 150 px minimum, le nombre de colonnes suit la largeur --- */
@@ -55,7 +55,7 @@
   min-width: 0;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-l);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -146,7 +146,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 4.2em;
-  font-size: 13px;
+  font-size: var(--text-m);
   line-height: 1.4;
   font-weight: 600;
 }
@@ -198,7 +198,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--text-secondary);
 }
 

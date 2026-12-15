@@ -139,7 +139,7 @@
   align-items: center;
   gap: 8px;
   padding: 3px 0;
-  font-size: 13px;
+  font-size: var(--text-m);
 }
 
 .sourceName {

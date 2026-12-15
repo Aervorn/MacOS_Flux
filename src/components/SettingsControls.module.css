@@ -6,7 +6,7 @@
 }
 
 .label {
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--text-secondary);
 }
 
@@ -90,7 +90,7 @@
 }
 
 .fontName {
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--text);
 }
 

@@ -5,7 +5,7 @@
 }
 
 .label {
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--text-secondary);
 }
 
@@ -29,7 +29,7 @@
   padding: 8px 10px;
   overflow-y: auto;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: var(--pill);
 }
 
@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--text-m);
 }
 
 .chips {
@@ -82,7 +82,7 @@
   min-width: 0;
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   outline: 0;
   background: var(--bg);
   color: var(--text);
@@ -127,11 +127,11 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--warning-text) 45%, var(--border));
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--warning-text) 10%, transparent);
 }
 
 .alert p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-m);
 }

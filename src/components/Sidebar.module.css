@@ -138,7 +138,7 @@
   display: inline-flex;
   padding: 3px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -174,7 +174,7 @@
   display: inline-flex;
   padding: 2px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -283,11 +283,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--sb-gap, 2px);
-  border-radius: 8px;
+  border-radius: var(--radius-m);
 }
 
 .dropTarget {
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   outline: 1px solid var(--accent);
   outline-offset: -1px;
@@ -300,10 +300,10 @@
   padding: 4px 10px;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--text-m);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;

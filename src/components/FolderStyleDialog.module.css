@@ -7,7 +7,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: var(--pill);
   font-size: 14px;
 }
@@ -52,7 +52,7 @@
   width: 36px;
   height: 36px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background: var(--pill);
   cursor: pointer;
 }
