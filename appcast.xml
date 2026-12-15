@@ -4,22 +4,20 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.12.0</title>
-      <pubDate>Wed, 09 Dec 2026 20:34:48 +0000</pubDate>
-      <sparkle:version>19</sparkle:version>
-      <sparkle:shortVersionString>0.12.0</sparkle:shortVersionString>
+      <title>Flux 0.13.0</title>
+      <pubDate>Tue, 15 Dec 2026 13:00:55 +0000</pubDate>
+      <sparkle:version>20</sparkle:version>
+      <sparkle:shortVersionString>0.13.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>New: <b>new look</b>, the same as Nuvora, Glypho and Octopus: a full-height sidebar with small-caps sections and a separator line before the smart folders, a 52 px header bar, flatter menus and dialogs, new buttons and fields.</li>
-<li>New: the sidebar has a <b>footer</b> with Statistics, Settings (⌘,), the version (a click checks for updates) and a summary of your feeds.</li>
-<li>Change: the <b>themes</b> are replaced by an appearance (Automatic, Light or Dark) and an accent color (macOS, Aurora, Ocean, Forest, Sunset, Rose or Graphite). Sepia, Dawn, Pure black, Nord and Forest are gone; your current setting is converted to the closest one.</li>
-<li>Fix: <b>About Flux</b> in the Flux menu now opens the same window as the one in the app menu, instead of the standard macOS panel. The menu is also translated, and has <b>Settings…</b> (⌘,).</li>
-<li>Limit: the settings are still a window with a list on the left, not side-by-side panels.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : <b>nouveau look</b>, le même que Nuvora, Glypho et Octopus : une barre latérale pleine hauteur avec des sections en petites capitales et un trait de séparation avant les dossiers intelligents, une barre d'en-tête de 52 px, des menus et des dialogues plus plats, de nouveaux boutons et champs.</li>
-<li>Nouveau : la barre latérale a un <b>pied</b> avec Statistiques, Réglages (⌘,), la version (un clic recherche les mises à jour) et un résumé de tes flux.</li>
-<li>Changement : les <b>thèmes</b> sont remplacés par une apparence (Automatique, Clair ou Sombre) et une couleur d'accent (macOS, Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite). Sépia, Aube, Noir pur, Nord et Forêt disparaissent ; ton réglage actuel est converti vers le plus proche.</li>
-<li>Correction : <b>À propos de Flux</b> dans le menu Flux ouvre maintenant la même fenêtre que celle du menu de l'app, au lieu du panneau standard de macOS. Le menu est aussi traduit, et a <b>Réglages…</b> (⌘,).</li>
-<li>Limite : les réglages restent une fenêtre avec une liste à gauche, pas des panneaux côte à côte.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.12.0/Flux-0.12.0.dmg" type="application/octet-stream" sparkle:edSignature="26j4RxxZgUMaxHWPTPL35qxovMAmW0oGyGWpESZ2MyJGq49Rr9WOdnprYLLBuhUu78sFQsZawQavkK+jW7/BCQ==" length="20780877" />
+      <description><![CDATA[<ul><li>A <b>shared look</b> with my other apps (Navloom, Nuvora, Glypho, Vestora): same buttons, windows, About box, menus and colors.</li>
+<li><b>Settings</b> are now a full screen in columns of cards (Appearance, Reading, Feeds, Filters, Notifications, Backup, Sync) instead of a window with tabs.</li>
+<li><b>Updates</b>: no window at launch anymore; the sidebar row shows a dot when a new version exists, and <b>update notes</b> show in the language of the app.</li>
+<li>Keyboard shortcuts are shown as keys (⌘ ,) in the sidebar, and confirmations appear as a short toast.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Un <b>look commun</b> avec mes autres apps (Navloom, Nuvora, Glypho, Vestora) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.</li>
+<li>Les <b>Réglages</b> deviennent un écran complet en colonnes de cartes (Apparence, Lecture, Flux, Filtres, Notifications, Sauvegarde, Synchro) au lieu d'une fenêtre à onglets.</li>
+<li><b>Mises à jour</b> : plus de fenêtre au lancement ; la ligne de la barre latérale affiche un point quand une nouvelle version existe, et les <b>notes de version</b> s'affichent dans la langue de l'app.</li>
+<li>Les raccourcis clavier s'affichent sous forme de touches (⌘ ,) dans la barre latérale, et les confirmations apparaissent dans un court message.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.13.0/Flux-0.13.0.dmg" type="application/octet-stream" sparkle:edSignature="+4c703qvjot+dCK4Urebx6Kd8MELiVNal4KqxSOsuHeocFXiGuorwCO4MpeXdKGjKkGEFGgxpwxHYRB0Fz/CBw==" length="20754512" />
     </item>
   </channel>
 </rss>
