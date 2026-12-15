@@ -1,82 +1,12 @@
-/*
- * Variables de l'interface, reprises de Nuvora (DA de décembre 2026), comme Glypho et Octopus.
- * Toutes les couleurs passent par ici.
- *
- * Clair ou sombre : chaque couleur est écrite `light-dark(clair, sombre)` et `color-scheme` choisit, d'après
- * le réglage « Apparence » (`data-appearance` sur <html>, posé par theme.ts). Sans choix, celle de macOS,
- * y compris quand elle change en cours de journée. Le thème de couleur remplace `--accent`.
- *
- * Les anciens noms (--surface, --pill, --border, --text-muted…) sont gardés en alias tout en bas : ils
- * pointent vers les nouvelles variables pour que les feuilles de style existantes suivent la nouvelle DA.
- */
+/* Variables de l'interface : la base commune vient de aervorn-ui ; ce fichier ne garde que ce qui est propre à Flux
+   (vignettes sans image, densité de la barre latérale) et les anciens noms, en alias des variables communes
+   (--surface, --pill, --border, --text-muted…), que les feuilles de style existantes utilisent encore. */
+@import "aervorn-ui/tokens.css";
 
 :root {
-  color-scheme: light dark;
-
-  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-  --font-ui: var(--font-system);
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-
-  /* Tailles de texte : interface dense, petits libellés en capitales espacées */
-  --text-xs: 10.5px;
-  --text-s: 11.5px;
-  --text-m: 13px;
-  --text-l: 15px;
-  /* Espacement des libellés en capitales (« FLUX », « DOSSIERS INTELLIGENTS ») */
-  --label-tracking: 0.08em;
-
-  --radius-s: 6px;
-  --radius-m: 8px;
-  --radius-l: 12px;
+  /* Écarts avec aervorn-ui, à résorber un jour */
   --radius-card: 12px;
-  --radius-container: 14px;
-
-  --sidebar-width: 250px;
-  --titlebar-height: 52px;
-
-  /* Accent : couleur de macOS par défaut (thème « Couleur de macOS ») */
-  --accent: AccentColor;
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-  --on-accent: #ffffff;
-
-  /* Fonds : tons légèrement chauds, presque blancs en clair, presque noirs en sombre */
-  --bg: light-dark(#f7f6f3, #1a1a19);
-  --bg-sidebar: light-dark(#efeeea, #151514);
-  --bg-elevated: light-dark(#ffffff, #252523);
-  --text: light-dark(#1f1f1d, #ecebe8);
-  --text-secondary: light-dark(#6b6a65, #a09f9a);
-  /* Compteurs, raccourcis, textes d'appoint */
-  --text-tertiary: light-dark(#9c9b95, #6d6c68);
-  --separator: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
-  --hover: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
-  /* Ligne choisie (barre latérale) : une pastille plus claire que le fond */
-  --selected: light-dark(#ffffff, #2a2a28);
-  --danger: light-dark(#d70015, #ff453a);
-  --warning: light-dark(#a35f00, #f5a524);
-  --success: light-dark(#2f9e5b, #4cc36d);
-
-  /* Petites touches de raccourcis (⌘ F) et pastilles */
-  --kbd-bg: light-dark(#ffffff, #2a2a28);
-  --kbd-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
-  --chip-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07));
-
-  /* Cartes (panneaux des réglages) */
-  --card: light-dark(#ffffff, #232321);
-  --card-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
-
-  /* Ombres : très douces */
-  --shadow-card: 0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.25));
-  --shadow-segment: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3));
-  --shadow-menu:
-    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)),
-    0 10px 30px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.45));
-  --shadow-panel: 0 10px 24px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
   --backdrop: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45));
-
-  /* Teintes des panneaux des réglages */
-  --settings-blue: light-dark(#1f6fd6, #4d9bff);
-  --settings-purple: light-dark(#8a3fd1, #b07cf2);
-  --settings-green: light-dark(#2a9449, #4cc36d);
 
   /* Fond des vignettes sans image */
   --placeholder-from: light-dark(#e6dcdf, #33272b);
@@ -97,15 +27,6 @@
   --text-muted: var(--text-tertiary);
   --warning-text: var(--warning);
   --danger-text: var(--danger);
-}
-
-/* Apparence forcée (réglages) ; sans elle, celle de macOS */
-:root[data-appearance="light"] {
-  color-scheme: light;
-}
-
-:root[data-appearance="dark"] {
-  color-scheme: dark;
 }
 
 /* Densité de la barre latérale (réglage existant) */

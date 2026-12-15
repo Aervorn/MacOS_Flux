@@ -1,4 +1,4 @@
-import { notesFor, parseNotes } from "../notes";
+import { notesFor, parseNotes } from "aervorn-ui";
 import styles from "./UpdateNotes.module.css";
 
 /** Notes de version d'une mise à jour, dans la langue de l'interface (format partagé par les 5 apps). */
