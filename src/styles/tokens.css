@@ -4,10 +4,6 @@
 @import "aervorn-ui/tokens.css";
 
 :root {
-  /* Écarts avec aervorn-ui, à résorber un jour */
-  --radius-card: 12px;
-  --backdrop: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45));
-
   /* Fond des vignettes sans image */
   --placeholder-from: light-dark(#e6dcdf, #33272b);
   --placeholder-to: light-dark(#d9d4d2, #221e1d);
