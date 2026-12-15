@@ -279,6 +279,17 @@ fn open_url(url: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Affiche le dossier des données de Flux dans le Finder.
+#[tauri::command]
+fn reveal_data_folder(state: State<'_, AppState>) -> Result<(), String> {
+    let dir = state.db_path.parent().ok_or("dossier de données introuvable")?;
+    std::process::Command::new("open")
+        .arg(dir)
+        .status()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn set_read(state: State<'_, AppState>, keys: Vec<String>, read: bool) -> Result<(), String> {
     let conn = lock(&state)?;
@@ -1016,6 +1027,9 @@ fn import_swift_data(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
 #[serde(rename_all = "camelCase")]
 struct UpdateInfo {
     version: String,
+    /// Notes de version, en anglais et en français (sections `<!-- lang:xx -->`) : l'interface
+    /// affiche celles de la langue choisie.
+    notes: String,
 }
 
 /// Cherche une mise à jour (fichier `latest.json` de la dernière release GitHub).
@@ -1028,7 +1042,7 @@ async fn check_update(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, Strin
         .check()
         .await
         .map_err(|e| e.to_string())?;
-    Ok(update.map(|u| UpdateInfo { version: u.version }))
+    Ok(update.map(|u| UpdateInfo { version: u.version, notes: u.body.unwrap_or_default() }))
 }
 
 /// Télécharge et installe la mise à jour (signature vérifiée avec la clé publique de
@@ -1184,6 +1198,7 @@ pub fn run() {
             fetch_page,
             save_full_html,
             open_url,
+            reveal_data_folder,
             set_read,
             mark_all_read,
             set_starred,

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type OfflineInfo, type Prefs } from "../api";
 import { countPending, onOfflineProgress, prepareOffline, type OfflineProgress } from "../offline";
-import styles from "./SettingsDialog.module.css";
+import styles from "./SettingsControls.module.css";
 
 interface Props {
   prefs: Prefs;

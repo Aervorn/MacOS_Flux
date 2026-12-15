@@ -4,7 +4,8 @@ import { ask } from "@tauri-apps/plugin-dialog";
 import { api, type BackupInfo, type Prefs } from "../api";
 import { formatPublished } from "../format";
 import Select from "./Select";
-import styles from "./SettingsDialog.module.css";
+import { errorMessage } from "../errors";
+import styles from "./SettingsControls.module.css";
 
 interface Props {
   prefs: Prefs;
@@ -70,7 +71,7 @@ export default function BackupSection({ prefs, onPrefs }: Props) {
         else setNotice(t("backup.relaunchManually"));
       }
     } catch (e) {
-      setNotice(String(e));
+      setNotice(errorMessage(e, t));
     } finally {
       setBusy(false);
       void load();

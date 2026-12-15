@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Prefs, type SyncStatus } from "../api";
 import { formatPublished } from "../format";
-import styles from "./SettingsDialog.module.css";
+import styles from "./SettingsControls.module.css";
 
 interface Props {
   prefs: Prefs;

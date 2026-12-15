@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import i18next from "i18next";
-import { api, sameSelection } from "./api";
+import { api, sameSelection, updatesEnabled } from "./api";
 import type { AppInfo, ArticleRow, Prefs, Selection, Sidebar as SidebarData } from "./api";
 import { hasSavedLang, setLang } from "./i18n";
 import { errorMessage } from "./errors";
@@ -12,10 +12,12 @@ import ArticleList from "./components/ArticleList";
 import Resizer from "./components/Resizer";
 import Sidebar from "./components/Sidebar";
 import AddFeedDialog from "./components/AddFeedDialog";
-import SettingsDialog, { type Section } from "./components/SettingsDialog";
+import SettingsScreen, { type Section } from "./components/SettingsScreen";
 import ContextMenu, { type MenuItem } from "./components/ContextMenu";
 import { BarChart3, Compass, Download, Info, RefreshCw, Settings, SlidersHorizontal, Upload } from "lucide-react";
 import { ConfirmDialog, InfoDialog, PromptDialog } from "./components/Dialogs";
+import { UpdateNotes } from "./components/UpdateNotes";
+import { Toaster, showToast } from "./components/Toast";
 import FolderStyleDialog from "./components/FolderStyleDialog";
 import SmartFolderDialog from "./components/SmartFolderDialog";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
@@ -30,7 +32,7 @@ import { prepareOffline } from "./offline";
 import styles from "./App.module.css";
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [sidebar, setSidebar] = useState<SidebarData | null>(null);
   const [selection, setSelection] = useState<Selection>({ kind: "home" }); // l'accueil au lancement
@@ -48,13 +50,20 @@ export default function App() {
   const [showStats, setShowStats] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [update, setUpdate] = useState<string | null>(null);
+  const [updateNotes, setUpdateNotes] = useState("");
+  // La fenêtre de mise à jour ne s'ouvre que sur demande ; au lancement, seule la barre latérale l'indique.
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [upToDate, setUpToDate] = useState(false);
   const [swiftImport, setSwiftImport] = useState<{ available: boolean; dismissed: boolean }>({ available: false, dismissed: false });
   const [refreshing, setRefreshing] = useState(false);
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
   const [settings, setSettings] = useState<Section | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Messages brefs (erreur d'une action, confirmation) : un toast, pas une fenêtre
+  const setNotice = (message: string | null) => {
+    if (message) showToast(message);
+  };
 
   // La clé sélectionnée sert à garder l'article visible à la prochaine requête, sans la relancer.
   const selectedKeyRef = useRef<string | null>(null);
@@ -71,12 +80,12 @@ export default function App() {
 
   useEffect(() => {
     api.appInfo().then(setInfo).catch(() => setInfo(null)); // hors Tauri (navigateur seul), on ignore
-    api.checkUpdate().then((u) => setUpdate(u?.version ?? null)).catch(() => undefined); // silencieux : pas de réseau, ou hors Tauri
+    if (updatesEnabled) api.checkUpdate().then((u) => { setUpdate(u?.version ?? null); setUpdateNotes(u?.notes ?? ""); setUpToDate(!u); }).catch(() => undefined); // silencieux : pas de réseau, ou hors Tauri
     api.swiftImportStatus().then(setSwiftImport).catch(() => undefined);
     api.archivePending().catch(() => undefined); // favoris arrivés par la synchro ou l'import
     api.setUiLanguage(i18next.language).catch(() => undefined); // notifications et barre des menus
-    loadSettings().catch((e) => setNotice(String(e)));
-    loadSidebar().catch((e) => setNotice(String(e)));
+    loadSettings().catch((e) => setNotice(errorMessage(e, t)));
+    loadSidebar().catch((e) => setNotice(errorMessage(e, t)));
   }, [loadSettings, loadSidebar]);
 
   useEffect(() => {
@@ -120,7 +129,7 @@ export default function App() {
       .then((rows) => {
         if (!cancelled) setArticles(rows);
       })
-      .catch((e) => setNotice(String(e)));
+      .catch((e) => setNotice(errorMessage(e, t)));
     return () => {
       cancelled = true;
     };
@@ -128,7 +137,7 @@ export default function App() {
 
   // Après une action (lu, favori, tags…) : compteurs et liste à jour.
   const refresh = useCallback(() => {
-    loadSidebar().catch((e) => setNotice(String(e)));
+    loadSidebar().catch((e) => setNotice(errorMessage(e, t)));
     setReloadTick((n) => n + 1);
   }, [loadSidebar]);
 
@@ -138,7 +147,7 @@ export default function App() {
       await api.markAllRead(selection, prefs?.hideTaggedFavorites ?? false);
       refresh();
     } catch (e) {
-      setNotice(String(e));
+      setNotice(errorMessage(e, t));
     }
   };
 
@@ -409,7 +418,7 @@ export default function App() {
   };
 
   const modalOpen =
-    tour || showStats || showAbout || settings !== null || asking !== null || notice !== null || showAddFeed || update !== null || menu !== null ||
+    tour || showStats || showAbout || settings !== null || asking !== null || showAddFeed || updateOpen || menu !== null ||
     (swiftImport.available && !swiftImport.dismissed);
 
   // Raccourcis (comme Reeder). Les touches seules sont ignorées pendant la saisie dans un champ.
@@ -542,7 +551,7 @@ export default function App() {
     if (!prefs) return;
     const next = { ...prefs, ...patch };
     setPrefs(next);
-    api.savePrefs(next).catch((e) => setNotice(String(e)));
+    api.savePrefs(next).catch((e) => setNotice(errorMessage(e, t)));
   };
 
   // Doublons : -1 = désactivé, sinon sensibilité 0 (faible), 1 (normale) ou 2 (forte). Les groupes sont recalculés.
@@ -612,7 +621,7 @@ export default function App() {
         { label: t("settings.exportOpml"), icon: <Upload size={16} />, onClick: () => void exportOpml() },
         "separator",
         { label: t("onboarding.menu"), icon: <Compass size={16} />, onClick: () => setTour(true) },
-        { label: t("update.check"), icon: <RefreshCw size={16} />, onClick: () => void checkUpdateNow() },
+        { label: t("update.check"), icon: <RefreshCw size={16} />, onClick: () => void checkUpdateNow(true) },
         {
           label: t("settings.about"),
           icon: <Info size={16} />,
@@ -623,6 +632,7 @@ export default function App() {
   };
 
   const select = (s: Selection) => {
+    setSettings(null); // les réglages occupent la zone principale : choisir autre chose les ferme
     if (sameSelection(s, selection)) return;
     setSelection(s);
     setSelectedKey(null);
@@ -646,28 +656,37 @@ export default function App() {
       if (report.warnings.length > 0) text += " " + t("swiftImport.warnings", { count: report.warnings.length, list: report.warnings.join(" ; ") });
       setNotice(text);
     } catch (e) {
-      setNotice(t("swiftImport.error", { message: String(e) }));
+      setNotice(t("swiftImport.error", { message: errorMessage(e, t) }));
     }
   };
 
-  const checkUpdateNow = async () => {
+  /** `announce` : recherche demandée par un menu, le résultat s'affiche dans une fenêtre ; sinon, seule la barre latérale change. */
+  const checkUpdateNow = async (announce = false) => {
+    if (!updatesEnabled) {
+      if (announce) setNotice(t("update.disabled"));
+      return;
+    }
     try {
       const u = await api.checkUpdate();
-      if (u) setUpdate(u.version);
-      else setNotice(t("update.upToDate", { version: info?.version ?? "" }));
+      setUpdate(u?.version ?? null);
+      setUpdateNotes(u?.notes ?? "");
+      setUpToDate(!u);
+      if (u) {
+        if (announce) setUpdateOpen(true);
+      } else if (announce) setNotice(t("update.upToDate", { version: info?.version ?? "" }));
     } catch (e) {
-      setNotice(t("update.error", { message: String(e) }));
+      setNotice(t("update.error", { message: errorMessage(e, t) }));
     }
   };
 
   const installUpdate = async () => {
-    setUpdate(null);
+    setUpdateOpen(false);
     setNotice(t("update.installing"));
     try {
       await api.installUpdate(); // relance l'app en cas de succès
     } catch (e) {
       // « no-update » est un code du cœur Rust, traduit ici ; le reste vient du plugin, tel quel
-      const message = String(e) === "no-update" ? t("update.none") : String(e);
+      const message = String(e) === "no-update" ? t("update.none") : errorMessage(e, t);
       setNotice(t("update.error", { message }));
     }
   };
@@ -757,8 +776,11 @@ export default function App() {
         onToggleFavorites={() => updatePrefs({ favoritesExpanded: !prefs.favoritesExpanded })}
         version={info?.version ?? null}
         onStats={() => setShowStats(true)}
-        onSettings={() => setSettings("appearance")}
-        onCheckUpdate={() => void checkUpdateNow()}
+        onSettings={() => setSettings(settings ? null : "appearance")}
+        updateVersion={update}
+        upToDate={upToDate}
+        onCheckUpdate={() => (update ? setUpdateOpen(true) : void checkUpdateNow())}
+        onRevealData={() => void api.revealDataFolder().catch((err) => setNotice(errorMessage(err, t)))}
         refreshing={refreshing}
         onRefresh={() => void refreshFeeds(true)}
         onAddFeed={() => setShowAddFeed(true)}
@@ -777,6 +799,26 @@ export default function App() {
       />
 
       <main className={styles.main}>
+        {settings ? (
+            <SettingsScreen
+              section={settings}
+              prefs={prefs}
+              onPrefs={updatePrefs}
+              onTheme={(patch) => {
+                applyTheme({ ...prefs, ...patch });
+                updatePrefs(patch);
+              }}
+              onDuplicates={(level) => void setDuplicates(level)}
+              folders={sidebar?.folders ?? []}
+              smartFolders={sidebar?.smartFolders ?? []}
+              feeds={[...(sidebar?.feeds ?? []), ...(sidebar?.folders.flatMap((f) => f.feeds) ?? [])].sort((a, b) =>
+                a.title.localeCompare(b.title),
+              )}
+              onChanged={refresh}
+              onClose={() => setSettings(null)}
+            />
+        ) : (
+        <>
         <Toolbar
           title={title}
           search={search}
@@ -864,6 +906,8 @@ export default function App() {
         ) : (
           list
         )}
+        </>
+        )}
       </main>
       {showStats && <StatsDialog onClose={() => setShowStats(false)} />}
       {showAbout && <AboutDialog version={info?.version ?? null} onClose={() => setShowAbout(false)} />}
@@ -876,14 +920,16 @@ export default function App() {
           }}
         />
       )}
-      {update && (
+      {update && updateOpen && (
         <ConfirmDialog
           title={t("update.title")}
           message={t("update.message", { version: update })}
           confirmLabel={t("update.install")}
           onConfirm={() => void installUpdate()}
-          onClose={() => setUpdate(null)}
-        />
+          onClose={() => setUpdateOpen(false)}
+        >
+          <UpdateNotes notes={updateNotes} lang={i18n.language} title={t("update.notes")} />
+        </ConfirmDialog>
       )}
       {swiftImport.available && !swiftImport.dismissed && (
         <ConfirmDialog
@@ -894,27 +940,7 @@ export default function App() {
           onClose={dismissSwiftImport}
         />
       )}
-      {notice && <InfoDialog title="Flux" message={notice} onClose={() => setNotice(null)} />}
-      {settings && (
-        <SettingsDialog
-          section={settings}
-          onSection={setSettings}
-          prefs={prefs}
-          onPrefs={updatePrefs}
-          onTheme={(patch) => {
-            applyTheme({ ...prefs, ...patch });
-            updatePrefs(patch);
-          }}
-          onDuplicates={(level) => void setDuplicates(level)}
-          folders={sidebar?.folders ?? []}
-          smartFolders={sidebar?.smartFolders ?? []}
-          feeds={[...(sidebar?.feeds ?? []), ...(sidebar?.folders.flatMap((f) => f.feeds) ?? [])].sort((a, b) =>
-            a.title.localeCompare(b.title),
-          )}
-          onChanged={refresh}
-          onClose={() => setSettings(null)}
-        />
-      )}
+      <Toaster />
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
       {asking?.kind === "prompt" && (
         <PromptDialog

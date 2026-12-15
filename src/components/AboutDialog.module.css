@@ -8,15 +8,18 @@
   background: var(--backdrop);
 }
 
+/* Même gabarit dans les 5 apps */
 .dialog {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 340px;
-  padding: 24px 28px 24px;
-  border-radius: var(--radius-card);
+  width: 380px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 24px 28px;
+  border-radius: var(--radius-l);
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-menu);
+  box-shadow: var(--shadow-panel);
   text-align: center;
 }
 
@@ -27,31 +30,59 @@
 
 .dialog h2 {
   margin: 6px 0 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
 }
 
 .version {
   margin: 2px 0 0;
+  font-size: var(--text-s);
   color: var(--text-secondary);
   user-select: text;
 }
 
 .tagline {
   margin: 14px 0 0;
-  line-height: 1.4;
+  font-size: var(--text-s);
+  line-height: 1.45;
 }
 
-.dialog hr {
+.local {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   width: 100%;
-  margin: 16px 0;
-  border: 0;
-  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--chip-bg);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
-.small {
-  margin: 0 0 6px;
-  font-size: 12px;
+.local strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--text-s);
+  color: var(--text);
+}
+
+.local svg {
+  color: var(--accent);
+}
+
+.credits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--separator);
+  font-size: var(--text-xs);
+  line-height: 1.4;
   color: var(--text-secondary);
 }
 
@@ -68,5 +99,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 12px 0 0;
+  margin: 14px 0 0;
+  font-size: var(--text-s);
+  color: var(--accent);
 }

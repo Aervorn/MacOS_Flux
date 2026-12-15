@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, BarChart3, ChevronDown, ChevronRight, CircleDot, FolderPlus, History, House, Inbox, Plus, RefreshCw, Settings, Star, Tag } from "lucide-react";
 import type { Selection, Sidebar as SidebarData, SidebarFeed, SidebarFolder, SidebarSmartFolder, SidebarTag } from "../api";
-import { sameSelection } from "../api";
+import { sameSelection, updatesEnabled } from "../api";
 import Favicon from "./Favicon";
+import { Keys } from "./Keys";
 import { folderGlyph } from "../icons";
 import { feedErrorDetail } from "../menus";
 import styles from "./Sidebar.module.css";
@@ -18,7 +19,12 @@ interface Props {
   version: string | null;
   onStats: () => void;
   onSettings: () => void;
+  /** Mise à jour trouvée (version), ou null. */
+  updateVersion: string | null;
+  /** Une recherche vient d'aboutir sans rien trouver. */
+  upToDate: boolean;
   onCheckUpdate: () => void;
+  onRevealData: () => void;
   refreshing: boolean;
   onRefresh: () => void;
   onAddFeed: () => void;
@@ -37,7 +43,7 @@ function Count({ n }: { n: number }) {
   return n > 0 ? <span className={styles.count}>{n}</span> : null;
 }
 
-export default function Sidebar({ data, selection, onSelect, favoritesExpanded, onToggleFavorites, version, onStats, onSettings, onCheckUpdate, refreshing,
+export default function Sidebar({ data, selection, onSelect, favoritesExpanded, onToggleFavorites, version, onStats, onSettings, updateVersion, upToDate, onCheckUpdate, onRevealData, refreshing,
   onRefresh,
   onAddFeed,
   onAddFolder,
@@ -164,10 +170,8 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
 
   return (
     <aside className={styles.sidebar} data-noprint>
-      {/* Place des boutons rouge/jaune/vert de la fenêtre, et zone pour la déplacer */}
-      <div className={styles.titlebar} data-tauri-drag-region />
-      <div className={styles.brand}>
-        <span className={styles.brandName}>{t("app.name")}</span>
+      {/* Place des boutons rouge/jaune/vert de la fenêtre (à gauche), zone pour déplacer la fenêtre, actions à droite */}
+      <div className={styles.titlebar} data-tauri-drag-region>
         <button className={styles.headerButton} onClick={onAddFolder} title={t("sidebar.addFolder")} aria-label={t("sidebar.addFolder")}>
           <FolderPlus size={16} />
         </button>
@@ -186,12 +190,12 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
       </div>
 
       <nav className={styles.nav}>
-        {row({ kind: "home" }, <House size={16} />, t("sidebar.home"))}
-        {row({ kind: "all" }, <Inbox size={16} />, t("sidebar.allArticles"))}
-        {row({ kind: "unread" }, <CircleDot size={16} />, t("sidebar.unread"), data?.unread ?? 0)}
+        {row({ kind: "home" }, <House size={15} strokeWidth={1.75} />, t("sidebar.home"))}
+        {row({ kind: "all" }, <Inbox size={15} strokeWidth={1.75} />, t("sidebar.allArticles"))}
+        {row({ kind: "unread" }, <CircleDot size={15} strokeWidth={1.75} />, t("sidebar.unread"), data?.unread ?? 0)}
 
         <div className={styles.group}>
-          {row({ kind: "starred" }, <Star size={16} />, t("sidebar.favorites"))}
+          {row({ kind: "starred" }, <Star size={15} strokeWidth={1.75} />, t("sidebar.favorites"))}
           {data && data.tags.length > 0 && (
             <button className={styles.chevron} onClick={onToggleFavorites} aria-label={t("sidebar.favorites")}>
               {favoritesExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -201,7 +205,7 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
         {favoritesExpanded &&
           data?.tags.map((tag) => row({ kind: "tag", uid: tag.uid }, <Tag size={15} />, tag.name, 0, true, (e) => onTagMenu(e, tag)))}
 
-        {row({ kind: "history" }, <History size={16} />, t("sidebar.history"))}
+        {row({ kind: "history" }, <History size={15} strokeWidth={1.75} />, t("sidebar.history"))}
 
         {/* Dossiers intelligents : au même niveau que « Flux » */}
         <div className={styles.separator} role="separator" />
@@ -282,14 +286,34 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
         <button className={`${styles.row} ${styles.footerRow}`} onClick={onSettings}>
           <span className={styles.icon}><Settings size={15} strokeWidth={1.75} /></span>
           <span className={styles.label}>{t("sidebar.settings")}</span>
-          <span className={styles.shortcut}>⌘,</span>
+          <Keys combo="⌘," />
         </button>
-        <button className={`${styles.row} ${styles.footerRow}`} onClick={onCheckUpdate} title={t("sidebar.checkUpdates")}>
-          <span className={styles.icon}><RefreshCw size={15} strokeWidth={1.75} /></span>
-          <span className={styles.label}>{t("sidebar.version")}</span>
-          <span className={styles.count}>{version ?? ""}</span>
+        {!updatesEnabled ? (
+          <div className={`${styles.row} ${styles.footerRow}`}>
+            <span className={styles.icon}><RefreshCw size={15} strokeWidth={1.75} /></span>
+            <span className={styles.label}>{t("sidebar.version")}</span>
+            {version && <span className={styles.count}>{version}</span>}
+          </div>
+        ) : (
+        <button
+          className={`${styles.row} ${styles.footerRow} ${updateVersion ? styles.update : ""}`}
+          onClick={onCheckUpdate}
+          title={version ? `${t("sidebar.version")} ${version}` : t("sidebar.checkUpdates")}
+        >
+          <span className={styles.icon}>
+            {updateVersion ? <i className={styles.updateDot} /> : <RefreshCw size={15} strokeWidth={1.75} />}
+          </span>
+          <span className={styles.label}>
+            {updateVersion
+              ? t("sidebar.updateAvailable", { version: updateVersion })
+              : upToDate
+                ? t("sidebar.upToDate")
+                : t("sidebar.update")}
+          </span>
+          {!updateVersion && version && <span className={styles.count}>{version}</span>}
         </button>
-        <div className={styles.summary}>
+        )}
+        <button className={styles.summary} onClick={onRevealData} title={t("sidebar.reveal")}>
           <span className={styles.summaryBadge}>Fx</span>
           <span className={styles.summaryText}>
             <strong>{t("app.name")}</strong>
@@ -300,7 +324,7 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
               })}
             </span>
           </span>
-        </div>
+        </button>
       </div>
       {ghost && (
         <div className={styles.ghost} style={{ left: ghost.x + 12, top: ghost.y + 8 }}>

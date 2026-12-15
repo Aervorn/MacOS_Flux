@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type ArchiveInfo, type Prefs } from "../api";
-import styles from "./SettingsDialog.module.css";
+import styles from "./SettingsControls.module.css";
 
 interface Props {
   prefs: Prefs;

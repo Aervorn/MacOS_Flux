@@ -338,6 +338,9 @@ async function archiveSoon(): Promise<void> {
   await api.archivePending().catch(() => undefined);
 }
 
+/** Pas de recherche de mise à jour en développement : l'app lancée par `tauri dev` ne doit pas se faire remplacer par la release. */
+export const updatesEnabled = !import.meta.env.DEV;
+
 export const api = {
   backupStatus: () => invoke<BackupInfo>("backup_status"),
   backupNow: () => invoke<void>("backup_now"),
@@ -431,10 +434,11 @@ export const api = {
   regroupDuplicates: () => invoke<void>("regroup_duplicates"),
   detachFromCluster: (key: string) => invoke<void>("detach_from_cluster", { key }),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
+  revealDataFolder: () => invoke<void>("reveal_data_folder"),
   printPage: () => invoke<void>("print_page"),
   /** Enregistre l'article affiché en PDF ; renvoie le chemin, ou null si annulé. */
   exportPdf: (title: string) => invoke<string | null>("export_pdf", { title }),
-  checkUpdate: () => invoke<{ version: string } | null>("check_update"),
+  checkUpdate: () => invoke<{ version: string; notes: string } | null>("check_update"),
   installUpdate: () => invoke<void>("install_update"),
   swiftImportStatus: () => invoke<SwiftImportStatus>("swift_import_status"),
   swiftImportDismiss: () => invoke<void>("swift_import_dismiss"),

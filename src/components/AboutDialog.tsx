@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Code2 } from "lucide-react";
+import { Code2, LaptopMinimalCheck } from "lucide-react";
 import { api } from "../api";
 import icon from "../assets/app-icon.png";
 import styles from "./AboutDialog.module.css";
@@ -40,11 +40,18 @@ export default function AboutDialog({ version, onClose }: { version: string | nu
         <h2>Flux</h2>
         {version && <p className={styles.version}>{t("about.version", { version })}</p>}
         <p className={styles.tagline}>{t("about.tagline")}</p>
-        <hr />
-        <p className={styles.small}>{t("about.credits")}</p>
-        <p className={styles.small}>
-          {t("about.extraction")} {link(READABILITY, "Readability.js")} {t("about.license")}
-        </p>
+        <div className={styles.local}>
+          <strong>
+            <LaptopMinimalCheck size={14} /> {t("about.localTitle")}
+          </strong>
+          <span>{t("about.localText")}</span>
+        </div>
+        <div className={styles.credits}>
+          <span>{t("about.credits")}</span>
+          <span>
+            {t("about.extraction")} {link(READABILITY, "Readability.js")} {t("about.license")}
+          </span>
+        </div>
         <p className={styles.source}>
           <Code2 size={14} />
           {link(REPOSITORY, t("about.source"))}

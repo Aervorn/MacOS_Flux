@@ -1,0 +1,84 @@
+/* Réglages : à la place de la liste et du lecteur, des cartes sur le fond de la fenêtre (comme Nuvora et Glypho) */
+.screen {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--titlebar-height);
+  padding: 0 16px 0 18px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1;
+  align-self: stretch;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Quatre colonnes de cartes aux hauteurs proches ; moins de colonnes quand la fenêtre est étroite */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Panneau : une carte blanche (gris foncé en sombre) ; sa teinte ne colore que l'icône du titre */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-container);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 -6px;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.panel h3 svg {
+  color: var(--tint);
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}

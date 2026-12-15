@@ -156,7 +156,21 @@ python3 - "$VERSION" "$REPO" "$UPDATE_TAR.sig" "$NOTES" <<'PY'
 import json, sys, datetime
 version, repo, sig_path, notes_path = sys.argv[1:5]
 signature = open(sig_path).read().strip()
-notes = open(notes_path).read().split("## Installation")[0].replace("## What's new", "").strip()
+# Les deux langues, comme dans Glypho ; l'app affiche la section de la langue choisie (src/notes.ts)
+def changelog(path):
+    out, on = [], False
+    for line in open(path, encoding="utf-8").read().splitlines():
+        if line == f"### {version}":
+            on = True
+        elif on and line.startswith("##"):
+            break
+        elif on:
+            out.append(line)
+    return "\n".join(out).strip()
+notes = f"<!-- lang:en -->\n{changelog('README.md')}\n"
+fr = changelog("README.fr.md")
+if fr:
+    notes += f"<!-- lang:fr -->\n{fr}\n"
 url = f"https://github.com/{repo}/releases/download/v{version}/Flux-{version}.app.tar.gz"
 platform = {"signature": signature, "url": url}
 latest = {

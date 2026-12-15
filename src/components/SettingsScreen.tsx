@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type AiStatus } from "../api";
 import { useTranslation } from "react-i18next";
-import { Archive, Bell, BookOpen, Cloud, Palette, Rss, SlidersHorizontal, X } from "lucide-react";
+import { Archive, Bell, BookOpen, Cloud, Palette, Rss, SlidersHorizontal } from "lucide-react";
 import type { Prefs, SidebarFeed, SidebarFolder, SidebarSmartFolder } from "../api";
 import { setLang, type Lang } from "../i18n";
 import type { ThemeChoice } from "../theme";
@@ -14,19 +14,23 @@ import SyncSection from "./SyncSection";
 import ArchiveSettings from "./ArchiveSettings";
 import OfflineSettings from "./OfflineSettings";
 import Select from "./Select";
-import styles from "./SettingsDialog.module.css";
+import styles from "./SettingsControls.module.css";
+import screen from "./SettingsScreen.module.css";
 
 export type Section = "appearance" | "reading" | "feeds" | "notifications" | "filters" | "sync" | "backup";
 
-const SECTIONS: { id: Section; icon: React.ReactNode; labelKey: string }[] = [
-  { id: "appearance", icon: <Palette size={16} />, labelKey: "settings.sectionAppearance" },
-  { id: "reading", icon: <BookOpen size={16} />, labelKey: "settings.sectionReading" },
-  { id: "feeds", icon: <Rss size={16} />, labelKey: "settings.sectionFeeds" },
-  { id: "notifications", icon: <Bell size={16} />, labelKey: "settings.sectionNotifications" },
-  { id: "filters", icon: <SlidersHorizontal size={16} />, labelKey: "settings.sectionFilters" },
-  { id: "sync", icon: <Cloud size={16} />, labelKey: "settings.sectionSync" },
-  { id: "backup", icon: <Archive size={16} />, labelKey: "settings.sectionBackup" },
+const SECTIONS: { id: Section; icon: React.ReactNode; labelKey: string; tint: string }[] = [
+  { id: "appearance", icon: <Palette size={17} />, labelKey: "settings.sectionAppearance", tint: "var(--settings-blue)" },
+  { id: "reading", icon: <BookOpen size={17} />, labelKey: "settings.sectionReading", tint: "var(--settings-purple)" },
+  { id: "feeds", icon: <Rss size={17} />, labelKey: "settings.sectionFeeds", tint: "var(--settings-green)" },
+  { id: "notifications", icon: <Bell size={17} />, labelKey: "settings.sectionNotifications", tint: "var(--settings-blue)" },
+  { id: "filters", icon: <SlidersHorizontal size={17} />, labelKey: "settings.sectionFilters", tint: "var(--settings-purple)" },
+  { id: "sync", icon: <Cloud size={17} />, labelKey: "settings.sectionSync", tint: "var(--settings-green)" },
+  { id: "backup", icon: <Archive size={17} />, labelKey: "settings.sectionBackup", tint: "var(--settings-blue)" },
 ];
+
+/** Colonnes de cartes, choisies pour avoir des hauteurs proches ; à petite largeur, elles passent l'une sous l'autre dans cet ordre. */
+const COLUMNS: Section[][] = [["appearance", "reading"], ["feeds"], ["filters", "notifications"], ["backup", "sync"]];
 
 const MIN_FONT = 13;
 const MAX_FONT = 28;
@@ -35,8 +39,8 @@ const MAX_FONT = 28;
 const withCurrent = (values: number[], current: number) => (values.includes(current) ? values : [...values, current].sort((a, b) => a - b));
 
 interface Props {
+  /** Section à montrer en premier : l'écran défile jusqu'à sa carte. */
   section: Section;
-  onSection: (s: Section) => void;
   prefs: Prefs;
   onPrefs: (patch: Partial<Prefs>) => void;
   onTheme: (patch: Partial<ThemeChoice>) => void;
@@ -49,7 +53,7 @@ interface Props {
   onClose: () => void;
 }
 
-export default function SettingsDialog({ section, onSection, prefs, onPrefs, onTheme, onDuplicates, feeds, folders, smartFolders, onChanged, onClose }: Props) {
+export default function SettingsScreen({ section, prefs, onPrefs, onTheme, onDuplicates, feeds, folders, smartFolders, onChanged, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const [filtersEditing, setFiltersEditing] = useState(false);
   const [ai, setAi] = useState<AiStatus>("unsupported");
@@ -60,11 +64,16 @@ export default function SettingsDialog({ section, onSection, prefs, onPrefs, onT
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Dans le formulaire des filtres, Échap ferme d'abord le formulaire.
-      if (e.key === "Escape" && !(section === "filters" && filtersEditing)) onClose();
+      if (e.key === "Escape" && !filtersEditing) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, section, filtersEditing]);
+  }, [onClose, filtersEditing]);
+
+  const cards = useRef<Record<string, HTMLElement | null>>({});
+  useEffect(() => {
+    cards.current[section]?.scrollIntoView({ block: "start" });
+  }, [section]);
 
   const segmented = <T extends string | number>(value: T, options: { value: T; label: string }[], onPick: (v: T) => void) => (
     <div className={styles.segmented}>
@@ -98,7 +107,7 @@ export default function SettingsDialog({ section, onSection, prefs, onPrefs, onT
   const dupLevel = prefs.groupDuplicates ? prefs.duplicateSensitivity : -1;
   const days = (n: number) => t("settings.days", { count: n });
 
-  const body = (() => {
+  const render = (section: Section) => {
     switch (section) {
       case "appearance":
         return (
@@ -279,29 +288,41 @@ export default function SettingsDialog({ section, onSection, prefs, onPrefs, onT
       case "backup":
         return <BackupSection prefs={prefs} onPrefs={onPrefs} />;
     }
-  })();
+  };
 
-  const current = SECTIONS.find((s) => s.id === section)!;
   return (
-    <div className={styles.backdrop} onMouseDown={onClose}>
-      <div className={styles.dialog} onMouseDown={(e) => e.stopPropagation()}>
-        <nav className={styles.nav}>
-          <h2 className={styles.navTitle}>{t("settings.title")}</h2>
-          {SECTIONS.map((s) => (
-            <button key={s.id} className={s.id === section ? styles.navItemActive : styles.navItem} onClick={() => onSection(s.id)}>
-              {s.icon}
-              {t(s.labelKey)}
-            </button>
+    <div className={screen.screen}>
+      <header className={screen.header} data-tauri-drag-region>
+        <h2 data-tauri-drag-region>{t("settings.title")}</h2>
+        <span className={screen.spacer} data-tauri-drag-region />
+        <button className={styles.button} onClick={onClose}>
+          {t("settings.done")}
+        </button>
+      </header>
+      <div className={screen.body}>
+        <div className={screen.columns}>
+          {COLUMNS.map((ids, i) => (
+            <div key={i} className={screen.column}>
+              {ids.map((id) => {
+                const s = SECTIONS.find((x) => x.id === id)!;
+                return (
+                  <section
+                    key={s.id}
+                    ref={(el) => {
+                      cards.current[s.id] = el;
+                    }}
+                    className={screen.panel}
+                    style={{ "--tint": s.tint } as React.CSSProperties}
+                  >
+                    <h3>
+                      {s.icon} {t(s.labelKey)}
+                    </h3>
+                    <div className={screen.panelBody}>{render(s.id)}</div>
+                  </section>
+                );
+              })}
+            </div>
           ))}
-        </nav>
-        <div className={styles.content}>
-          <div className={styles.header}>
-            <h2>{t(current.labelKey)}</h2>
-            <button className={styles.close} onClick={onClose} aria-label={t("filters.close")} title={t("filters.close")}>
-              <X size={16} />
-            </button>
-          </div>
-          <div className={styles.body}>{body}</div>
         </div>
       </div>
     </div>
