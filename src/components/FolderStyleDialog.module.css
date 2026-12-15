@@ -23,7 +23,7 @@
 
 .heading {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--text-12);
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;

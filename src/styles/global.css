@@ -33,7 +33,7 @@ select {
 
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: var(--separator) padding-box;
 }
 

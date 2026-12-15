@@ -33,7 +33,7 @@
 }
 
 .details {
-  font-size: 12px;
+  font-size: var(--text-12);
   color: var(--text-secondary);
 }
 
@@ -73,7 +73,7 @@
 
 .preview {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-12);
   color: var(--text-muted);
 }
 

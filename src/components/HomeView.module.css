@@ -82,7 +82,7 @@
 
 .help {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--text-12);
 }
 
 .empty {
@@ -135,6 +135,6 @@
 
 .count {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--text-12);
   font-weight: 500;
 }

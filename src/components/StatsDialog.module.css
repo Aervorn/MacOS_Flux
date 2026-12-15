@@ -35,7 +35,7 @@
 
 .dialog h3 {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--text-12);
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -68,7 +68,7 @@
 
 .periods .active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .tiles {
@@ -82,7 +82,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: var(--pill);
 }
 
@@ -98,11 +98,11 @@
 }
 
 .tiles span {
-  font-size: 12px;
+  font-size: var(--text-12);
 }
 
 .tiles small {
-  font-size: 11px;
+  font-size: var(--text-s);
 }
 
 .chart {
@@ -169,5 +169,5 @@
 .muted,
 .footer {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-12);
 }

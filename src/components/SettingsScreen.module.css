@@ -53,6 +53,7 @@
 
 /* Panneau : une carte blanche (gris foncé en sombre) ; sa teinte ne colore que l'icône du titre */
 .panel {
+  scroll-margin-top: 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;

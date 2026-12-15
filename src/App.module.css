@@ -63,7 +63,7 @@
 
 .label {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-12);
   color: var(--text-muted);
 }
 
@@ -91,7 +91,7 @@
 
 .dev summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-12);
   color: var(--text-muted);
 }
 
@@ -109,7 +109,7 @@
 .error {
   margin: 8px 0 0;
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--text-12);
   user-select: text;
 }
 

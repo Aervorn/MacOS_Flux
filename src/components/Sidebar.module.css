@@ -189,7 +189,7 @@
   margin: 0;
   padding: 4px 12px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--text-12);
 }
 
 /* Pied : statistiques, réglages, version, résumé des flux (comme Glypho et Nuvora) */
@@ -248,7 +248,7 @@
   border-radius: var(--radius-m);
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--text-12);
   font-weight: 600;
 }
 

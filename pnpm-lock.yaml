@@ -39,8 +39,8 @@ importers:
         specifier: ^2.8.4
         version: 2.8.4
       aervorn-ui:
-        specifier: github:Aervorn/aervorn-ui#v0.1.0
-        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba(react@19.3.1)
+        specifier: github:Aervorn/aervorn-ui#v0.1.1
+        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c(react@19.3.1)
       dompurify:
         specifier: ^3.5.0
         version: 3.5.0
@@ -509,9 +509,9 @@ packages:
   '@vitest/spy@5.1.1':
     resolution: {integrity: sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ==}
 
-  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba:
-    resolution: {gitHosted: true, integrity: sha512-vxFVLv9Lzv64Ofqju4FGAglR3F0dHI4EwiUql2Yv8SmaTOnmxYyWO69wroZmvpciv32s0M2fwbXrfsZtD7hsiA==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba}
-    version: 0.1.0
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c:
+    resolution: {gitHosted: true, integrity: sha512-yugsgc0WZXC/bQXRliSOKDknRT+xfixQh8RH7HsnfbTfndAxpqWhDN3yht51o2IxA9crKVwKFRJ4H8uKo5TkCQ==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c}
+    version: 0.1.1
     peerDependencies:
       react: '>=18'
 
@@ -1186,7 +1186,7 @@ snapshots:
 
   '@vitest/spy@5.1.1': {}
 
-  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba(react@19.3.1):
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c(react@19.3.1):
     dependencies:
       react: 19.3.1
 
