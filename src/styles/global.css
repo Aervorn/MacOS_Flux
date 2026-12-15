@@ -4,13 +4,6 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
-
 body {
   background: var(--bg);
   color: var(--text);
@@ -72,4 +65,24 @@ select {
     box-sizing: border-box;
     padding: 18mm 16mm;
   }
+}
+
+/* Fond de la fenêtre « À propos » (modèle commun, `.dialog.about-dialog`) */
+.dialog {
+  background: var(--bg-elevated);
+}
+
+.about-dialog a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-dialog a:hover {
+  text-decoration: underline;
+}
+
+/* Texte que l'on peut sélectionner dans une zone qui ne l'est pas */
+.selectable {
+  -webkit-user-select: text;
+  user-select: text;
 }

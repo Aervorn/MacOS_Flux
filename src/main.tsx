@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./i18n";
 import "./styles/fonts.css";
 import "./styles/tokens.css";
+import "aervorn-ui/base.css";
 import "./styles/global.css";
 import { applyTheme, initialTheme } from "./theme";
 import App from "./App";

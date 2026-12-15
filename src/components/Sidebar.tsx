@@ -4,7 +4,7 @@ import { AlertTriangle, BarChart3, ChevronDown, ChevronRight, CircleDot, FolderP
 import type { Selection, Sidebar as SidebarData, SidebarFeed, SidebarFolder, SidebarSmartFolder, SidebarTag } from "../api";
 import { sameSelection, updatesEnabled } from "../api";
 import Favicon from "./Favicon";
-import { Keys } from "./Keys";
+import { Keys } from "aervorn-ui";
 import { folderGlyph } from "../icons";
 import { feedErrorDetail } from "../menus";
 import styles from "./Sidebar.module.css";
