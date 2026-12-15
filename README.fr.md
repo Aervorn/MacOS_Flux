@@ -203,6 +203,12 @@ Flux recherche une nouvelle version au lancement (ou menu de l'app › **Recherc
 
 ## 📝 Historique des versions
 
+### 0.13.0
+- Un **look commun** avec mes autres apps (Navloom, Nuvora, Glypho, Vestora) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.
+- Les **Réglages** deviennent un écran complet en colonnes de cartes (Apparence, Lecture, Flux, Filtres, Notifications, Sauvegarde, Synchro) au lieu d'une fenêtre à onglets.
+- **Mises à jour** : plus de fenêtre au lancement ; la ligne de la barre latérale affiche un point quand une nouvelle version existe, et les **notes de version** s'affichent dans la langue de l'app.
+- Les raccourcis clavier s'affichent sous forme de touches (⌘ ,) dans la barre latérale, et les confirmations apparaissent dans un court message.
+
 ### 0.12.0
 - Nouveau : **nouveau look**, le même que Nuvora, Glypho et Octopus : une barre latérale pleine hauteur avec des sections en petites capitales et un trait de séparation avant les dossiers intelligents, une barre d'en-tête de 52 px, des menus et des dialogues plus plats, de nouveaux boutons et champs.
 - Nouveau : la barre latérale a un **pied** avec Statistiques, Réglages (⌘,), la version (un clic recherche les mises à jour) et un résumé de tes flux.

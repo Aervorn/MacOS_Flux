@@ -203,6 +203,12 @@ Flux checks for a new version at launch (or app menu › **Check for updates…*
 
 ## 📝 Changelog
 
+### 0.13.0
+- A **shared look** with my other apps (Navloom, Nuvora, Glypho, Vestora): same buttons, windows, About box, menus and colors.
+- **Settings** are now a full screen in columns of cards (Appearance, Reading, Feeds, Filters, Notifications, Backup, Sync) instead of a window with tabs.
+- **Updates**: no window at launch anymore; the sidebar row shows a dot when a new version exists, and **update notes** show in the language of the app.
+- Keyboard shortcuts are shown as keys (⌘ ,) in the sidebar, and confirmations appear as a short toast.
+
 ### 0.12.0
 - New: **new look**, the same as Nuvora, Glypho and Octopus: a full-height sidebar with small-caps sections and a separator line before the smart folders, a 52 px header bar, flatter menus and dialogs, new buttons and fields.
 - New: the sidebar has a **footer** with Statistics, Settings (⌘,), the version (a click checks for updates) and a summary of your feeds.
