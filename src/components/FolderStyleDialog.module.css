@@ -9,7 +9,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-m);
   background: var(--pill);
-  font-size: 14px;
+  font-size: var(--text-l);
 }
 
 .scroll {

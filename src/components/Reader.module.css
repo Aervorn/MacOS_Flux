@@ -272,7 +272,7 @@
 }
 
 .starOn {
-  color: #f5c542;
+  color: var(--star);
 }
 
 .menuWrap {

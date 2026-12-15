@@ -4,6 +4,9 @@
 @import "aervorn-ui/tokens.css";
 
 :root {
+  /* Étoile des favoris */
+  --star: #f5c542;
+
   /* Fond des vignettes sans image */
   --placeholder-from: light-dark(#e6dcdf, #33272b);
   --placeholder-to: light-dark(#d9d4d2, #221e1d);
