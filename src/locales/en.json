@@ -244,8 +244,6 @@
     "cacheSize": "Image cache: {{size}}",
     "cacheClear": "Clear cache",
     "cachePreparing": "Preparing…",
-    "cacheMb": "{{count}} MB",
-    "cacheGb": "{{count}} GB",
     "offlineArticles": "Full articles: {{done}} of {{total}}",
     "offlinePending_one": "{{count}} article to prepare.",
     "offlinePending_other": "{{count}} articles to prepare.",
@@ -301,6 +299,7 @@
       "pdf_no_answer": "The window didn't answer.",
       "pdf_missing": "The PDF file wasn't created.",
       "update_network": "The update server didn't answer correctly. Check your connection.",
+      "notification_refused": "macOS refused the notification. Check that Flux's notifications are allowed.",
       "update_signature": "The update's signature isn't valid: it wasn't installed.",
       "import_not_store": "This file doesn't contain Flux data.",
       "import_not_empty": "Flux already contains data.",
@@ -442,12 +441,18 @@
     "warnings": "{{count}} warning(s): {{list}}",
     "error": "Import failed: {{message}}"
   },
+  "size": {
+    "kb": "{{value}} KB",
+    "mb": "{{value}} MB",
+    "gb": "{{value}} GB"
+  },
   "update": {
     "check": "Check for updates…",
     "title": "Update available",
-    "message": "Flux {{version}} is available. Flux will download it, install it and restart.",
+    "message": "Flux {{version}} is available — you have {{current}}. Flux will download it, install it and restart.",
     "notes": "What's new",
     "install": "Install and restart",
+    "later": "Later",
     "installing": "Downloading the update… Flux will restart by itself.",
     "upToDate": "Flux is up to date (version {{version}}).",
     "none": "no update available",

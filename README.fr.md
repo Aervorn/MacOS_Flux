@@ -195,9 +195,16 @@ Ton historique et tes temps de lecture sont importés aussi : tes statistiques c
 
 ## 🔄 Mettre à jour
 
-Flux recherche une nouvelle version au lancement (ou menu de l'app › **Rechercher les mises à jour…**) et propose de l'installer. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
+Flux recherche une nouvelle version au lancement, puis toutes les 24 heures tant qu'il reste ouvert (ou menu de l'app › **Rechercher les mises à jour…**). S'il y en a une, la ligne de version de la barre latérale l'indique : clique dessus pour lire les nouveautés et l'installer. Si la fenêtre est fermée (barre des menus) ou réduite, Flux envoie aussi une notification par version, à condition que macOS autorise ses notifications. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 0.13.2
+- Correction : Flux recherche maintenant une nouvelle version **toutes les 24 heures** tant qu'il reste ouvert, et plus seulement au lancement. Si sa fenêtre est fermée (barre des menus) ou réduite, une **notification** te prévient ; clique dessus pour voir les nouveautés et l'installer.
+- Correction : les **notifications** (nouveaux articles, test) pouvaient être envoyées sans jamais s'afficher sur les versions récentes de macOS. Flux passe maintenant par le système actuel d'Apple.
+- Correction : en anglais, les tailles (cache d'images, archive des favoris, sauvegardes) s'affichent maintenant en KB, MB et GB au lieu de Ko, Mo et Go.
+- Amélioration : la fenêtre de mise à jour indique la version que tu as, et son bouton pour la fermer s'appelle **Plus tard**.
+- Limite : la notification demande que celles de Flux soient autorisées dans macOS ; sinon, seule la barre latérale indique la nouvelle version.
 
 ### 0.13.1
 - Nouveau : **Langue** propose **Système**, qui suit la langue de macOS (français, sinon anglais). L'apparence « Automatique » s'appelle maintenant aussi **Système**.
@@ -333,7 +340,7 @@ pnpm tauri dev      # lance l'app en développement
 ```
 crates/flux-core/   cœur Rust sans Tauri : base, flux, filtres, articles similaires, synchro, sauvegarde
 src-tauri/          coque Tauri : commandes, fenêtre, mises à jour, notifications, bundle
-src-tauri/swift/    ponts Swift : résumés par Apple Intelligence, autorisation des notifications
+src-tauri/swift/    ponts Swift : résumés par Apple Intelligence, notifications
 src/                interface React (composants, lecteur, textes fr / en)
 swift/              l'ancienne app SwiftUI (conservée pour mémoire)
 Design/             icône de l'app et fond du DMG

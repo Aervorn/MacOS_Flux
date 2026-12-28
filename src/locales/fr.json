@@ -244,8 +244,6 @@
     "cacheSize": "Cache d’images : {{size}}",
     "cacheClear": "Vider le cache",
     "cachePreparing": "Préparation…",
-    "cacheMb": "{{count}} Mo",
-    "cacheGb": "{{count}} Go",
     "offlineArticles": "Articles complets : {{done}} sur {{total}}",
     "offlinePending_one": "{{count}} article à préparer.",
     "offlinePending_other": "{{count}} articles à préparer.",
@@ -301,6 +299,7 @@
       "pdf_no_answer": "La fenêtre n'a pas répondu.",
       "pdf_missing": "Le fichier PDF n'a pas été créé.",
       "update_network": "Le serveur de mises à jour n'a pas répondu correctement. Vérifie ta connexion.",
+      "notification_refused": "macOS a refusé la notification. Vérifie que celles de Flux sont autorisées.",
       "update_signature": "La signature de la mise à jour n'est pas valide : elle n'a pas été installée.",
       "import_not_store": "Ce fichier ne contient pas de données de Flux.",
       "import_not_empty": "Flux contient déjà des données.",
@@ -442,12 +441,18 @@
     "warnings": "{{count}} avertissement(s) : {{list}}",
     "error": "Import impossible : {{message}}"
   },
+  "size": {
+    "kb": "{{value}} Ko",
+    "mb": "{{value}} Mo",
+    "gb": "{{value}} Go"
+  },
   "update": {
     "check": "Rechercher les mises à jour…",
     "title": "Mise à jour disponible",
-    "message": "Flux {{version}} est disponible. Flux va la télécharger, s’installer puis redémarrer.",
+    "message": "Flux {{version}} est disponible — tu as la {{current}}. Flux va télécharger la mise à jour, l’installer puis redémarrer.",
     "notes": "Nouveautés",
     "install": "Installer et redémarrer",
+    "later": "Plus tard",
     "installing": "Téléchargement de la mise à jour… Flux redémarrera tout seul.",
     "upToDate": "Flux est à jour (version {{version}}).",
     "none": "aucune mise à jour disponible",

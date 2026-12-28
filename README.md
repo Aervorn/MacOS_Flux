@@ -195,9 +195,16 @@ Your reading history and reading times are imported too, so your statistics carr
 
 ## 🔄 Updating
 
-Flux checks for a new version at launch (or app menu › **Check for updates…**) and offers to install it. Updates are signed, and Flux refuses any file that wasn't signed by the author.
+Flux checks for a new version at launch, then every 24 hours while it stays open (or app menu › **Check for updates…**). When there is one, the version row of the sidebar shows it: click it to read what's new and install it. If the window is closed (menu bar) or minimized, Flux also sends one notification per version, provided macOS allows its notifications. Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 0.13.2
+- Fix: Flux now checks for a new version **every 24 hours** while it stays open, not only at launch. If its window is closed (menu bar) or minimized, a **notification** tells you about it; click it to see what's new and install it.
+- Fix: **notifications** (new articles, test) could be sent without ever showing on recent versions of macOS. Flux now sends them through Apple's current system.
+- Fix: in English, sizes (image cache, favorites archive, backups) are now shown in KB, MB and GB instead of Ko, Mo and Go.
+- Improvement: the update window shows the version you have, and its button to close it says **Later**.
+- Limitation: the notification needs Flux's notifications to be allowed in macOS; otherwise, only the sidebar shows the new version.
 
 ### 0.13.1
 - New: **Language** offers **System**, which follows the language of macOS (French, otherwise English). The “Automatic” appearance is now called **System** too.
@@ -333,7 +340,7 @@ pnpm tauri dev      # runs the app in development
 ```
 crates/flux-core/   Rust core without Tauri: database, feeds, filters, similar articles, sync, backup
 src-tauri/          Tauri shell: commands, window, updater, notifications, bundle
-src-tauri/swift/    Swift bridges: Apple Intelligence summaries, notification permission
+src-tauri/swift/    Swift bridges: Apple Intelligence summaries, notifications
 src/                React interface (components, reader, locales fr / en)
 swift/              the former SwiftUI app (kept for reference)
 Design/             app icon and DMG background

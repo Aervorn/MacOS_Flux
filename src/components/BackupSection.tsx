@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { api, type BackupInfo, type Prefs } from "../api";
-import { formatPublished } from "../format";
+import { formatPublished, formatSize } from "../format";
 import Select from "./Select";
 import { errorMessage } from "../errors";
 import styles from "./SettingsControls.module.css";
@@ -13,8 +13,6 @@ interface Props {
 }
 
 const KEEP = [3, 7, 14, 30];
-
-const megabytes = (bytes: number) => `${Math.max(0.1, bytes / 1_048_576).toFixed(1)} Mo`;
 
 /** Réglages > Sauvegarde : une archive par jour dans iCloud Drive, et restauration. */
 export default function BackupSection({ prefs, onPrefs }: Props) {
@@ -134,7 +132,7 @@ export default function BackupSection({ prefs, onPrefs }: Props) {
                 <span className={styles.help}>
                   {" "}
                   — {b.device}
-                  {b.downloaded ? ` · ${megabytes(b.size)}` : ` · ${t("backup.notDownloaded")}`}
+                  {b.downloaded ? ` · ${formatSize(b.size, t, i18n.language)}` : ` · ${t("backup.notDownloaded")}`}
                 </span>
               </span>
               <button className={styles.action} onClick={() => void restore(b.path, b.name)} disabled={working}>

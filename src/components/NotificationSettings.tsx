@@ -89,7 +89,7 @@ export default function NotificationSettings({ prefs, onPrefs, feeds, folders, s
     api
       .testNotification()
       .then(() => setTestResult(t("notifications.testSent")))
-      .catch((e) => setTestResult(errorMessage(e, t)));
+      .catch((e) => setTestResult(String(e) === "not-bundled" ? t("notifications.launchAtLoginDev") : errorMessage(e, t)));
   };
 
   const checklist = (title: string, items: { id: string; label: string }[], selected: string[], onChange: (next: string[]) => void) =>

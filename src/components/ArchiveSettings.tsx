@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type ArchiveInfo, type Prefs } from "../api";
+import { formatSize } from "../format";
 import styles from "./SettingsControls.module.css";
 
 interface Props {
@@ -9,14 +10,9 @@ interface Props {
   toggle: (label: string, checked: boolean, onChange: (v: boolean) => void) => ReactNode;
 }
 
-function size(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(bytes < 100 * 1024 * 1024 ? 1 : 0)} Mo`;
-}
-
 /** Réglage « Archiver les images des favoris », avec l'état de l'archive. */
 export default function ArchiveSettings({ prefs, onPrefs, toggle }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [info, setInfo] = useState<ArchiveInfo | null>(null);
   const [working, setWorking] = useState(false);
 
@@ -57,7 +53,7 @@ export default function ArchiveSettings({ prefs, onPrefs, toggle }: Props) {
             ? t("settings.archiving")
             : info.pending > 0 && prefs.archiveFavorites
               ? t("settings.archivePending", { count: info.pending })
-              : t("settings.archiveDone", { count: info.archived, size: size(info.bytes) })}
+              : t("settings.archiveDone", { count: info.archived, size: formatSize(info.bytes, t, i18n.language) })}
           {!busy && prefs.archiveFavorites && info.pending > 0 && (
             <>
               {" "}

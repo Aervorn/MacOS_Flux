@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import i18next from "i18next";
-import { api, sameSelection, updatesEnabled } from "./api";
+import { api, sameSelection, updatesEnabled, type UpdateInfo } from "./api";
 import type { AppInfo, ArticleRow, Prefs, Selection, Sidebar as SidebarData } from "./api";
 import { hasSavedLang, setLang } from "./i18n";
 import { errorMessage } from "./errors";
@@ -50,7 +50,8 @@ export default function App() {
   const [showAbout, setShowAbout] = useState(false);
   const [update, setUpdate] = useState<string | null>(null);
   const [updateNotes, setUpdateNotes] = useState("");
-  // La fenêtre de mise à jour ne s'ouvre que sur demande ; au lancement, seule la barre latérale l'indique.
+  // La fenêtre de mise à jour ne s'ouvre que sur demande (barre latérale, menu, clic sur la notification) ;
+  // une recherche automatique change seulement la barre latérale.
   const [updateOpen, setUpdateOpen] = useState(false);
   const [upToDate, setUpToDate] = useState(false);
   const [swiftImport, setSwiftImport] = useState<{ available: boolean; dismissed: boolean }>({ available: false, dismissed: false });
@@ -59,6 +60,12 @@ export default function App() {
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
   const [settings, setSettings] = useState<Section | null>(null);
+  /** Résultat d'une recherche de mise à jour : `null` si Flux est à jour. */
+  const showUpdate = useCallback((u: UpdateInfo | null) => {
+    setUpdate(u?.version ?? null);
+    setUpdateNotes(u?.notes ?? "");
+    setUpToDate(!u);
+  }, []);
   // Messages brefs (erreur d'une action, confirmation) : un toast, pas une fenêtre
   const setNotice = (message: string | null) => {
     if (message) showToast(message);
@@ -79,7 +86,7 @@ export default function App() {
 
   useEffect(() => {
     api.appInfo().then(setInfo).catch(() => setInfo(null)); // hors Tauri (navigateur seul), on ignore
-    if (updatesEnabled) api.checkUpdate().then((u) => { setUpdate(u?.version ?? null); setUpdateNotes(u?.notes ?? ""); setUpToDate(!u); }).catch(() => undefined); // silencieux : pas de réseau, ou hors Tauri
+    if (updatesEnabled) api.checkUpdate().then(showUpdate).catch(() => undefined); // silencieux : pas de réseau, ou hors Tauri
     api.swiftImportStatus().then(setSwiftImport).catch(() => undefined);
     api.archivePending().catch(() => undefined); // favoris arrivés par la synchro ou l'import
     api.setUiLanguage(i18next.language).catch(() => undefined); // notifications et barre des menus
@@ -329,6 +336,25 @@ export default function App() {
       .catch(() => undefined);
     return () => off?.();
   }, [openArticle]);
+
+  // Mises à jour : recherche automatique du cœur Rust (toutes les 24 h), et clic sur sa notification.
+  useEffect(() => {
+    const offs: Array<() => void> = [];
+    let stopped = false;
+    const bind = <T,>(name: string, action: (payload: T) => void) =>
+      listen<T>(name, (e) => action(e.payload))
+        .then((un) => (stopped ? un() : offs.push(un)))
+        .catch(() => undefined);
+    void bind<UpdateInfo | null>("update-checked", showUpdate);
+    void bind<UpdateInfo>("update-open", (u) => {
+      showUpdate(u);
+      setUpdateOpen(true);
+    });
+    return () => {
+      stopped = true;
+      offs.forEach((off) => off());
+    };
+  }, [showUpdate]);
 
   const rangeKeys = (from: string, to: string): string[] => {
     const i = articles.findIndex((a) => a.key === from);
@@ -667,9 +693,7 @@ export default function App() {
     }
     try {
       const u = await api.checkUpdate();
-      setUpdate(u?.version ?? null);
-      setUpdateNotes(u?.notes ?? "");
-      setUpToDate(!u);
+      showUpdate(u);
       if (u) {
         if (announce) setUpdateOpen(true);
       } else if (announce) setNotice(t("update.upToDate", { version: info?.version ?? "" }));
@@ -922,8 +946,9 @@ export default function App() {
       {update && updateOpen && (
         <ConfirmDialog
           title={t("update.title")}
-          message={t("update.message", { version: update })}
+          message={t("update.message", { version: update, current: info?.version ?? "?" })}
           confirmLabel={t("update.install")}
+          cancelLabel={t("update.later")}
           onConfirm={() => void installUpdate()}
           onClose={() => setUpdateOpen(false)}
         >

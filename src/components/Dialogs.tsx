@@ -72,11 +72,13 @@ interface ConfirmProps {
   /** Contenu sous le message (notes de version…) */
   children?: ReactNode;
   confirmLabel: string;
+  /** « Annuler » par défaut */
+  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export function ConfirmDialog({ title, message, children, confirmLabel, onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({ title, message, children, confirmLabel, cancelLabel, onConfirm, onClose }: ConfirmProps) {
   const { t } = useTranslation();
   useEscape(onClose);
   return (
@@ -87,7 +89,7 @@ export function ConfirmDialog({ title, message, children, confirmLabel, onConfir
         {children}
         <div className={styles.actions}>
           <button type="button" className={styles.button} onClick={onClose}>
-            {t("addFeed.cancel")}
+            {cancelLabel ?? t("addFeed.cancel")}
           </button>
           <button
             type="button"

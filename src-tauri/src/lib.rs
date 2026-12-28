@@ -48,6 +48,8 @@ struct AppState {
     /// Langue de l'interface ("fr" ou "en"), pour les notifications et la barre des menus.
     language: Mutex<String>,
     notifier: notifications::Notifier,
+    /// Dernière recherche de mise à jour réussie (secondes), 0 si aucune depuis le lancement.
+    last_update_check: Mutex<f64>,
 }
 
 #[derive(Default, Clone, Serialize)]
@@ -208,8 +210,8 @@ fn tray_open(app: tauri::AppHandle, key: Option<String>) {
 }
 
 #[tauri::command]
-fn test_notification(app: tauri::AppHandle) {
-    notifications::test(&app);
+async fn test_notification(app: tauri::AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || notifications::test(&app)).await.map_err(internal)?
 }
 
 /// "notDetermined", "denied", "authorized" ou "unknown" (Réglages Système › Notifications).
@@ -1046,7 +1048,7 @@ fn import_swift_data(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
     Ok(report)
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct UpdateInfo {
     version: String,
@@ -1058,6 +1060,11 @@ struct UpdateInfo {
 /// Cherche une mise à jour (fichier `latest.json` de la dernière release GitHub).
 #[tauri::command]
 async fn check_update(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, String> {
+    run_update_check(&app).await
+}
+
+/// Recherche commune à l'interface (lancement, menu) et à `update_loop`.
+async fn run_update_check(app: &tauri::AppHandle) -> Result<Option<UpdateInfo>, String> {
     use tauri_plugin_updater::UpdaterExt;
     let update = app
         .updater()
@@ -1065,7 +1072,49 @@ async fn check_update(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, Strin
         .check()
         .await
         .map_err(update_error)?;
-    Ok(update.map(|u| UpdateInfo { version: u.version, notes: u.body.unwrap_or_default() }))
+    if let Ok(mut last) = app.state::<AppState>().last_update_check.lock() {
+        *last = flux_core::feeds::now();
+    }
+    let info = update.map(|u| UpdateInfo { version: u.version, notes: u.body.unwrap_or_default() });
+    if let Some(info) = &info {
+        notifications::update_found(app, info);
+    }
+    Ok(info)
+}
+
+/// Délai entre deux recherches automatiques de mise à jour (secondes).
+const UPDATE_CHECK_EVERY: f64 = 86_400.0;
+/// Délai avant un nouvel essai quand la recherche a échoué (pas de réseau…).
+const UPDATE_RETRY_AFTER: f64 = 3_600.0;
+
+fn update_check_due(now: f64, last_success: f64, last_attempt: f64) -> bool {
+    now - last_success >= UPDATE_CHECK_EVERY && now - last_attempt >= UPDATE_RETRY_AFTER
+}
+
+/// Recherche automatique de mise à jour, toutes les 24 h, même fenêtre fermée (barre des menus).
+/// Celle du lancement est faite par l'interface. L'heure est relue chaque minute : une attente de
+/// 24 h d'un coup ne compterait pas le temps de veille du Mac.
+fn update_loop(app: tauri::AppHandle) {
+    // Mises à jour coupées en développement, comme dans l'interface (`updatesEnabled`)
+    if tauri::is_dev() {
+        return;
+    }
+    let mut last_attempt = flux_core::feeds::now();
+    loop {
+        std::thread::sleep(std::time::Duration::from_secs(60));
+        let last_success = app.state::<AppState>().last_update_check.lock().map(|l| *l).unwrap_or(0.0);
+        let now = flux_core::feeds::now();
+        if !update_check_due(now, last_success, last_attempt) {
+            continue;
+        }
+        last_attempt = now;
+        match tauri::async_runtime::block_on(run_update_check(&app)) {
+            Ok(info) => {
+                let _ = app.emit("update-checked", &info);
+            }
+            Err(e) => eprintln!("recherche de mise à jour : {e}"),
+        }
+    }
 }
 
 /// Télécharge et installe la mise à jour (signature vérifiée avec la clé publique de
@@ -1128,7 +1177,6 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_notification::init())
         // Avec l'option « barre des menus », fermer la fenêtre la masque et retire Flux du Dock.
         .on_window_event(|window, event| {
             // La petite fenêtre de la barre des menus se referme dès qu'on clique ailleurs
@@ -1190,6 +1238,7 @@ pub fn run() {
                 keep_in_menu_bar: AtomicBool::new(startup_prefs.menu_bar),
                 language: Mutex::new(language.clone()),
                 notifier: notifications::Notifier::default(),
+                last_update_check: Mutex::new(0.0),
             });
             app.manage(tray_popup::TrayPopup::default());
             menu::install(app.handle(), &language)?;
@@ -1209,6 +1258,8 @@ pub fn run() {
             std::thread::spawn(move || sync_loop(handle));
             let handle = app.handle().clone();
             std::thread::spawn(move || backup_loop(handle));
+            let handle = app.handle().clone();
+            std::thread::spawn(move || update_loop(handle));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -1301,4 +1352,22 @@ pub fn run() {
                 notifications::show_main(_app);
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn update_check_every_day_with_hourly_retries() {
+        let launch = 1_800_000_000.0;
+        let hour = 3_600.0;
+        // Recherche du lancement réussie : la suivante vient 24 h plus tard
+        assert!(!update_check_due(launch + 23.0 * hour, launch, launch));
+        assert!(update_check_due(launch + 24.0 * hour, launch, launch));
+        // Recherche du lancement ratée : nouvel essai au bout d'une heure, puis toutes les heures
+        assert!(!update_check_due(launch + 0.5 * hour, 0.0, launch));
+        assert!(update_check_due(launch + hour, 0.0, launch));
+        assert!(!update_check_due(launch + 1.5 * hour, 0.0, launch + hour));
+    }
 }

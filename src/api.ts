@@ -339,6 +339,12 @@ async function archiveSoon(): Promise<void> {
 }
 
 /** Pas de recherche de mise à jour en développement : l'app lancée par `tauri dev` ne doit pas se faire remplacer par la release. */
+export interface UpdateInfo {
+  version: string;
+  /** Notes de version dans les deux langues (sections `<!-- lang:xx -->`). */
+  notes: string;
+}
+
 export const updatesEnabled = !import.meta.env.DEV;
 
 export const api = {
@@ -438,7 +444,7 @@ export const api = {
   printPage: () => invoke<void>("print_page"),
   /** Enregistre l'article affiché en PDF ; renvoie le chemin, ou null si annulé. */
   exportPdf: (title: string) => invoke<string | null>("export_pdf", { title }),
-  checkUpdate: () => invoke<{ version: string; notes: string } | null>("check_update"),
+  checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
   installUpdate: () => invoke<void>("install_update"),
   swiftImportStatus: () => invoke<SwiftImportStatus>("swift_import_status"),
   swiftImportDismiss: () => invoke<void>("swift_import_dismiss"),

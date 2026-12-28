@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type OfflineInfo, type Prefs } from "../api";
 import { countPending, onOfflineProgress, prepareOffline, type OfflineProgress } from "../offline";
+import { formatSize } from "../format";
 import styles from "./SettingsControls.module.css";
 
 interface Props {
@@ -13,15 +14,9 @@ interface Props {
 
 const LIMITS_MB = [250, 500, 1024, 2048, 5120];
 
-function size(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(bytes < 100 * 1024 ** 2 ? 1 : 0)} Mo`;
-  return `${(bytes / 1024 ** 3).toFixed(1)} Go`;
-}
-
 /** Lecture hors ligne et taille du cache d'images. */
 export default function OfflineSettings({ prefs, onPrefs, toggle, select }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [info, setInfo] = useState<OfflineInfo | null>(null);
   const [progress, setProgress] = useState<OfflineProgress>(null);
   const [pending, setPending] = useState<number | null>(null);
@@ -53,7 +48,7 @@ export default function OfflineSettings({ prefs, onPrefs, toggle, select }: Prop
     }, 300);
 
   const limits = LIMITS_MB.includes(prefs.imageCacheLimitMb) ? LIMITS_MB : [...LIMITS_MB, prefs.imageCacheLimitMb].sort((a, b) => a - b);
-  const label = (mb: number) => (mb >= 1024 ? t("settings.cacheGb", { count: mb / 1024 }) : t("settings.cacheMb", { count: mb }));
+  const label = (mb: number) => formatSize(mb * 1024 * 1024, t, i18n.language);
 
   return (
     <>
@@ -90,7 +85,7 @@ export default function OfflineSettings({ prefs, onPrefs, toggle, select }: Prop
         <p className={styles.help}>{t("settings.cacheLimitHelp")}</p>
         {info && (
           <p className={styles.help}>
-            {t("settings.cacheSize", { size: size(info.cacheBytes) })}{" "}
+            {t("settings.cacheSize", { size: formatSize(info.cacheBytes, t, i18n.language) })}{" "}
             <button
               onClick={() =>
                 api
