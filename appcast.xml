@@ -4,20 +4,22 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.13.0</title>
-      <pubDate>Tue, 15 Dec 2026 13:00:55 +0000</pubDate>
-      <sparkle:version>20</sparkle:version>
-      <sparkle:shortVersionString>0.13.0</sparkle:shortVersionString>
+      <title>Flux 0.13.1</title>
+      <pubDate>Mon, 28 Dec 2026 07:08:34 +0000</pubDate>
+      <sparkle:version>21</sparkle:version>
+      <sparkle:shortVersionString>0.13.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>A <b>shared look</b> with my other apps (Navloom, Nuvora, Glypho, Vestora): same buttons, windows, About box, menus and colors.</li>
-<li><b>Settings</b> are now a full screen in columns of cards (Appearance, Reading, Feeds, Filters, Notifications, Backup, Sync) instead of a window with tabs.</li>
-<li><b>Updates</b>: no window at launch anymore; the sidebar row shows a dot when a new version exists, and <b>update notes</b> show in the language of the app.</li>
-<li>Keyboard shortcuts are shown as keys (⌘ ,) in the sidebar, and confirmations appear as a short toast.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Un <b>look commun</b> avec mes autres apps (Navloom, Nuvora, Glypho, Vestora) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.</li>
-<li>Les <b>Réglages</b> deviennent un écran complet en colonnes de cartes (Apparence, Lecture, Flux, Filtres, Notifications, Sauvegarde, Synchro) au lieu d'une fenêtre à onglets.</li>
-<li><b>Mises à jour</b> : plus de fenêtre au lancement ; la ligne de la barre latérale affiche un point quand une nouvelle version existe, et les <b>notes de version</b> s'affichent dans la langue de l'app.</li>
-<li>Les raccourcis clavier s'affichent sous forme de touches (⌘ ,) dans la barre latérale, et les confirmations apparaissent dans un court message.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.13.0/Flux-0.13.0.dmg" type="application/octet-stream" sparkle:edSignature="+4c703qvjot+dCK4Urebx6Kd8MELiVNal4KqxSOsuHeocFXiGuorwCO4MpeXdKGjKkGEFGgxpwxHYRB0Fz/CBw==" length="20754512" />
+      <description><![CDATA[<ul><li>New: <b>Language</b> offers <b>System</b>, which follows the language of macOS (French, otherwise English). The “Automatic” appearance is now called <b>System</b> too.</li>
+<li>New: deleting a rule or a smart folder from <b>Settings › Filters</b> asks for confirmation.</li>
+<li>Improvement: error messages are clearer and show in the language of the app; sync and backup errors are in red.</li>
+<li>Fix: in Settings › Reading, the font cards no longer overflow their panel at some window widths.</li>
+<li>Limitation: some errors keep a technical detail in English in parentheses, provided by macOS.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : <b>Langue</b> propose <b>Système</b>, qui suit la langue de macOS (français, sinon anglais). L'apparence « Automatique » s'appelle maintenant aussi <b>Système</b>.</li>
+<li>Nouveau : supprimer une règle ou un dossier intelligent depuis <b>Réglages › Filtres</b> demande une confirmation.</li>
+<li>Amélioration : les messages d'erreur sont plus clairs et s'affichent dans la langue de l'app ; les erreurs de synchro et de sauvegarde sont en rouge.</li>
+<li>Correction : dans Réglages › Lecture, les vignettes de police ne dépassent plus de leur carte à certaines largeurs de fenêtre.</li>
+<li>Limite : certaines erreurs gardent entre parenthèses un détail technique en anglais, fourni par macOS.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.13.1/Flux-0.13.1.dmg" type="application/octet-stream" sparkle:edSignature="HWfmSnexc07eJuEccKzipFGnbs2mCf7vHbNyX6aegdBuPYmKESb9QiqvKrxm76PK581RknuxlhUspD7ZGF7RDw==" length="20757566" />
     </item>
   </channel>
 </rss>
