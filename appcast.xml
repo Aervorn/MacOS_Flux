@@ -4,22 +4,22 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.13.1</title>
-      <pubDate>Mon, 28 Dec 2026 07:08:34 +0000</pubDate>
-      <sparkle:version>21</sparkle:version>
-      <sparkle:shortVersionString>0.13.1</sparkle:shortVersionString>
+      <title>Flux 0.13.2</title>
+      <pubDate>Mon, 28 Dec 2026 19:27:03 +0000</pubDate>
+      <sparkle:version>22</sparkle:version>
+      <sparkle:shortVersionString>0.13.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>New: <b>Language</b> offers <b>System</b>, which follows the language of macOS (French, otherwise English). The “Automatic” appearance is now called <b>System</b> too.</li>
-<li>New: deleting a rule or a smart folder from <b>Settings › Filters</b> asks for confirmation.</li>
-<li>Improvement: error messages are clearer and show in the language of the app; sync and backup errors are in red.</li>
-<li>Fix: in Settings › Reading, the font cards no longer overflow their panel at some window widths.</li>
-<li>Limitation: some errors keep a technical detail in English in parentheses, provided by macOS.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : <b>Langue</b> propose <b>Système</b>, qui suit la langue de macOS (français, sinon anglais). L'apparence « Automatique » s'appelle maintenant aussi <b>Système</b>.</li>
-<li>Nouveau : supprimer une règle ou un dossier intelligent depuis <b>Réglages › Filtres</b> demande une confirmation.</li>
-<li>Amélioration : les messages d'erreur sont plus clairs et s'affichent dans la langue de l'app ; les erreurs de synchro et de sauvegarde sont en rouge.</li>
-<li>Correction : dans Réglages › Lecture, les vignettes de police ne dépassent plus de leur carte à certaines largeurs de fenêtre.</li>
-<li>Limite : certaines erreurs gardent entre parenthèses un détail technique en anglais, fourni par macOS.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.13.1/Flux-0.13.1.dmg" type="application/octet-stream" sparkle:edSignature="HWfmSnexc07eJuEccKzipFGnbs2mCf7vHbNyX6aegdBuPYmKESb9QiqvKrxm76PK581RknuxlhUspD7ZGF7RDw==" length="20757566" />
+      <description><![CDATA[<ul><li>Fix: Flux now checks for a new version <b>every 24 hours</b> while it stays open, not only at launch. If its window is closed (menu bar) or minimized, a <b>notification</b> tells you about it; click it to see what's new and install it.</li>
+<li>Fix: <b>notifications</b> (new articles, test) could be sent without ever showing on recent versions of macOS. Flux now sends them through Apple's current system.</li>
+<li>Fix: in English, sizes (image cache, favorites archive, backups) are now shown in KB, MB and GB instead of Ko, Mo and Go.</li>
+<li>Improvement: the update window shows the version you have, and its button to close it says <b>Later</b>.</li>
+<li>Limitation: the notification needs Flux's notifications to be allowed in macOS; otherwise, only the sidebar shows the new version.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Correction : Flux recherche maintenant une nouvelle version <b>toutes les 24 heures</b> tant qu'il reste ouvert, et plus seulement au lancement. Si sa fenêtre est fermée (barre des menus) ou réduite, une <b>notification</b> te prévient ; clique dessus pour voir les nouveautés et l'installer.</li>
+<li>Correction : les <b>notifications</b> (nouveaux articles, test) pouvaient être envoyées sans jamais s'afficher sur les versions récentes de macOS. Flux passe maintenant par le système actuel d'Apple.</li>
+<li>Correction : en anglais, les tailles (cache d'images, archive des favoris, sauvegardes) s'affichent maintenant en KB, MB et GB au lieu de Ko, Mo et Go.</li>
+<li>Amélioration : la fenêtre de mise à jour indique la version que tu as, et son bouton pour la fermer s'appelle <b>Plus tard</b>.</li>
+<li>Limite : la notification demande que celles de Flux soient autorisées dans macOS ; sinon, seule la barre latérale indique la nouvelle version.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.13.2/Flux-0.13.2.dmg" type="application/octet-stream" sparkle:edSignature="SaJj+c0FgylrDGS1nmAw1qbfFYW0rTx0p4W8Qhz+OZ6RinzQNInY9asiHfZ04hY+33R2UDBBOk2SgVZT9F+NCw==" length="20355041" />
     </item>
   </channel>
 </rss>
