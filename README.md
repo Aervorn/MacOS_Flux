@@ -144,7 +144,7 @@ Settings › Backup: once a day, Flux stores a complete copy of its database (fe
 
 The interface follows the same design as the author's other apps (Nuvora, Glypho, Octopus): a full-height sidebar with a footer (statistics, settings, version), a header bar, light menus and dialogs. **System** follows macOS, including when it switches between light and dark during the day; you can also force **Light** or **Dark**. The accent color is the one of macOS, or Aurora, Ocean, Forest, Sunset, Rose or Graphite. Printing and PDF export stay light.
 
-- **Limitations:** appearance and accent color are set per Mac (not synced); there's no theme editor. The Sepia, Dawn, Pure black, Nord and Forest themes of earlier versions no longer exist: an old setting becomes Light or Dark, and the old accent the closest new color. Settings are still a window with a list on the left.
+- **Limitations:** appearance and accent color are set per Mac (not synced); there's no theme editor. The Sepia, Dawn, Pure black, Nord and Forest themes of earlier versions no longer exist: an old setting becomes Light or Dark, and the old accent the closest new color.
 
 ### ⚙️ Settings
 

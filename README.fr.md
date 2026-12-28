@@ -144,7 +144,7 @@ Réglages › Sauvegarde : une fois par jour, Flux stocke une copie complète de
 
 L'interface suit le même design que les autres apps de l'auteur (Nuvora, Glypho, Octopus) : une barre latérale pleine hauteur avec un pied (statistiques, réglages, version), une barre d'en-tête, des menus et des dialogues légers. **Système** suit macOS, y compris quand il passe du clair au sombre en cours de journée ; tu peux aussi forcer **Clair** ou **Sombre**. La couleur d'accent est celle de macOS, ou Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite. L'impression et l'export PDF restent en clair.
 
-- **Limites :** l'apparence et la couleur d'accent se règlent sur chaque Mac (pas de synchro) ; il n'y a pas d'éditeur de thème. Les thèmes Sépia, Aube, Noir pur, Nord et Forêt des versions précédentes n'existent plus : un ancien réglage devient Clair ou Sombre, et l'ancienne couleur d'accent la nouvelle la plus proche. Les réglages restent une fenêtre avec une liste à gauche.
+- **Limites :** l'apparence et la couleur d'accent se règlent sur chaque Mac (pas de synchro) ; il n'y a pas d'éditeur de thème. Les thèmes Sépia, Aube, Noir pur, Nord et Forêt des versions précédentes n'existent plus : un ancien réglage devient Clair ou Sombre, et l'ancienne couleur d'accent la nouvelle la plus proche.
 
 ### ⚙️ Réglages
 
