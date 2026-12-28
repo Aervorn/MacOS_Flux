@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { api, type NotificationPermission, type Prefs, type SidebarFeed, type SidebarFolder, type SidebarSmartFolder } from "../api";
+import { errorMessage } from "../errors";
 import styles from "./NotificationSettings.module.css";
 
 type Segmented = <T extends string | number>(value: T, options: { value: T; label: string }[], onPick: (v: T) => void) => React.ReactNode;
@@ -37,7 +38,7 @@ export default function NotificationSettings({ prefs, onPrefs, feeds, folders, s
     api
       .setLaunchAtLogin(on)
       .then(() => setLaunchAtLogin(on))
-      .catch((e) => setLaunchError(String(e) === "not-bundled" ? t("notifications.launchAtLoginDev") : String(e)));
+      .catch((e) => setLaunchError(String(e) === "not-bundled" ? t("notifications.launchAtLoginDev") : errorMessage(e, t)));
   };
 
   // Autorisation de macOS : au chargement, et au retour dans Flux (après un passage dans les Réglages Système)
@@ -88,7 +89,7 @@ export default function NotificationSettings({ prefs, onPrefs, feeds, folders, s
     api
       .testNotification()
       .then(() => setTestResult(t("notifications.testSent")))
-      .catch((e) => setTestResult(String(e)));
+      .catch((e) => setTestResult(errorMessage(e, t)));
   };
 
   const checklist = (title: string, items: { id: string; label: string }[], selected: string[], onChange: (next: string[]) => void) =>

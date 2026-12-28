@@ -44,8 +44,6 @@
     "noSmartFolders": "Aucun dossier intelligent. Ils rangent les articles par mots-clés."
   },
   "list": {
-    "emptyTitle": "Aucun article pour l'instant",
-    "emptyBody": "Importe tes données depuis l'app Swift (menu Dev, en bas de la barre latérale).",
     "noResults": "Aucun article ici.",
     "readingMinutes": "{{count}} min",
     "otherSources": "{{count}} autre(s) source(s) sur ce sujet"
@@ -86,6 +84,8 @@
     "refused": "Apple Intelligence a refusé de résumer cet article.",
     "language": "La langue de cet article n’est pas prise en charge par Apple Intelligence.",
     "failed": "Résumé impossible : {{message}}",
+    "empty": "Apple Intelligence n’a renvoyé aucun texte.",
+    "unknown": "erreur inconnue",
     "status_available": "",
     "status_unsupported": "Les résumés demandent macOS 26 et un Mac Apple Silicon.",
     "status_deviceNotEligible": "Ce Mac ne prend pas en charge Apple Intelligence.",
@@ -158,10 +158,10 @@
   },
   "settings": {
     "appearance": "Apparence",
-    "appearance_system": "Automatique",
+    "appearance_system": "Système",
     "appearance_light": "Clair",
     "appearance_dark": "Sombre",
-    "appearanceHelp": "Automatique suit macOS, y compris quand il passe du clair au sombre en cours de journée.",
+    "appearanceHelp": "Système suit macOS, y compris quand il passe du clair au sombre en cours de journée.",
     "theme_system": "Couleur de macOS",
     "theme_aurora": "Aurore",
     "theme_ocean": "Océan",
@@ -171,6 +171,7 @@
     "theme_graphite": "Graphite",
     "accent": "Couleur d’accent",
     "language": "Langue",
+    "languageSystem": "Système",
     "duplicates": "Doublons",
     "dupOff": "Non",
     "dupLow": "Faible",
@@ -268,7 +269,51 @@
     "invalidUrl": "Adresse invalide.",
     "notAFeed": "Aucun flux RSS ou Atom trouvé à cette adresse.",
     "alreadyExists": "Ce flux est déjà dans ta liste.",
-    "http": "Le serveur a répondu avec l'erreur {{code}}."
+    "http": "Le serveur a répondu avec l'erreur {{code}}.",
+    "codes": {
+      "locked": "Une erreur interne bloque Flux. Quitte l'app et relance-la.",
+      "db": "Erreur de la base de données ({{detail}}).",
+      "db_newer": "Tes données viennent d'une version plus récente de Flux : mets l'app à jour.",
+      "plist": "Fichier de réglages illisible ({{detail}}).",
+      "json": "Données illisibles ({{detail}}).",
+      "io": "Erreur d'accès à un fichier ({{detail}}).",
+      "internal": "Erreur interne ({{detail}}).",
+      "net_timeout": "Le serveur met trop de temps à répondre.",
+      "net_connect": "Impossible de joindre le serveur.",
+      "net": "Erreur réseau ({{detail}}).",
+      "too_large": "Le contenu reçu est trop volumineux.",
+      "tag_missing": "Ce tag n'existe plus.",
+      "smart_missing": "Ce dossier intelligent n'existe plus.",
+      "rule_missing": "Cette règle n'existe plus.",
+      "feed_missing": "Ce flux n'existe plus.",
+      "folder_missing": "Ce dossier n'existe plus.",
+      "empty_name": "Le nom est vide.",
+      "no_keyword": "Ajoute au moins un mot-clé.",
+      "bad_action": "Action inconnue.",
+      "bad_address": "Cette adresse ne peut pas être ouverte.",
+      "no_data_dir": "Le dossier des données de Flux est introuvable.",
+      "backup_archive": "Impossible de créer ou d'ouvrir l'archive de la sauvegarde.",
+      "backup_download": "L'archive n'a pas pu être téléchargée depuis iCloud Drive.",
+      "backup_invalid": "Ce fichier n'est pas une sauvegarde de Flux.",
+      "backup_apply": "Impossible d'appliquer la sauvegarde.",
+      "backup_path": "Ce fichier n'est pas dans le dossier des sauvegardes de Flux.",
+      "pdf_call": "L'appel à macOS a échoué.",
+      "pdf_no_answer": "La fenêtre n'a pas répondu.",
+      "pdf_missing": "Le fichier PDF n'a pas été créé.",
+      "update_network": "Le serveur de mises à jour n'a pas répondu correctement. Vérifie ta connexion.",
+      "update_signature": "La signature de la mise à jour n'est pas valide : elle n'a pas été installée.",
+      "import_not_store": "Ce fichier ne contient pas de données de Flux.",
+      "import_not_empty": "Flux contient déjà des données.",
+      "import_unreadable": "Les données de l'ancienne version sont illisibles.",
+      "warn_settings": "réglages introuvables ({{detail}})",
+      "warn_feed": "flux n° {{detail}} sans adresse, ignoré",
+      "warn_folder": "dossier introuvable pour {{detail}}, flux remis à la racine",
+      "warn_tag": "tag n° {{detail}} sans identifiant, ignoré",
+      "warn_article": "article n° {{detail}} sans clé, ignoré",
+      "warn_article_feed": "article n° {{detail}} détaché : son flux est introuvable",
+      "warn_article_tag": "article n° {{detail}} : un tag inconnu ignoré",
+      "warn_rule": "règle « {{detail}} » appliquée à tous les flux : ses flux sont illisibles"
+    }
   },
   "menu": {
     "rename": "Renommer",
@@ -322,7 +367,6 @@
     "deleteSmartFolderBody": "Les articles qu'il contient retrouvent leur flux."
   },
   "filters": {
-    "title": "Filtres",
     "empty": "Aucune règle. Ajoute un mot-clé pour masquer les articles dont le titre le contient.",
     "footer": "Les règles portent sur le titre, sans tenir compte des majuscules ni des accents. Elles s'appliquent aux articles existants et à ceux qui arrivent. Les favoris ne sont jamais filtrés. Supprimer une règle fait réapparaître les articles qu'elle masquait.",
     "add": "Ajouter une règle",
@@ -346,10 +390,10 @@
     "create": "Ajouter",
     "deleteTitle": "Supprimer la règle « {{name}} » ?",
     "deleteBody": "Les articles qu'elle masquait réapparaissent.",
+    "deleteReadBody": "Les articles qu'elle a marqués comme lus le restent.",
     "exclusionTitle": "Règles d'exclusion"
   },
   "opml": {
-    "title": "OPML",
     "none": "Aucun abonnement trouvé dans ce fichier.",
     "imported": "Import terminé : {{added}} ajouté(s), {{skipped}} ignoré(s) (déjà présents ou invalides). Les articles arrivent dans quelques instants.",
     "exported": "Abonnements exportés."
@@ -483,8 +527,7 @@
     "credits": "Créé par Aervorn, avec l’aide de Claude.",
     "extraction": "Extraction des articles :",
     "license": "(Mozilla, Apache 2.0)",
-    "source": "Code source sur GitHub",
-    "close": "Fermer"
+    "source": "Code source sur GitHub"
   },
   "offline": {
     "refresh": "Pas de connexion à Internet : les flux seront actualisés dès son retour."

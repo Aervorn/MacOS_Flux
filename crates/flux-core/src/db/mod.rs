@@ -33,10 +33,8 @@ fn init(mut conn: Connection) -> Result<Connection> {
 fn migrate(conn: &mut Connection) -> Result<()> {
     let current: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     if current < 0 || current as usize > MIGRATIONS.len() {
-        return Err(Error::Other(format!(
-            "la base est en version {current}, plus récente que cette app ({})",
-            MIGRATIONS.len()
-        )));
+        // Base écrite par une version plus récente de Flux
+        return Err(Error::Code("db_newer"));
     }
     for (i, sql) in MIGRATIONS.iter().enumerate().skip(current as usize) {
         let tx = conn.transaction()?;

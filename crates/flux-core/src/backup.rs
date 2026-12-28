@@ -31,10 +31,6 @@ const PENDING: &str = "pending-restore";
 const BEFORE: &str = "before-restore";
 const LAST_BACKUP_KEY: &str = "lastBackup";
 
-fn io(e: std::io::Error) -> Error {
-    Error::Other(e.to_string())
-}
-
 pub fn backups_root() -> PathBuf {
     sync::icloud_drive().join("Flux").join("Sauvegardes Tauri")
 }
@@ -109,11 +105,11 @@ pub fn last_backup(conn: &Connection) -> Result<Option<f64>> {
 }
 
 fn ditto(args: &[&Path]) -> Result<()> {
-    let status = Command::new("/usr/bin/ditto").args(args).status().map_err(io)?;
+    let status = Command::new("/usr/bin/ditto").args(args).status()?;
     if status.success() {
         Ok(())
     } else {
-        Err(Error::Other("Impossible de créer ou d'ouvrir l'archive de la sauvegarde.".into()))
+        Err(Error::Code("backup_archive"))
     }
 }
 
@@ -121,7 +117,7 @@ fn ditto(args: &[&Path]) -> Result<()> {
 /// dans un dossier temporaire. Rapide : la compression se fait ensuite, sans la base.
 pub fn stage(conn: &Connection, images: &ImageDirs, include_archive: bool, device_name: &str, app_version: &str) -> Result<PathBuf> {
     let staging = std::env::temp_dir().join(format!("flux-backup-{}", uuid::Uuid::new_v4()));
-    fs::create_dir_all(&staging).map_err(io)?;
+    fs::create_dir_all(&staging)?;
     let result = (|| -> Result<()> {
         // VACUUM INTO : copie cohérente même pendant une écriture
         conn.execute("VACUUM INTO ?1", params![staging.join(DB_NAME).to_string_lossy().to_string()])?;
@@ -133,8 +129,8 @@ pub fn stage(conn: &Connection, images: &ImageDirs, include_archive: bool, devic
             for url in urls {
                 let name = cache_name(&url);
                 if let Some(src) = images.read_order().into_iter().map(|d| d.join(&name)).find(|p| p.is_file()) {
-                    fs::create_dir_all(&archive).map_err(io)?;
-                    fs::copy(src, archive.join(&name)).map_err(io)?;
+                    fs::create_dir_all(&archive)?;
+                    fs::copy(src, archive.join(&name))?;
                 }
             }
         }
@@ -146,7 +142,7 @@ pub fn stage(conn: &Connection, images: &ImageDirs, include_archive: bool, devic
             "device": device_name,
             "appVersion": app_version,
         });
-        fs::write(staging.join("Infos.json"), serde_json::to_vec_pretty(&info)?).map_err(io)?;
+        fs::write(staging.join("Infos.json"), serde_json::to_vec_pretty(&info)?)?;
         Ok(())
     })();
     if let Err(e) = result {
@@ -167,12 +163,12 @@ pub fn pack(staging: &Path, dest: &Path, stamp: &str, keep: u32) -> Result<PathB
             let _ = fs::remove_file(&zip);
             return Err(e);
         }
-        fs::create_dir_all(dest).map_err(io)?;
+        fs::create_dir_all(dest)?;
         let target = dest.join(&name);
         let _ = fs::remove_file(&target);
         // Entre deux volumes, `rename` échoue : on copie puis on supprime
         if fs::rename(&zip, &target).is_err() {
-            fs::copy(&zip, &target).map_err(io)?;
+            fs::copy(&zip, &target)?;
             let _ = fs::remove_file(&zip);
         }
         rotate(dest, keep);
@@ -236,7 +232,7 @@ fn ensure_local(zip: &Path) -> Result<()> {
         }
         std::thread::sleep(std::time::Duration::from_secs(1));
     }
-    Err(Error::Other("L'archive n'a pas pu être téléchargée depuis iCloud Drive.".into()))
+    Err(Error::Code("backup_download"))
 }
 
 /// Décompresse la sauvegarde à côté de la base ; elle sera appliquée au prochain lancement.
@@ -244,14 +240,14 @@ pub fn prepare_restore(data_dir: &Path, zip: &Path) -> Result<()> {
     ensure_local(zip)?;
     let pending = data_dir.join(PENDING);
     let _ = fs::remove_dir_all(&pending);
-    fs::create_dir_all(&pending).map_err(io)?;
+    fs::create_dir_all(&pending)?;
     if let Err(e) = ditto(&[Path::new("-x"), Path::new("-k"), zip, &pending]) {
         let _ = fs::remove_dir_all(&pending);
         return Err(e);
     }
     if !pending.join(DB_NAME).is_file() {
         let _ = fs::remove_dir_all(&pending);
-        return Err(Error::Other("Ce fichier n'est pas une sauvegarde de Flux.".into()));
+        return Err(Error::Code("backup_invalid"));
     }
     Ok(())
 }
@@ -278,7 +274,7 @@ pub fn apply_pending_restore(data_dir: &Path) -> Result<bool> {
 
     let aside = data_dir.join(BEFORE);
     let _ = fs::remove_dir_all(&aside);
-    fs::create_dir_all(&aside).map_err(io)?;
+    fs::create_dir_all(&aside)?;
     let suffixes = ["", "-wal", "-shm"];
     for s in suffixes {
         let file = data_dir.join(format!("{DB_NAME}{s}"));
@@ -291,7 +287,7 @@ pub fn apply_pending_restore(data_dir: &Path) -> Result<bool> {
         for s in suffixes {
             let _ = fs::rename(aside.join(format!("{DB_NAME}{s}")), data_dir.join(format!("{DB_NAME}{s}")));
         }
-        return Err(Error::Other("Impossible d'appliquer la sauvegarde.".into()));
+        return Err(Error::Code("backup_apply"));
     }
 
     {

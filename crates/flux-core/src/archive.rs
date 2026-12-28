@@ -22,7 +22,7 @@ const MAX_IMAGES_PER_ARTICLE: usize = 50;
 const CONCURRENCY: usize = 6;
 
 fn lock(db: &Mutex<Connection>) -> Result<MutexGuard<'_, Connection>> {
-    db.lock().map_err(|_| Error::Other("base de données verrouillée".into()))
+    db.lock().map_err(|_| Error::Code("locked"))
 }
 
 #[derive(Debug, Clone, Serialize)]

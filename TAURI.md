@@ -10,7 +10,8 @@ Rust (rustup, cibles `aarch64-apple-darwin` et `x86_64-apple-darwin`), Node, pnp
 ```bash
 pnpm install                       # dépendances du front
 pnpm tauri icon Design/icon.png    # régénère src-tauri/icons ; supprimer ensuite tout sauf 32x32, 128x128, 128x128@2x, icon.icns, icon.png
-pnpm check:i18n                    # fr.json et en.json ont les mêmes clés
+pnpm check:i18n                    # fr.json et en.json ont les mêmes clés, chaque erreur du Rust est traduite
+pnpm lint:css                      # pas de couleur, rayon ni taille en dur dans le CSS
 cargo test -p flux-core            # tests du cœur Rust
 pnpm tauri dev                     # lance l'app en développement
 ```
@@ -42,7 +43,7 @@ pnpm tauri dev                     # lance l'app en développement
 - **Miniatures en retard** : fait (0.11.3, `retry_recent_images` dans `refresh.rs`) — à chaque actualisation, les images des articles des 3 derniers jours dont l'adresse est connue mais qui ne sont pas dans le cache sont retéléchargées (30 au plus). Avant, `fill_images` ne traitait que les nouveaux articles, une image publiée après l'article n'était jamais reprise.
 - **Mode hors ligne** : fait. Texte complet des non lus et favoris (400 max) extrait par l'interface (Readability tourne dans la WebView), puis images ; détection de la connexion par une requête vers captive.apple.com (navigator.onLine est peu fiable dans la WebView). Une page dont l'extraction échoue n'est pas retentée avant le prochain lancement.
 
-- **Interface à la manière de Nuvora / Glypho / Octopus** : jetons dans `src/styles/tokens.css` (`light-dark()`, fonds chauds, accent `AccentColor`), barre latérale pleine hauteur sur `--bg-sidebar`, en-tête de 52 px, menus contextuels et dialogues sans liseré. Les thèmes Sépia, Aube, Noir pur, Nord et Forêt ont disparu : Réglages › Apparence propose Automatique / Clair / Sombre et une couleur d'accent (`theme.ts` ramène les anciennes valeurs). Les anciens noms de variables (`--surface`, `--pill`, `--border`…) restent en alias dans `tokens.css`. Limite : les réglages restent un dialogue avec colonne de gauche (pas de panneaux côte à côte comme Glypho).
+- **Interface à la manière de Nuvora / Glypho / Octopus** : jetons dans `src/styles/tokens.css` (`light-dark()`, fonds chauds, accent `AccentColor`), barre latérale pleine hauteur sur `--bg-sidebar`, en-tête de 52 px, menus contextuels et dialogues sans liseré. Les thèmes Sépia, Aube, Noir pur, Nord et Forêt ont disparu : Réglages › Apparence propose Système / Clair / Sombre et une couleur d'accent (`theme.ts` ramène les anciennes valeurs). Les anciens noms de variables (`--surface`, `--pill`, `--border`…) restent en alias dans `tokens.css`. Limite : les réglages restent un dialogue avec colonne de gauche (pas de panneaux côte à côte comme Glypho).
 - **Menu « Flux »** : construit de zéro (`menu.rs`, comme Octopus et Glypho), dans la langue de l'interface ; « À propos de Flux » ouvre la même fenêtre que le menu ⋯ de la barre d'en-tête (évènement `menu-about`), « Réglages… » (⌘,) l'évènement `menu-settings`.
 
 ## Synchronisation iCloud (en cours)

@@ -29,13 +29,13 @@ fn label(app: &AppHandle) -> String {
 }
 
 fn plist_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let home = app.path().home_dir().map_err(crate::internal)?;
     Ok(home.join("Library/LaunchAgents").join(format!("{}.plist", label(app))))
 }
 
 /// Chemin de l'exécutable, seulement s'il est dans une app (`Flux.app/Contents/MacOS/…`).
 fn bundled_exe() -> Result<String, String> {
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let exe = std::env::current_exe().map_err(crate::io_error)?;
     let exe = exe.to_string_lossy().into_owned();
     if exe.contains(".app/Contents/MacOS/") {
         Ok(exe)
@@ -72,9 +72,9 @@ fn write_plist(app: &AppHandle) -> Result<(), String> {
         exe = xml_escape(&exe),
     );
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(dir).map_err(crate::io_error)?;
     }
-    std::fs::write(&path, content).map_err(|e| e.to_string())
+    std::fs::write(&path, content).map_err(crate::io_error)
 }
 
 /// L'option est-elle activée ?
@@ -90,7 +90,7 @@ pub fn set(app: &AppHandle, on: bool) -> Result<(), String> {
     match std::fs::remove_file(plist_path(app)?) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e.to_string()),
+        Err(e) => Err(crate::io_error(e)),
     }
 }
 

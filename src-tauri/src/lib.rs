@@ -54,7 +54,7 @@ struct AppState {
 #[serde(rename_all = "camelCase")]
 struct BackupStatus {
     working: bool,
-    /// Code d'erreur (`icloud_unavailable`) ou message
+    /// Code d'erreur (`icloud_unavailable`, `flux:…`), traduit par l'interface
     error: Option<String>,
 }
 
@@ -75,7 +75,7 @@ struct SyncStatus {
     syncing: bool,
     /// Secondes Unix de la dernière synchro réussie
     last_sync: Option<f64>,
-    /// Code d'erreur (`icloud_unavailable`) ou message
+    /// Code d'erreur (`icloud_unavailable`, `flux:…`), traduit par l'interface
     error: Option<String>,
     others: Vec<flux_core::sync::OtherDevice>,
     /// Mac dont le fichier de synchro est d'une autre version du format : à mettre à jour.
@@ -83,8 +83,31 @@ struct SyncStatus {
     icloud_available: bool,
 }
 
+// Erreurs envoyées à l'interface : des codes, comme `flux_core::error::Error`, traduits par `errorMessage`.
+const LOCKED: &str = "flux:locked";
+
+fn io_error(e: std::io::Error) -> String {
+    flux_core::error::Error::from(e).to_string()
+}
+
+/// Erreur de Tauri ou de macOS, sans traduction dédiée.
+fn internal(e: impl std::fmt::Display) -> String {
+    format!("flux:internal|{e}")
+}
+
+/// Erreur de l'updater : téléchargement, signature ou installation.
+fn update_error(e: tauri_plugin_updater::Error) -> String {
+    use tauri_plugin_updater::Error as E;
+    match e {
+        E::Reqwest(_) | E::Network(_) | E::ReleaseNotFound => "flux:update_network".into(),
+        E::Minisign(_) | E::Base64(_) | E::SignatureUtf8(_) => "flux:update_signature".into(),
+        E::Io(e) => io_error(e),
+        e => internal(e),
+    }
+}
+
 fn lock<'a>(state: &'a State<'_, AppState>) -> Result<std::sync::MutexGuard<'a, Connection>, String> {
-    state.db.lock().map_err(|_| "base de données verrouillée".to_string())
+    state.db.lock().map_err(|_| LOCKED.to_string())
 }
 
 #[derive(Serialize)]
@@ -134,7 +157,7 @@ fn save_prefs(app: tauri::AppHandle, state: State<'_, AppState>, prefs: Prefs) -
 fn set_ui_language(app: tauri::AppHandle, state: State<'_, AppState>, lang: String) -> Result<(), String> {
     let lang = if lang.starts_with("fr") { "fr" } else { "en" }.to_string();
     let changed = {
-        let mut current = state.language.lock().map_err(|_| "état verrouillé".to_string())?;
+        let mut current = state.language.lock().map_err(|_| LOCKED.to_string())?;
         let changed = *current != lang;
         *current = lang.clone();
         changed
@@ -145,7 +168,7 @@ fn set_ui_language(app: tauri::AppHandle, state: State<'_, AppState>, lang: Stri
         }
         notifications::relabel_tray(&app);
         // Le menu de macOS suit la langue
-        menu::install(&app, &lang).map_err(|e| e.to_string())?;
+        menu::install(&app, &lang).map_err(internal)?;
     }
     Ok(())
 }
@@ -192,19 +215,19 @@ fn test_notification(app: tauri::AppHandle) {
 /// "notDetermined", "denied", "authorized" ou "unknown" (Réglages Système › Notifications).
 #[tauri::command]
 async fn notification_permission() -> Result<&'static str, String> {
-    tauri::async_runtime::spawn_blocking(notifications::permission).await.map_err(|e| e.to_string())
+    tauri::async_runtime::spawn_blocking(notifications::permission).await.map_err(internal)
 }
 
 #[tauri::command]
 async fn request_notification_permission() -> Result<&'static str, String> {
-    tauri::async_runtime::spawn_blocking(notifications::request_permission).await.map_err(|e| e.to_string())
+    tauri::async_runtime::spawn_blocking(notifications::request_permission).await.map_err(internal)
 }
 
 /// Ouvre Réglages Système › Notifications, sur Flux.
 #[tauri::command]
 fn open_notification_settings(app: tauri::AppHandle) -> Result<(), String> {
     let url = format!("x-apple.systempreferences:com.apple.Notifications-Settings.extension?id={}", app.config().identifier);
-    std::process::Command::new("open").arg(url).status().map(|_| ()).map_err(|e| e.to_string())
+    std::process::Command::new("open").arg(url).status().map(|_| ()).map_err(io_error)
 }
 
 /// Disponibilité des résumés par Apple Intelligence sur ce Mac (voir `ai::status`).
@@ -218,7 +241,7 @@ fn ai_status() -> &'static str {
 async fn summarize_article(text: String, lang: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || ai::summarize(&text, &lang))
         .await
-        .map_err(|e| e.to_string())?
+        .map_err(internal)?
 }
 
 #[tauri::command]
@@ -270,24 +293,24 @@ fn save_full_html(
 fn open_url(url: String) -> Result<(), String> {
     let lower = url.trim().to_ascii_lowercase();
     if !(lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("mailto:")) {
-        return Err("adresse non prise en charge".into());
+        return Err("flux:bad_address".into());
     }
     std::process::Command::new("open")
         .arg(url.trim())
         .status()
         .map(|_| ())
-        .map_err(|e| e.to_string())
+        .map_err(io_error)
 }
 
 /// Affiche le dossier des données de Flux dans le Finder.
 #[tauri::command]
 fn reveal_data_folder(state: State<'_, AppState>) -> Result<(), String> {
-    let dir = state.db_path.parent().ok_or("dossier de données introuvable")?;
+    let dir = state.db_path.parent().ok_or("flux:no_data_dir")?;
     std::process::Command::new("open")
         .arg(dir)
         .status()
         .map(|_| ())
-        .map_err(|e| e.to_string())
+        .map_err(io_error)
 }
 
 #[tauri::command]
@@ -636,7 +659,7 @@ fn detach_from_cluster(state: State<'_, AppState>, key: String) -> Result<(), St
 /// Ajoute les flux d'un fichier OPML (sans les télécharger : l'interface actualise ensuite).
 #[tauri::command]
 fn import_opml(state: State<'_, AppState>, path: String) -> Result<flux_core::opml::ImportResult, String> {
-    let data = std::fs::read(&path).map_err(|e| e.to_string())?;
+    let data = std::fs::read(&path).map_err(io_error)?;
     let conn = lock(&state)?;
     flux_core::opml::import(&conn, &data).map_err(|e| e.to_string())
 }
@@ -648,7 +671,7 @@ fn export_opml(state: State<'_, AppState>, path: String) -> Result<(), String> {
         let conn = lock(&state)?;
         flux_core::opml::export(&conn).map_err(|e| e.to_string())?
     };
-    std::fs::write(&path, xml).map_err(|e| e.to_string())
+    std::fs::write(&path, xml).map_err(io_error)
 }
 
 #[tauri::command]
@@ -686,7 +709,7 @@ fn icloud_error(e: String) -> String {
 fn run_sync(app: &tauri::AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
     {
-        let mut st = state.sync.lock().map_err(|_| "état verrouillé".to_string())?;
+        let mut st = state.sync.lock().map_err(|_| LOCKED.to_string())?;
         if st.syncing {
             return Ok(());
         }
@@ -696,13 +719,13 @@ fn run_sync(app: &tauri::AppHandle) -> Result<(), String> {
         if !flux_core::sync::is_icloud_available() {
             return Err("icloud_unavailable".to_string());
         }
-        let conn = state.db.lock().map_err(|_| "base de données verrouillée".to_string())?;
+        let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
         let prefs = flux_core::db::load_prefs(&conn).map_err(|e| e.to_string())?;
         let dev = flux_core::sync::device(&conn).map_err(|e| e.to_string())?;
         flux_core::sync::sync(&conn, &flux_core::sync::devices_dir(), &dev, prefs.retention_days, flux_core::feeds::now())
             .map_err(|e| icloud_error(e.to_string()))
     })();
-    let mut st = state.sync.lock().map_err(|_| "état verrouillé".to_string())?;
+    let mut st = state.sync.lock().map_err(|_| LOCKED.to_string())?;
     st.syncing = false;
     st.icloud_available = flux_core::sync::is_icloud_available();
     match result {
@@ -726,7 +749,7 @@ fn run_sync(app: &tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn sync_status(state: State<'_, AppState>) -> Result<SyncStatus, String> {
-    let mut st = state.sync.lock().map_err(|_| "état verrouillé".to_string())?.clone();
+    let mut st = state.sync.lock().map_err(|_| LOCKED.to_string())?.clone();
     st.icloud_available = flux_core::sync::is_icloud_available();
     Ok(st)
 }
@@ -746,7 +769,7 @@ fn sync_apply(app: tauri::AppHandle, state: State<'_, AppState>, enabled: bool) 
     let dev = flux_core::sync::device(&conn).map_err(|e| e.to_string())?;
     flux_core::sync::disable(&conn, &flux_core::sync::devices_dir(), &dev).map_err(|e| e.to_string())?;
     drop(conn);
-    *state.sync.lock().map_err(|_| "état verrouillé".to_string())? = SyncStatus::default();
+    *state.sync.lock().map_err(|_| LOCKED.to_string())? = SyncStatus::default();
     Ok(())
 }
 
@@ -804,7 +827,7 @@ fn sync_loop(app: tauri::AppHandle) {
 fn run_backup(app: &tauri::AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
     {
-        let mut st = state.backup.lock().map_err(|_| "état verrouillé".to_string())?;
+        let mut st = state.backup.lock().map_err(|_| LOCKED.to_string())?;
         if st.working {
             return Ok(());
         }
@@ -817,7 +840,7 @@ fn run_backup(app: &tauri::AppHandle) -> Result<(), String> {
         }
         // La base n'est bloquée que le temps de la copie ; la compression se fait ensuite.
         let (staging, dest, keep) = {
-            let conn = state.db.lock().map_err(|_| "base de données verrouillée".to_string())?;
+            let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
             let prefs = flux_core::db::load_prefs(&conn).map_err(|e| e.to_string())?;
             let dev = flux_core::sync::device(&conn).map_err(|e| e.to_string())?;
             let staging = flux_core::backup::stage(
@@ -831,10 +854,10 @@ fn run_backup(app: &tauri::AppHandle) -> Result<(), String> {
             (staging, flux_core::backup::device_dir(&flux_core::backup::backups_root(), &dev.name), prefs.backup_keep)
         };
         flux_core::backup::pack(&staging, &dest, &flux_core::backup::stamp_now(), keep).map_err(|e| icloud_error(e.to_string()))?;
-        let conn = state.db.lock().map_err(|_| "base de données verrouillée".to_string())?;
+        let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
         flux_core::backup::record_backup(&conn, flux_core::feeds::now()).map_err(|e| e.to_string())
     })();
-    let mut st = state.backup.lock().map_err(|_| "état verrouillé".to_string())?;
+    let mut st = state.backup.lock().map_err(|_| LOCKED.to_string())?;
     st.working = false;
     if let Err(e) = &result {
         st.error = Some(e.clone());
@@ -844,7 +867,7 @@ fn run_backup(app: &tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn backup_status(state: State<'_, AppState>) -> Result<BackupInfo, String> {
-    let st = state.backup.lock().map_err(|_| "état verrouillé".to_string())?.clone();
+    let st = state.backup.lock().map_err(|_| LOCKED.to_string())?.clone();
     let last_backup = {
         let conn = lock(&state)?;
         flux_core::backup::last_backup(&conn).map_err(|e| e.to_string())?
@@ -870,16 +893,16 @@ fn restore_backup(app: tauri::AppHandle, state: State<'_, AppState>, path: Strin
     let zip = PathBuf::from(&path);
     // Uniquement une archive rangée dans le dossier des sauvegardes
     if !zip.starts_with(flux_core::backup::backups_root()) || zip.components().any(|c| c.as_os_str() == "..") {
-        return Err("Chemin de sauvegarde invalide.".to_string());
+        return Err("flux:backup_path".to_string());
     }
-    let data_dir = state.db_path.parent().ok_or("dossier de données introuvable")?.to_path_buf();
+    let data_dir = state.db_path.parent().ok_or("flux:no_data_dir")?.to_path_buf();
     {
-        let mut st = state.backup.lock().map_err(|_| "état verrouillé".to_string())?;
+        let mut st = state.backup.lock().map_err(|_| LOCKED.to_string())?;
         st.working = true;
         st.error = None;
     }
     let result = flux_core::backup::prepare_restore(&data_dir, &zip).map_err(|e| e.to_string());
-    let mut st = state.backup.lock().map_err(|_| "état verrouillé".to_string())?;
+    let mut st = state.backup.lock().map_err(|_| LOCKED.to_string())?;
     st.working = false;
     if let Err(e) = &result {
         st.error = Some(e.clone());
@@ -926,7 +949,7 @@ fn backup_loop(app: tauri::AppHandle) {
 /// native de la webview.
 #[tauri::command]
 fn print_page(window: tauri::WebviewWindow) -> Result<(), String> {
-    window.print().map_err(|e| e.to_string())
+    window.print().map_err(internal)
 }
 
 /// Exporte l'article affiché en PDF : demande où l'enregistrer, puis imprime dans le fichier.
@@ -941,17 +964,17 @@ async fn export_pdf(app: tauri::AppHandle, window: tauri::WebviewWindow, title: 
         .add_filter("PDF", &["pdf"])
         .blocking_save_file();
     let Some(chosen) = chosen else { return Ok(None) };
-    let path = chosen.into_path().map_err(|e| e.to_string())?;
+    let path = chosen.into_path().map_err(internal)?;
     let target = path.clone();
     tauri::async_runtime::spawn_blocking(move || pdf::export(&window, &target))
         .await
-        .map_err(|e| e.to_string())??;
+        .map_err(internal)??;
     Ok(Some(path.to_string_lossy().to_string()))
 }
 
 /// Chemins de l'app Swift (version précédente de Flux).
 fn swift_paths(app: &tauri::AppHandle) -> Result<(PathBuf, PathBuf, PathBuf), String> {
-    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let home = app.path().home_dir().map_err(internal)?;
     let dir = home.join("Library/Application Support/Flux");
     Ok((
         dir.join("Flux.store"),
@@ -979,7 +1002,7 @@ fn swift_import_status(app: tauri::AppHandle, state: State<'_, AppState>) -> Res
             [],
             |r| r.get(0),
         )
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| flux_core::error::Error::from(e).to_string())?;
     let dismissed = flux_core::db::load_setting::<bool>(&conn, "swiftImportDismissed")
         .map_err(|e| e.to_string())?
         .unwrap_or(false);
@@ -1038,10 +1061,10 @@ async fn check_update(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, Strin
     use tauri_plugin_updater::UpdaterExt;
     let update = app
         .updater()
-        .map_err(|e| e.to_string())?
+        .map_err(update_error)?
         .check()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(update_error)?;
     Ok(update.map(|u| UpdateInfo { version: u.version, notes: u.body.unwrap_or_default() }))
 }
 
@@ -1052,15 +1075,15 @@ async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
     use tauri_plugin_updater::UpdaterExt;
     let update = app
         .updater()
-        .map_err(|e| e.to_string())?
+        .map_err(update_error)?
         .check()
         .await
-        .map_err(|e| e.to_string())?
+        .map_err(update_error)?
         .ok_or_else(|| "no-update".to_string())?;
     update
         .download_and_install(|_, _| {}, || {})
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(update_error)?;
     app.restart()
 }
 

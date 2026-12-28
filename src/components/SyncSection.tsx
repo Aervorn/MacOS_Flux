@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Prefs, type SyncStatus } from "../api";
+import { errorMessage } from "../errors";
 import { formatPublished } from "../format";
 import styles from "./SettingsControls.module.css";
 
@@ -55,7 +56,7 @@ export default function SyncSection({ prefs, onPrefs, onChanged }: Props) {
   };
 
   const raw = status?.error ?? failure;
-  const error = raw ? (raw === "icloud_unavailable" ? t("sync.icloudUnavailable") : raw === "icloud_permission" ? t("sync.permission") : raw) : null;
+  const error = raw ? errorMessage(raw, t) : null;
   const date = (secs: number) => formatPublished(secs, i18n.language);
 
   return (

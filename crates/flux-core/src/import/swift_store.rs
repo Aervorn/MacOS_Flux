@@ -38,7 +38,7 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
         |r| r.get(0),
     )?;
     if has_articles == 0 {
-        return Err(Error::Other("ce fichier n'est pas un Flux.store (table ZARTICLE absente)".into()));
+        return Err(Error::Code("import_not_store"));
     }
 
     let existing: i64 = dst.query_row(
@@ -47,7 +47,7 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
         |r| r.get(0),
     )?;
     if existing > 0 {
-        return Err(Error::Other("la base de destination contient déjà des données".into()));
+        return Err(Error::Code("import_not_empty"));
     }
 
     let tx = dst.transaction()?;
@@ -90,7 +90,7 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
         while let Some(row) = rows.next()? {
             let id: i64 = row.get(0)?;
             let Some(url) = row.get::<_, Option<String>>(1)? else {
-                report.warnings.push(format!("flux {id} sans adresse : ignoré"));
+                report.warnings.push(format!("flux:warn_feed|{id}"));
                 continue;
             };
             let title = row.get::<_, Option<String>>(2)?.unwrap_or_default();
@@ -101,7 +101,7 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
             let mut folder: Option<i64> = row.get(7)?;
             if let Some(f) = folder {
                 if !folder_ids.contains(&f) {
-                    report.warnings.push(format!("flux « {url} » : dossier {f} introuvable, remis à la racine"));
+                    report.warnings.push(format!("flux:warn_folder|{url}"));
                     folder = None;
                 }
             }
@@ -126,7 +126,7 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
         while let Some(row) = rows.next()? {
             let id: i64 = row.get(0)?;
             let Some(uid) = row.get::<_, Option<String>>(1)? else {
-                report.warnings.push(format!("tag {id} sans identifiant : ignoré"));
+                report.warnings.push(format!("flux:warn_tag|{id}"));
                 continue;
             };
             let name = row.get::<_, Option<String>>(2)?.unwrap_or_default();
@@ -163,13 +163,13 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
         while let Some(row) = rows.next()? {
             let id: i64 = row.get(0)?;
             let Some(key) = row.get::<_, Option<String>>(1)? else {
-                report.warnings.push(format!("article {id} sans clé : ignoré"));
+                report.warnings.push(format!("flux:warn_article|{id}"));
                 continue;
             };
             let mut feed: Option<i64> = row.get(2)?;
             if let Some(f) = feed {
                 if !feed_ids.contains(&f) {
-                    report.warnings.push(format!("article {id} : flux {f} introuvable, détaché"));
+                    report.warnings.push(format!("flux:warn_article_feed|{id}"));
                     feed = None;
                 }
             }
@@ -210,7 +210,7 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
                         insert_tag.execute(params![id, tag_id])?;
                         report.article_tags += 1;
                     }
-                    None => report.warnings.push(format!("article {id} : tag « {uid} » inconnu, ignoré")),
+                    None => report.warnings.push(format!("flux:warn_article_tag|{id}")),
                 }
             }
         }
@@ -238,10 +238,9 @@ pub fn import_store(src_path: &Path, dst: &mut Connection) -> Result<ImportRepor
             let mut scope: Vec<String> = match blob.as_deref() {
                 Some(bytes) if !bytes.is_empty() => match nskeyed::decode_string_array(bytes) {
                     Ok(urls) => urls,
-                    Err(e) => {
-                        report.warnings.push(format!(
-                            "règle « {keyword} » : portée illisible ({e}), appliquée à tous les flux"
-                        ));
+                    Err(_) => {
+                        // Portée illisible : la règle s'applique à tous les flux
+                        report.warnings.push(format!("flux:warn_rule|{keyword}"));
                         Vec::new()
                     }
                 },

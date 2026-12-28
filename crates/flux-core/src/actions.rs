@@ -153,7 +153,7 @@ pub fn set_tag(conn: &Connection, uid: &str, on: bool, keys: &[String]) -> Resul
     let tag_id: i64 = conn
         .query_row("SELECT id FROM favorite_tags WHERE uid = ?1", params![uid], |r| r.get(0))
         .optional()?
-        .ok_or_else(|| Error::Other("tag introuvable".into()))?;
+        .ok_or_else(|| Error::Code("tag_missing"))?;
     for key in keys {
         let Some(article_id) = conn
             .query_row("SELECT id FROM articles WHERE key = ?1", params![key], |r| r.get::<_, i64>(0))

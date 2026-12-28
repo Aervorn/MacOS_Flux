@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::{actions, db, filters, manage, smart};
 
 /// Version du format des fichiers. La 2 ajoute `smartFolders` ; les fichiers d'une autre version sont ignorés.
@@ -32,10 +32,6 @@ pub const SYNC_VERSION: u32 = 2;
 const TOMBSTONE_LIFETIME: f64 = 60.0 * 86_400.0;
 const STATE_KEY: &str = "syncState";
 const DEVICE_KEY: &str = "syncDeviceId";
-
-fn io(e: std::io::Error) -> Error {
-    Error::Other(e.to_string())
-}
 
 // ---------------------------------------------------------------------------
 // Format des fichiers
@@ -410,7 +406,7 @@ pub struct SyncReport {
 /// Une synchro complète : état local → fusion des autres Mac → publication.
 /// `now` est passé en paramètre pour pouvoir tester les conflits.
 pub fn sync(conn: &Connection, dir: &Path, dev: &Device, retention_days: u32, now: f64) -> Result<SyncReport> {
-    std::fs::create_dir_all(dir).map_err(io)?;
+    std::fs::create_dir_all(dir)?;
     let mut state: LocalState = db::load_setting(conn, STATE_KEY)?.unwrap_or_default();
     let mut report = SyncReport::default();
 
@@ -451,8 +447,8 @@ pub fn sync(conn: &Connection, dir: &Path, dev: &Device, retention_days: u32, no
     } else {
         current.updated_at = now;
         let tmp = dir.join(format!("{}.json.tmp", dev.id));
-        std::fs::write(&tmp, serde_json::to_vec(&current)?).map_err(io)?;
-        std::fs::rename(&tmp, &own_file).map_err(io)?;
+        std::fs::write(&tmp, serde_json::to_vec(&current)?)?;
+        std::fs::rename(&tmp, &own_file)?;
         report.published = true;
     }
 

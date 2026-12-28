@@ -83,11 +83,11 @@ pub async fn get(url: &str, accept: &str, max_bytes: usize) -> Result<Response> 
     }
     let final_url = response.url().to_string();
     if response.content_length().is_some_and(|n| n as usize > max_bytes) {
-        return Err(Error::Other("réponse trop volumineuse".into()));
+        return Err(Error::Code("too_large"));
     }
     let bytes = response.bytes().await?;
     if bytes.len() > max_bytes {
-        return Err(Error::Other("réponse trop volumineuse".into()));
+        return Err(Error::Code("too_large"));
     }
     Ok(Response { data: bytes.to_vec(), final_url })
 }

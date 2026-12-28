@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { Prefs } from "../api";
-import { APPEARANCES, THEMES, THEME_ACCENTS, migrateAccent, migrateAppearance, type Appearance, type ThemeChoice } from "../theme";
+import { APPEARANCES, THEMES, THEME_ACCENTS, migrateAccent, migrateAppearance, type ThemeChoice } from "../theme";
+import Segmented from "./Segmented";
 import styles from "./AppearanceThemes.module.css";
 
 interface Props {
@@ -8,31 +9,22 @@ interface Props {
   onTheme: (patch: Partial<ThemeChoice>) => void;
 }
 
-/** Réglages › Apparence : clair, sombre ou automatique, puis la couleur d'accent (comme Nuvora et Glypho). */
+/** Réglages › Apparence : système, clair ou sombre, puis la couleur d'accent (comme Nuvora et Glypho). */
 export default function AppearanceThemes({ prefs, onTheme }: Props) {
   const { t } = useTranslation();
   const appearance = migrateAppearance(prefs.appearance);
   const accent = migrateAccent(prefs.accent);
-  const appearanceLabel = (a: Appearance) => t(`settings.appearance_${a}`);
 
   return (
     <>
       <div className={styles.group}>
         <span className={styles.label}>{t("settings.appearance")}</span>
-        <div className={styles.segmented} role="radiogroup" aria-label={t("settings.appearance")}>
-          {APPEARANCES.map((a) => (
-            <button
-              key={a}
-              type="button"
-              role="radio"
-              aria-checked={a === appearance}
-              className={a === appearance ? styles.segmentActive : styles.segment}
-              onClick={() => onTheme({ appearance: a })}
-            >
-              {appearanceLabel(a)}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label={t("settings.appearance")}
+          value={appearance}
+          options={APPEARANCES.map((a) => ({ value: a, label: t(`settings.appearance_${a}`) }))}
+          onPick={(value) => onTheme({ appearance: value })}
+        />
         <p className={styles.help}>{t("settings.appearanceHelp")}</p>
       </div>
       <div className={styles.group}>

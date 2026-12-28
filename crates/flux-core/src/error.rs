@@ -1,20 +1,34 @@
 use thiserror::Error;
 
+/// Le texte d'une erreur n'est jamais une phrase mais un code, que l'interface traduit
+/// (`errors.codes` dans `src/locales`) : `flux:<code>` ou `flux:<code>|<détail technique>`.
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("base de données : {0}")]
+    #[error("flux:db|{0}")]
     Sql(#[from] rusqlite::Error),
-    #[error("lecture d'un plist : {0}")]
+    #[error("flux:plist|{0}")]
     Plist(#[from] plist::Error),
-    #[error("JSON : {0}")]
+    #[error("flux:json|{0}")]
     Json(#[from] serde_json::Error),
-    #[error("réseau : {0}")]
+    #[error("flux:io|{0}")]
+    Io(#[from] std::io::Error),
+    #[error("{}", http_code(.0))]
     Http(#[from] reqwest::Error),
-    /// Erreur de flux : le texte est un code (`feed:not_a_feed`…) que l'interface traduit.
+    /// Erreur de flux : codes `feed:not_a_feed`…
     #[error("{0}")]
     Feed(FeedError),
-    #[error("{0}")]
-    Other(String),
+    #[error("flux:{0}")]
+    Code(&'static str),
+}
+
+fn http_code(e: &reqwest::Error) -> String {
+    if e.is_timeout() {
+        "flux:net_timeout".into()
+    } else if e.is_connect() {
+        "flux:net_connect".into()
+    } else {
+        format!("flux:net|{e}")
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

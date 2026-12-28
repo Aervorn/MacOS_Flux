@@ -187,10 +187,10 @@ pub(crate) fn release(conn: &Connection, uid: &str) -> Result<()> {
 fn validate(keyword: &str, action: &str) -> Result<String> {
     let keyword = keyword.trim().to_string();
     if keyword.is_empty() {
-        return Err(Error::Other("mot-clé vide".into()));
+        return Err(Error::Code("no_keyword"));
     }
     if Action::parse(action).is_none() {
-        return Err(Error::Other("action inconnue".into()));
+        return Err(Error::Code("bad_action"));
     }
     Ok(keyword)
 }
@@ -220,7 +220,7 @@ pub fn update(conn: &Connection, uid: &str, keyword: &str, whole_word: bool, act
     let id: i64 = conn
         .query_row("SELECT id FROM filter_rules WHERE uid = ?1", params![uid], |r| r.get(0))
         .optional()?
-        .ok_or_else(|| Error::Other("règle introuvable".into()))?;
+        .ok_or_else(|| Error::Code("rule_missing"))?;
     release(conn, uid)?;
     conn.execute(
         "UPDATE filter_rules SET keyword = ?2, whole_word = ?3, action = ?4 WHERE id = ?1",

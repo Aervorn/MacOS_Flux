@@ -4,6 +4,7 @@ import { EyeOff, CircleCheck, FolderSearch, Pencil, Plus, Trash2 } from "lucide-
 import { api } from "../api";
 import type { FilterInput, FilterRule, SidebarFeed, SmartFolder } from "../api";
 import { errorMessage } from "../errors";
+import { ConfirmDialog } from "./Dialogs";
 import Select from "./Select";
 import SmartFolderDialog from "./SmartFolderDialog";
 import base from "./AddFeedDialog.module.css";
@@ -13,7 +14,7 @@ interface Props {
   feeds: SidebarFeed[];
   /** Appelé après chaque modification (compteurs et liste à recharger). */
   onChanged: () => void;
-  /** Prévient quand le formulaire s'ouvre ou se ferme (Échap ferme d'abord le formulaire). */
+  /** Prévient quand un formulaire ou une confirmation s'ouvre ou se ferme (Échap les ferme d'abord). */
   onEditingChange?: (editing: boolean) => void;
 }
 
@@ -29,6 +30,8 @@ export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Prop
   const [smartFolders, setSmartFolders] = useState<SmartFolder[]>([]);
   /** Dossier intelligent en cours de création (uid null) ou de modification. */
   const [smartEditing, setSmartEditing] = useState<{ uid: string | null } | null>(null);
+  /** Suppression à confirmer (règle ou dossier intelligent). */
+  const [deleting, setDeleting] = useState<{ title: string; message: string; job: () => Promise<void> } | null>(null);
 
   const load = useCallback(() => {
     api.filters().then(setRules).catch((e) => setError(errorMessage(e, t)));
@@ -37,8 +40,8 @@ export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Prop
   useEffect(load, [load]);
 
   useEffect(() => {
-    onEditingChange?.(editing !== null || smartEditing !== null);
-  }, [editing, smartEditing, onEditingChange]);
+    onEditingChange?.(editing !== null || smartEditing !== null || deleting !== null);
+  }, [editing, smartEditing, deleting, onEditingChange]);
 
   useEffect(() => {
     if (!editing) return;
@@ -150,7 +153,13 @@ export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Prop
                   <button
                     className={styles.icon}
                     title={t("filters.delete")}
-                    onClick={() => run(() => api.deleteFilter(rule.uid))}
+                    onClick={() =>
+                      setDeleting({
+                        title: t("filters.deleteTitle", { name: rule.keyword }),
+                        message: t(rule.action === "hide" ? "filters.deleteBody" : "filters.deleteReadBody"),
+                        job: () => api.deleteFilter(rule.uid),
+                      })
+                    }
                   >
                     <Trash2 size={15} />
                   </button>
@@ -189,7 +198,13 @@ export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Prop
                   <button
                     className={styles.icon}
                     title={t("filters.delete")}
-                    onClick={() => run(() => api.deleteSmartFolder(folder.uid))}
+                    onClick={() =>
+                      setDeleting({
+                        title: t("dialogs.deleteSmartFolderTitle", { name: folder.name }),
+                        message: t("dialogs.deleteSmartFolderBody"),
+                        job: () => api.deleteSmartFolder(folder.uid),
+                      })
+                    }
                   >
                     <Trash2 size={15} />
                   </button>
@@ -214,6 +229,16 @@ export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Prop
               onChanged();
             }}
             onClose={() => setSmartEditing(null)}
+          />
+        )}
+
+        {deleting && (
+          <ConfirmDialog
+            title={deleting.title}
+            message={deleting.message}
+            confirmLabel={t("dialogs.delete")}
+            onConfirm={() => void run(deleting.job)}
+            onClose={() => setDeleting(null)}
           />
         )}
 

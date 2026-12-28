@@ -142,13 +142,13 @@ Settings › Backup: once a day, Flux stores a complete copy of its database (fe
 
 ### 🎨 Appearance
 
-The interface follows the same design as the author's other apps (Nuvora, Glypho, Octopus): a full-height sidebar with a footer (statistics, settings, version), a header bar, light menus and dialogs. **Automatic** follows macOS, including when it switches between light and dark during the day; you can also force **Light** or **Dark**. The accent color is the one of macOS, or Aurora, Ocean, Forest, Sunset, Rose or Graphite. Printing and PDF export stay light.
+The interface follows the same design as the author's other apps (Nuvora, Glypho, Octopus): a full-height sidebar with a footer (statistics, settings, version), a header bar, light menus and dialogs. **System** follows macOS, including when it switches between light and dark during the day; you can also force **Light** or **Dark**. The accent color is the one of macOS, or Aurora, Ocean, Forest, Sunset, Rose or Graphite. Printing and PDF export stay light.
 
 - **Limitations:** appearance and accent color are set per Mac (not synced); there's no theme editor. The Sepia, Dawn, Pure black, Nord and Forest themes of earlier versions no longer exist: an old setting becomes Light or Dark, and the old accent the closest new color. Settings are still a window with a list on the left.
 
 ### ⚙️ Settings
 
-Appearance (automatic, light or dark, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language, refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
+Appearance (system, light or dark, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language (system, French or English; “System” shows English when your Mac isn't in French), refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
 
 ## 🧩 Compatibility
 
@@ -198,6 +198,13 @@ Your reading history and reading times are imported too, so your statistics carr
 Flux checks for a new version at launch (or app menu › **Check for updates…**) and offers to install it. Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 0.13.1
+- New: **Language** offers **System**, which follows the language of macOS (French, otherwise English). The “Automatic” appearance is now called **System** too.
+- New: deleting a rule or a smart folder from **Settings › Filters** asks for confirmation.
+- Improvement: error messages are clearer and show in the language of the app; sync and backup errors are in red.
+- Fix: in Settings › Reading, the font cards no longer overflow their panel at some window widths.
+- Limitation: some errors keep a technical detail in English in parentheses, provided by macOS.
 
 ### 0.13.0
 - A **shared look** with my other apps (Navloom, Nuvora, Glypho, Vestora): same buttons, windows, About box, menus and colors.
@@ -321,7 +328,7 @@ pnpm install
 pnpm tauri dev      # runs the app in development
 ```
 
-`cargo test -p flux-core` runs the tests of the Rust core, `pnpm check:i18n` checks that both languages have the same texts. `pnpm tauri build` builds the app; no Apple developer account or certificate is needed.
+`cargo test -p flux-core` runs the tests of the Rust core, `pnpm check:i18n` checks that both languages have the same texts and that every error is translated, `pnpm lint:css` checks that the styles use the shared `aervorn-ui` variables. `pnpm tauri build` builds the app; no Apple developer account or certificate is needed.
 
 ```
 crates/flux-core/   Rust core without Tauri: database, feeds, filters, similar articles, sync, backup

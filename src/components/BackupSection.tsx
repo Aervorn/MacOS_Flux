@@ -30,8 +30,6 @@ export default function BackupSection({ prefs, onPrefs }: Props) {
     return () => clearInterval(id);
   }, [load]);
 
-  const errorText = (e: string | null) =>
-    e === "icloud_unavailable" ? t("sync.icloudUnavailable") : e === "icloud_permission" ? t("sync.permission") : e;
   const date = (secs: number) => formatPublished(secs, i18n.language);
 
   const backupNow = async () => {
@@ -78,7 +76,7 @@ export default function BackupSection({ prefs, onPrefs }: Props) {
     }
   };
 
-  const error = errorText(info?.error ?? null);
+  const error = info?.error ? errorMessage(info.error, t) : null;
   const working = busy || info?.working;
 
   return (

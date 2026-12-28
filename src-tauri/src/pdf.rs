@@ -55,7 +55,7 @@ mod apple {
         let attempt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(webview, ns_window, path)));
         match attempt {
             Ok(result) => result,
-            Err(_) => Err("l'appel à macOS a échoué".to_string()),
+            Err(_) => Err("flux:pdf_call".to_string()),
         }
     }
 
@@ -67,11 +67,11 @@ mod apple {
             let save_job: &AnyObject = unsafe { &*NSPrintSaveJob };
             let saving_url_key: &AnyObject = unsafe { &*NSPrintJobSavingURL };
 
-            let print_info = AnyClass::get(c"NSPrintInfo").ok_or("NSPrintInfo introuvable")?;
+            let print_info = AnyClass::get(c"NSPrintInfo").ok_or("flux:pdf_call")?;
             let shared: *mut AnyObject = unsafe { msg_send![print_info, sharedPrintInfo] };
             let info: Retained<AnyObject> = unsafe { msg_send![shared, copy] };
 
-            let nsurl = AnyClass::get(c"NSURL").ok_or("NSURL introuvable")?;
+            let nsurl = AnyClass::get(c"NSURL").ok_or("flux:pdf_call")?;
             let path_ns = NSString::from_str(path);
             let url: Retained<AnyObject> = unsafe { msg_send![nsurl, fileURLWithPath: &*path_ns] };
             let dictionary: Retained<AnyObject> = unsafe { msg_send![&*info, dictionary] };
@@ -86,7 +86,7 @@ mod apple {
             let paper: Size = unsafe { msg_send![&*info, paperSize] };
 
             let operation: Option<Retained<AnyObject>> = unsafe { msg_send![web, printOperationWithPrintInfo: &*info] };
-            let operation = operation.ok_or("WebKit n'a pas créé l'opération d'impression")?;
+            let operation = operation.ok_or("flux:pdf_call")?;
 
             // WebKit imprime une vue vide si son cadre n'a pas la taille de la page.
             let view: Option<Retained<AnyObject>> = unsafe { msg_send![&*operation, view] };
@@ -135,8 +135,8 @@ pub fn export(window: &tauri::WebviewWindow, path: &Path) -> Result<(), String> 
         .with_webview(move |webview| {
             let _ = tx.send(apple::start(webview.inner(), webview.ns_window(), &target));
         })
-        .map_err(|e| e.to_string())?;
-    rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "pas de réponse de la fenêtre".to_string())??;
+        .map_err(crate::internal)?;
+    rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "flux:pdf_no_answer".to_string())??;
 
     // Le fichier apparaît puis grossit : on attend qu'il ne change plus.
     let started = Instant::now();
@@ -155,12 +155,12 @@ pub fn export(window: &tauri::WebviewWindow, path: &Path) -> Result<(), String> 
         }
         last_size = size;
     }
-    Err("le PDF n'a pas été créé".to_string())
+    Err("flux:pdf_missing".to_string())
 }
 
 #[cfg(not(target_os = "macos"))]
 pub fn export(_window: &tauri::WebviewWindow, _path: &Path) -> Result<(), String> {
-    Err("l'export PDF n'est disponible que sur macOS".to_string())
+    Err("flux:pdf_call".to_string())
 }
 
 /// Nom de fichier proposé : sans caractères interdits, de longueur raisonnable.

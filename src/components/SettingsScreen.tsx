@@ -3,7 +3,7 @@ import { api, type AiStatus } from "../api";
 import { useTranslation } from "react-i18next";
 import { Archive, Bell, BookOpen, Cloud, Palette, Rss, SlidersHorizontal } from "lucide-react";
 import type { Prefs, SidebarFeed, SidebarFolder, SidebarSmartFolder } from "../api";
-import { setLang, type Lang } from "../i18n";
+import { LANG_CHOICES, langChoice, setLang, type LangChoice } from "../i18n";
 import type { ThemeChoice } from "../theme";
 import AppearanceThemes from "./AppearanceThemes";
 import NotificationSettings from "./NotificationSettings";
@@ -13,6 +13,7 @@ import BackupSection from "./BackupSection";
 import SyncSection from "./SyncSection";
 import ArchiveSettings from "./ArchiveSettings";
 import OfflineSettings from "./OfflineSettings";
+import Segmented from "./Segmented";
 import Select from "./Select";
 import styles from "./SettingsControls.module.css";
 import screen from "./SettingsScreen.module.css";
@@ -54,7 +55,8 @@ interface Props {
 }
 
 export default function SettingsScreen({ section, prefs, onPrefs, onTheme, onDuplicates, feeds, folders, smartFolders, onChanged, onClose }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const [language, setLanguage] = useState<LangChoice>(langChoice);
   const [filtersEditing, setFiltersEditing] = useState(false);
   const [ai, setAi] = useState<AiStatus>("unsupported");
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function SettingsScreen({ section, prefs, onPrefs, onTheme, onDup
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Dans le formulaire des filtres, Échap ferme d'abord le formulaire.
+      // Dans les filtres, Échap ferme d'abord le formulaire ou la confirmation.
       if (e.key === "Escape" && !filtersEditing) onClose();
     };
     window.addEventListener("keydown", onKey);
@@ -76,13 +78,7 @@ export default function SettingsScreen({ section, prefs, onPrefs, onTheme, onDup
   }, [section]);
 
   const segmented = <T extends string | number>(value: T, options: { value: T; label: string }[], onPick: (v: T) => void) => (
-    <div className={styles.segmented}>
-      {options.map((o) => (
-        <button key={String(o.value)} className={value === o.value ? styles.segmentActive : styles.segment} onClick={() => onPick(o.value)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <Segmented value={value} options={options} onPick={onPick} />
   );
 
   const select = (value: number, options: { value: number; label: string }[], onPick: (v: number) => void) => (
@@ -115,7 +111,14 @@ export default function SettingsScreen({ section, prefs, onPrefs, onTheme, onDup
             <AppearanceThemes prefs={prefs} onTheme={onTheme} />
             {row(
               t("settings.language"),
-              segmented(i18n.language as Lang, (["fr", "en"] as Lang[]).map((l) => ({ value: l, label: l === "fr" ? "Français" : "English" })), setLang),
+              segmented(
+                language,
+                LANG_CHOICES.map((l) => ({ value: l, label: l === "system" ? t("settings.languageSystem") : l === "fr" ? "Français" : "English" })),
+                (l) => {
+                  setLanguage(l);
+                  setLang(l);
+                },
+              ),
             )}
             {row(
               t("settings.uiFont"),

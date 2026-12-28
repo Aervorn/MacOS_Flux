@@ -88,11 +88,11 @@ pub fn list(conn: &Connection) -> Result<Vec<SmartFolder>> {
 fn validate(name: &str, keywords: &[String]) -> Result<(String, Vec<String>)> {
     let name = name.trim().to_string();
     if name.is_empty() {
-        return Err(Error::Other("nom vide".into()));
+        return Err(Error::Code("empty_name"));
     }
     let keywords = clean_keywords(keywords);
     if keywords.is_empty() {
-        return Err(Error::Other("aucun mot-clé".into()));
+        return Err(Error::Code("no_keyword"));
     }
     Ok((name, keywords))
 }
@@ -126,7 +126,7 @@ pub fn update(conn: &Connection, uid: &str, name: &str, keywords: &[String], who
     let id: i64 = conn
         .query_row("SELECT id FROM smart_folders WHERE uid = ?1", params![uid], |r| r.get(0))
         .optional()?
-        .ok_or_else(|| Error::Other("dossier intelligent introuvable".into()))?;
+        .ok_or_else(|| Error::Code("smart_missing"))?;
     conn.execute("UPDATE smart_folders SET name = ?2, whole_word = ?3 WHERE id = ?1", params![id, name, whole_word])?;
     set_keywords(conn, id, &keywords)?;
     rebuild(conn)
@@ -146,7 +146,7 @@ pub fn set_style(conn: &Connection, uid: &str, symbol: Option<&str>, color: Opti
         params![uid, clean(symbol), clean(color)],
     )?;
     if changed == 0 {
-        return Err(Error::Other("dossier intelligent introuvable".into()));
+        return Err(Error::Code("smart_missing"));
     }
     Ok(())
 }

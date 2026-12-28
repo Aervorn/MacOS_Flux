@@ -12,23 +12,24 @@ use crate::error::{Error, Result};
 
 pub fn decode_string_array(blob: &[u8]) -> Result<Vec<String>> {
     let value = Value::from_reader(Cursor::new(blob))?;
-    let bad = |what: &str| Error::Other(format!("archive NSKeyedArchiver inattendue : {what}"));
+    // Archive NSKeyedArchiver d'une forme inattendue
+    let bad = || Error::Code("import_unreadable");
 
-    let dict = value.as_dictionary().ok_or_else(|| bad("racine"))?;
+    let dict = value.as_dictionary().ok_or_else(bad)?;
     let objects = dict
         .get("$objects")
         .and_then(Value::as_array)
-        .ok_or_else(|| bad("$objects"))?;
+        .ok_or_else(bad)?;
     let root_uid = dict
         .get("$top")
         .and_then(Value::as_dictionary)
         .and_then(|top| top.get("root"))
         .and_then(Value::as_uid)
-        .ok_or_else(|| bad("$top.root"))?;
+        .ok_or_else(bad)?;
     let root = objects
         .get(root_uid.get() as usize)
         .and_then(Value::as_dictionary)
-        .ok_or_else(|| bad("objet racine"))?;
+        .ok_or_else(bad)?;
 
     let Some(items) = root.get("NS.objects").and_then(Value::as_array) else {
         return Ok(Vec::new());
@@ -36,11 +37,11 @@ pub fn decode_string_array(blob: &[u8]) -> Result<Vec<String>> {
 
     let mut out = Vec::with_capacity(items.len());
     for item in items {
-        let uid = item.as_uid().ok_or_else(|| bad("élément sans UID"))?;
+        let uid = item.as_uid().ok_or_else(bad)?;
         let s = objects
             .get(uid.get() as usize)
             .and_then(Value::as_string)
-            .ok_or_else(|| bad("élément qui n'est pas du texte"))?;
+            .ok_or_else(bad)?;
         out.push(s.to_string());
     }
     Ok(out)

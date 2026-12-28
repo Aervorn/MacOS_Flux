@@ -15,38 +15,6 @@
   color: var(--text-tertiary);
 }
 
-/* Contrôle segmenté de macOS : la valeur choisie est une pastille claire sur un fond creusé */
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-m);
-  background: var(--chip-bg);
-}
-
-.segment,
-.segmentActive {
-  min-width: 84px;
-  height: 26px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.segment:hover {
-  color: var(--text);
-}
-
-.segmentActive {
-  background: var(--selected);
-  box-shadow: var(--shadow-segment);
-  color: var(--text);
-}
-
 /* Pastilles de couleur d'accent */
 .accents {
   display: flex;

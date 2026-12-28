@@ -95,7 +95,7 @@ pub fn read_settings_plist(path: &Path) -> Result<ImportedSettings> {
     let value = Value::from_file(path)?;
     let dict = value
         .as_dictionary()
-        .ok_or_else(|| Error::Other("le fichier de réglages n'est pas un dictionnaire".into()))?;
+        .ok_or_else(|| Error::Code("import_unreadable"))?;
     Ok(parse_settings(dict))
 }
 

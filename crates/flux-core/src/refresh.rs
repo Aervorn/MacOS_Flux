@@ -26,7 +26,7 @@ const IMAGE_CONCURRENCY: usize = 6;
 const MAX_OG_LOOKUPS: usize = 40;
 
 fn lock(db: &Mutex<Connection>) -> Result<MutexGuard<'_, Connection>> {
-    db.lock().map_err(|_| Error::Other("base de données verrouillée".into()))
+    db.lock().map_err(|_| Error::Code("locked"))
 }
 
 /// Filtres puis regroupement des doublons sur les nouveaux articles (sans effet si rien de neuf).

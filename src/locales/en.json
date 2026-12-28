@@ -44,8 +44,6 @@
     "noSmartFolders": "No smart folders. They sort articles by keywords."
   },
   "list": {
-    "emptyTitle": "No articles yet",
-    "emptyBody": "Import your data from the Swift app (Dev menu, at the bottom of the sidebar).",
     "noResults": "No articles here.",
     "readingMinutes": "{{count}} min",
     "otherSources": "{{count}} other source(s) on this story"
@@ -86,6 +84,8 @@
     "refused": "Apple Intelligence declined to summarize this article.",
     "language": "Apple Intelligence doesn’t support this article’s language.",
     "failed": "Couldn’t summarize: {{message}}",
+    "empty": "Apple Intelligence returned no text.",
+    "unknown": "unknown error",
     "status_available": "",
     "status_unsupported": "Summaries require macOS 26 and an Apple silicon Mac.",
     "status_deviceNotEligible": "This Mac doesn’t support Apple Intelligence.",
@@ -158,10 +158,10 @@
   },
   "settings": {
     "appearance": "Appearance",
-    "appearance_system": "Automatic",
+    "appearance_system": "System",
     "appearance_light": "Light",
     "appearance_dark": "Dark",
-    "appearanceHelp": "Automatic follows macOS, including when it switches between light and dark during the day.",
+    "appearanceHelp": "System follows macOS, including when it switches between light and dark during the day.",
     "theme_system": "macOS color",
     "theme_aurora": "Aurora",
     "theme_ocean": "Ocean",
@@ -171,6 +171,7 @@
     "theme_graphite": "Graphite",
     "accent": "Accent color",
     "language": "Language",
+    "languageSystem": "System",
     "duplicates": "Duplicates",
     "dupOff": "Off",
     "dupLow": "Low",
@@ -268,7 +269,51 @@
     "invalidUrl": "Invalid address.",
     "notAFeed": "No RSS or Atom feed found at this address.",
     "alreadyExists": "This feed is already in your list.",
-    "http": "The server answered with error {{code}}."
+    "http": "The server answered with error {{code}}.",
+    "codes": {
+      "locked": "An internal error is blocking Flux. Quit the app and open it again.",
+      "db": "Database error ({{detail}}).",
+      "db_newer": "Your data comes from a newer version of Flux: update the app.",
+      "plist": "Unreadable settings file ({{detail}}).",
+      "json": "Unreadable data ({{detail}}).",
+      "io": "File access error ({{detail}}).",
+      "internal": "Internal error ({{detail}}).",
+      "net_timeout": "The server is taking too long to answer.",
+      "net_connect": "Couldn't reach the server.",
+      "net": "Network error ({{detail}}).",
+      "too_large": "The content received is too large.",
+      "tag_missing": "This tag no longer exists.",
+      "smart_missing": "This smart folder no longer exists.",
+      "rule_missing": "This rule no longer exists.",
+      "feed_missing": "This feed no longer exists.",
+      "folder_missing": "This folder no longer exists.",
+      "empty_name": "The name is empty.",
+      "no_keyword": "Add at least one keyword.",
+      "bad_action": "Unknown action.",
+      "bad_address": "This address can't be opened.",
+      "no_data_dir": "The Flux data folder can't be found.",
+      "backup_archive": "Couldn't create or open the backup archive.",
+      "backup_download": "The archive couldn't be downloaded from iCloud Drive.",
+      "backup_invalid": "This file isn't a Flux backup.",
+      "backup_apply": "Couldn't apply the backup.",
+      "backup_path": "This file isn't in the Flux backups folder.",
+      "pdf_call": "The macOS call failed.",
+      "pdf_no_answer": "The window didn't answer.",
+      "pdf_missing": "The PDF file wasn't created.",
+      "update_network": "The update server didn't answer correctly. Check your connection.",
+      "update_signature": "The update's signature isn't valid: it wasn't installed.",
+      "import_not_store": "This file doesn't contain Flux data.",
+      "import_not_empty": "Flux already contains data.",
+      "import_unreadable": "The previous version's data can't be read.",
+      "warn_settings": "settings not found ({{detail}})",
+      "warn_feed": "feed no. {{detail}} has no address, skipped",
+      "warn_folder": "folder not found for {{detail}}, feed moved out of folders",
+      "warn_tag": "tag no. {{detail}} has no identifier, skipped",
+      "warn_article": "article no. {{detail}} has no key, skipped",
+      "warn_article_feed": "article no. {{detail}} detached: its feed can't be found",
+      "warn_article_tag": "article no. {{detail}}: an unknown tag was skipped",
+      "warn_rule": "rule “{{detail}}” applied to all feeds: its feeds can't be read"
+    }
   },
   "menu": {
     "rename": "Rename",
@@ -322,7 +367,6 @@
     "deleteSmartFolderBody": "The articles it contains go back to their feed."
   },
   "filters": {
-    "title": "Filters",
     "empty": "No rules yet. Add a keyword to hide articles whose title contains it.",
     "footer": "Rules match the title, ignoring case and accents. They apply to existing articles and to new ones. Favorites are never filtered. Deleting a rule brings back the articles it hid.",
     "add": "Add a rule",
@@ -346,10 +390,10 @@
     "create": "Add",
     "deleteTitle": "Delete the rule “{{name}}”?",
     "deleteBody": "The articles it hid will come back.",
+    "deleteReadBody": "The articles it marked as read stay read.",
     "exclusionTitle": "Exclusion rules"
   },
   "opml": {
-    "title": "OPML",
     "none": "No subscriptions found in this file.",
     "imported": "Import finished: {{added}} added, {{skipped}} skipped (already present or invalid). Articles will arrive shortly.",
     "exported": "Subscriptions exported."
@@ -483,8 +527,7 @@
     "credits": "Created by Aervorn, with help from Claude.",
     "extraction": "Article extraction:",
     "license": "(Mozilla, Apache 2.0)",
-    "source": "Source code on GitHub",
-    "close": "Close"
+    "source": "Source code on GitHub"
   },
   "offline": {
     "refresh": "No internet connection: feeds will be refreshed as soon as it returns."

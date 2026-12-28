@@ -43,7 +43,7 @@ pub fn import_all(store: &Path, prefs_plist: Option<&Path>, dst: &mut Connection
         }
         Some(path) => report
             .warnings
-            .push(format!("fichier de réglages introuvable : {}", path.display())),
+            .push(format!("flux:warn_settings|{}", path.display())),
         None => {}
     }
     Ok(report)

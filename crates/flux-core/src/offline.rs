@@ -24,7 +24,7 @@ const MAX_IMAGES_PER_ARTICLE: usize = 25;
 const CONCURRENCY: usize = 6;
 
 fn lock(db: &Mutex<Connection>) -> Result<MutexGuard<'_, Connection>> {
-    db.lock().map_err(|_| Error::Other("base de données verrouillée".into()))
+    db.lock().map_err(|_| Error::Code("locked"))
 }
 
 /// Article dont le texte complet manque (il n'est récupéré que par l'interface, qui seule

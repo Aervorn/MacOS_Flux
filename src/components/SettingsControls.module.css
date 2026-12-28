@@ -16,41 +16,17 @@
   color: var(--text-tertiary);
 }
 
-/* Contrôle segmenté de macOS : la valeur choisie est une pastille claire sur un fond creusé */
-.segmented {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-m);
-  background: var(--chip-bg);
-}
-
-.segment,
-.segmentActive {
+/* Sélecteur segmenté (`.segmented` d'aervorn-ui) sur toute la largeur de la carte, en parts égales */
+.fill button {
   flex: 1;
-  min-height: 26px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--text-secondary);
-  font-weight: 500;
-  cursor: pointer;
+  padding-inline: 8px;
+  white-space: nowrap;
 }
 
-.segment:hover {
-  color: var(--text);
-}
-
-.segmentActive {
-  background: var(--selected);
-  box-shadow: var(--shadow-segment);
-  color: var(--text);
-}
-
+/* Deux colonnes de vignettes ; une seule quand la carte est trop étroite pour les noms longs (« Merriweather ») */
 .fontGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(max(150px, calc(50% - 4px)), 1fr));
   gap: 8px;
 }
 
@@ -136,7 +112,7 @@
 
 .error {
   margin: 0;
-  color: var(--accent);
+  color: var(--danger);
   font-size: var(--text-12);
   user-select: text;
 }

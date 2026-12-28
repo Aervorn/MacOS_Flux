@@ -50,69 +50,6 @@
   text-align: center;
 }
 
-/* --- Pied de la barre latérale --- */
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--radius-card);
-  background: var(--bg-elevated);
-  border: 1px solid var(--separator);
-}
-
-.label {
-  margin: 0;
-  font-size: var(--text-12);
-  color: var(--text-tertiary);
-}
-
-.segmented {
-  display: flex;
-  gap: 4px;
-}
-
-.segment,
-.segmentActive {
-  flex: 1;
-  padding: 5px 8px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-m);
-  background: var(--chip-bg);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.segmentActive {
-  background: var(--hover);
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.dev summary {
-  cursor: pointer;
-  font-size: var(--text-12);
-  color: var(--text-tertiary);
-}
-
-.devButton {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-m);
-  background: var(--chip-bg);
-  cursor: pointer;
-}
-
-.error {
-  margin: 8px 0 0;
-  color: var(--accent);
-  font-size: var(--text-12);
-  user-select: text;
-}
-
 @media print {
   .app {
     display: block;

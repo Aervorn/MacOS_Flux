@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { AlertTriangle, CheckCheck, Circle, CircleCheck, ExternalLink, FolderInput, Globe, Link, Palette, Pencil, Plus, Star, Tag, Trash2, Unlink } from "lucide-react";
 import { api } from "./api";
+import { errorMessage } from "./errors";
 import i18n from "./i18n";
 import type { ArticleDetail, ArticleRow, Selection, SidebarFeed, SidebarFolder, SidebarSmartFolder, SidebarTag, Sidebar } from "./api";
 import type { MenuItem } from "./components/ContextMenu";
@@ -42,7 +43,7 @@ export function feedErrorDetail(t: TFunction, error: string, lastRefreshed: numb
   const since = lastRefreshed
     ? t("sidebar.lastSuccess", { date: new Date(lastRefreshed * 1000).toLocaleString(i18n.language) })
     : t("sidebar.neverRefreshed");
-  return `${error}\n${since}`;
+  return `${errorMessage(error, t)}\n${since}`;
 }
 
 export function feedMenu(ctx: MenuContext, feed: SidebarFeed): MenuItem[] {

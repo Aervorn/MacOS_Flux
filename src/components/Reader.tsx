@@ -92,7 +92,11 @@ export default function Reader({ articleKey, prefs, onPrefs, onOpenArticle, tags
           ? t("ai.refused")
           : /language|locale/i.test(raw)
             ? t("ai.language")
-            : t("ai.failed", { message: raw });
+            : raw === "empty"
+              ? t("ai.empty")
+              : raw === "unsupported"
+                ? t("ai.status_unsupported")
+                : t("ai.failed", { message: raw === "unknown" ? t("ai.unknown") : errorMessage(e, t) });
       if (key === articleKeyRef.current) setSummary({ state: "error", message });
     }
   };
@@ -130,7 +134,7 @@ export default function Reader({ articleKey, prefs, onPrefs, onOpenArticle, tags
       if (!loaded.fullHtml && loaded.link && looksLikeExcerpt(loaded.contentHtml || loaded.summary)) {
         await fetchFull(loaded, () => cancelled);
       }
-    })().catch((e) => !cancelled && (setStatus("error"), setError(String(e))));
+    })().catch((e) => !cancelled && (setStatus("error"), setError(errorMessage(e, t))));
 
     async function fetchFull(article: ArticleDetail, isCancelled: () => boolean) {
       if (!article.link) return;
@@ -351,7 +355,7 @@ export default function Reader({ articleKey, prefs, onPrefs, onOpenArticle, tags
         const name = path ? path.split("/").pop() ?? path : null;
         setPdf({ busy: false, message: name ? t("detail.pdfSaved", { name }) : null, failed: false });
       })
-      .catch((err) => setPdf({ busy: false, message: t("detail.pdfFailed", { message: String(err) }), failed: true }));
+      .catch((err) => setPdf({ busy: false, message: t("detail.pdfFailed", { message: errorMessage(err, t).replace(/\.$/, "") }), failed: true }));
   };
 
   const onBodyClick = (e: React.MouseEvent) => {

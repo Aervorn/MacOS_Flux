@@ -652,7 +652,7 @@ export default function App() {
         tags: report.favoriteTags,
         rules: report.filterRules,
       });
-      if (report.warnings.length > 0) text += " " + t("swiftImport.warnings", { count: report.warnings.length, list: report.warnings.join(" ; ") });
+      if (report.warnings.length > 0) text += " " + t("swiftImport.warnings", { count: report.warnings.length, list: report.warnings.map((w) => errorMessage(w, t)).join(" ; ") });
       setNotice(text);
     } catch (e) {
       setNotice(t("swiftImport.error", { message: errorMessage(e, t) }));
@@ -684,7 +684,7 @@ export default function App() {
     try {
       await api.installUpdate(); // relance l'app en cas de succès
     } catch (e) {
-      // « no-update » est un code du cœur Rust, traduit ici ; le reste vient du plugin, tel quel
+      // « no-update » : plus de mise à jour entre-temps
       const message = String(e) === "no-update" ? t("update.none") : errorMessage(e, t);
       setNotice(t("update.error", { message }));
     }

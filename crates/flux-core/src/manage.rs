@@ -11,7 +11,7 @@ pub fn rename_feed(conn: &Connection, url: &str, name: &str) -> Result<()> {
     let original: String = conn
         .query_row("SELECT title FROM feeds WHERE url = ?1", params![url], |r| r.get(0))
         .optional()?
-        .ok_or_else(|| Error::Other("flux introuvable".into()))?;
+        .ok_or_else(|| Error::Code("feed_missing"))?;
     let custom = if name.is_empty() || name == original { None } else { Some(name) };
     conn.execute("UPDATE feeds SET custom_title = ?2 WHERE url = ?1", params![url, custom])?;
     Ok(())
@@ -23,7 +23,7 @@ pub fn move_feed(conn: &Connection, url: &str, folder_uid: Option<&str>) -> Resu
         Some(uid) => Some(
             conn.query_row("SELECT id FROM folders WHERE uid = ?1", params![uid], |r| r.get(0))
                 .optional()?
-                .ok_or_else(|| Error::Other("dossier introuvable".into()))?,
+                .ok_or_else(|| Error::Code("folder_missing"))?,
         ),
         None => None,
     };
@@ -58,7 +58,7 @@ pub fn migrate_feed(conn: &Connection, old_url: &str, new_url: &str) -> Result<(
     let feed_id: i64 = tx
         .query_row("SELECT id FROM feeds WHERE url = ?1", params![old_url], |r| r.get(0))
         .optional()?
-        .ok_or_else(|| Error::Other("flux introuvable".into()))?;
+        .ok_or_else(|| Error::Code("feed_missing"))?;
     let taken: i64 = tx.query_row("SELECT COUNT(*) FROM feeds WHERE url = ?1", params![new_url], |r| r.get(0))?;
     if taken > 0 {
         return Err(Error::Feed(crate::error::FeedError::AlreadyExists));
@@ -142,7 +142,7 @@ pub fn set_folder_style(conn: &Connection, uid: &str, symbol: Option<&str>, colo
         params![uid, clean(symbol), clean(color)],
     )?;
     if changed == 0 {
-        return Err(Error::Other("dossier introuvable".into()));
+        return Err(Error::Code("folder_missing"));
     }
     Ok(())
 }

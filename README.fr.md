@@ -142,13 +142,13 @@ Réglages › Sauvegarde : une fois par jour, Flux stocke une copie complète de
 
 ### 🎨 Apparence
 
-L'interface suit le même design que les autres apps de l'auteur (Nuvora, Glypho, Octopus) : une barre latérale pleine hauteur avec un pied (statistiques, réglages, version), une barre d'en-tête, des menus et des dialogues légers. **Automatique** suit macOS, y compris quand il passe du clair au sombre en cours de journée ; tu peux aussi forcer **Clair** ou **Sombre**. La couleur d'accent est celle de macOS, ou Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite. L'impression et l'export PDF restent en clair.
+L'interface suit le même design que les autres apps de l'auteur (Nuvora, Glypho, Octopus) : une barre latérale pleine hauteur avec un pied (statistiques, réglages, version), une barre d'en-tête, des menus et des dialogues légers. **Système** suit macOS, y compris quand il passe du clair au sombre en cours de journée ; tu peux aussi forcer **Clair** ou **Sombre**. La couleur d'accent est celle de macOS, ou Aurore, Océan, Forêt, Crépuscule, Rose ou Graphite. L'impression et l'export PDF restent en clair.
 
 - **Limites :** l'apparence et la couleur d'accent se règlent sur chaque Mac (pas de synchro) ; il n'y a pas d'éditeur de thème. Les thèmes Sépia, Aube, Noir pur, Nord et Forêt des versions précédentes n'existent plus : un ancien réglage devient Clair ou Sombre, et l'ancienne couleur d'accent la nouvelle la plus proche. Les réglages restent une fenêtre avec une liste à gauche.
 
 ### ⚙️ Réglages
 
-Apparence (automatique, clair ou sombre, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue, fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
+Apparence (système, clair ou sombre, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue (système, français ou anglais ; « Système » affiche l'anglais si ton Mac n'est pas en français), fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
 
 ## 🧩 Compatibilité
 
@@ -198,6 +198,13 @@ Ton historique et tes temps de lecture sont importés aussi : tes statistiques c
 Flux recherche une nouvelle version au lancement (ou menu de l'app › **Rechercher les mises à jour…**) et propose de l'installer. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 0.13.1
+- Nouveau : **Langue** propose **Système**, qui suit la langue de macOS (français, sinon anglais). L'apparence « Automatique » s'appelle maintenant aussi **Système**.
+- Nouveau : supprimer une règle ou un dossier intelligent depuis **Réglages › Filtres** demande une confirmation.
+- Amélioration : les messages d'erreur sont plus clairs et s'affichent dans la langue de l'app ; les erreurs de synchro et de sauvegarde sont en rouge.
+- Correction : dans Réglages › Lecture, les vignettes de police ne dépassent plus de leur carte à certaines largeurs de fenêtre.
+- Limite : certaines erreurs gardent entre parenthèses un détail technique en anglais, fourni par macOS.
 
 ### 0.13.0
 - Un **look commun** avec mes autres apps (Navloom, Nuvora, Glypho, Vestora) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.
@@ -321,7 +328,7 @@ pnpm install
 pnpm tauri dev      # lance l'app en développement
 ```
 
-`cargo test -p flux-core` lance les tests du cœur Rust, `pnpm check:i18n` vérifie que les deux langues ont les mêmes textes. `pnpm tauri build` compile l'app ; aucun compte développeur Apple ni certificat n'est nécessaire.
+`cargo test -p flux-core` lance les tests du cœur Rust, `pnpm check:i18n` vérifie que les deux langues ont les mêmes textes et que chaque erreur est traduite, `pnpm lint:css` vérifie que les styles utilisent les variables communes d'`aervorn-ui`. `pnpm tauri build` compile l'app ; aucun compte développeur Apple ni certificat n'est nécessaire.
 
 ```
 crates/flux-core/   cœur Rust sans Tauri : base, flux, filtres, articles similaires, synchro, sauvegarde
