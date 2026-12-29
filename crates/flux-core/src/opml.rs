@@ -26,6 +26,7 @@ pub struct Entry {
 /// Attributs d'un `<outline>`, clés en minuscules (la casse varie : xmlUrl, xmlURL…).
 fn attributes(e: &BytesStart<'_>) -> HashMap<String, String> {
     e.attributes()
+        .with_checks(false) // voir `feed::element`
         .flatten()
         .map(|a| {
             let key = String::from_utf8_lossy(a.key.as_ref()).to_lowercase();

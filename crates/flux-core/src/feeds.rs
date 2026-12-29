@@ -6,8 +6,10 @@ use rusqlite::{params, Connection, OptionalExtension};
 use url::Url;
 
 use crate::error::{Error, FeedError, Result};
-use crate::feed::{clean_title, ParsedFeed};
+use crate::db;
+use crate::feed::{clean_title, ParsedFeed, ParsedItem};
 use crate::html::{first_image, plain_text, resolve};
+use crate::net::Validators;
 use crate::prefs::Prefs;
 
 /// Réglages utiles à l'insertion (calculés une fois par actualisation).
@@ -80,6 +82,33 @@ pub fn mark_refreshed(conn: &Connection, url: &str, error: Option<&str>) -> Resu
     Ok(())
 }
 
+/// En-têtes à renvoyer au serveur pour ne télécharger le flux que s'il a changé.
+pub fn validators(conn: &Connection, url: &str) -> Result<Validators> {
+    let found = conn
+        .query_row("SELECT etag, last_modified FROM feeds WHERE url = ?1", params![url], |r| {
+            Ok(Validators { etag: r.get(0)?, last_modified: r.get(1)? })
+        })
+        .optional()?;
+    Ok(found.unwrap_or_default())
+}
+
+pub fn save_validators(conn: &Connection, url: &str, v: &Validators) -> Result<()> {
+    conn.execute("UPDATE feeds SET etag = ?2, last_modified = ?3 WHERE url = ?1", params![url, v.etag, v.last_modified])?;
+    Ok(())
+}
+
+const RETENTION_KEY: &str = "validatorsRetention";
+
+/// Durée de conservation changée : tous les flux sont à relire en entier, car un article écarté
+/// jusque-là pour son ancienneté peut maintenant être gardé.
+pub fn reset_validators_on_retention_change(conn: &Connection, retention_days: u32) -> Result<()> {
+    if db::load_setting::<u32>(conn, RETENTION_KEY)? != Some(retention_days) {
+        conn.execute("UPDATE feeds SET etag = NULL, last_modified = NULL", [])?;
+        db::save_setting(conn, RETENTION_KEY, &retention_days)?;
+    }
+    Ok(())
+}
+
 /// Insère les nouveaux articles d'un flux, sans toucher à ceux déjà connus.
 pub fn ingest(conn: &Connection, feed_url: &str, parsed: &ParsedFeed, opts: &IngestOptions) -> Result<Vec<NewArticle>> {
     let (feed_id, feed_title, site_url): (i64, String, Option<String>) = conn.query_row(
@@ -107,21 +136,43 @@ pub fn ingest(conn: &Connection, feed_url: &str, parsed: &ParsedFeed, opts: &Ing
         let rows = stmt.query_map(params![feed_url], |r| r.get::<_, String>(0))?;
         rows.collect::<std::result::Result<_, _>>()?
     };
+    let mut pruned: HashSet<String> = {
+        let mut stmt = conn.prepare("SELECT ident FROM pruned_articles WHERE feed_id = ?1")?;
+        let rows = stmt.query_map(params![feed_id], |r| r.get::<_, String>(0))?;
+        rows.collect::<std::result::Result<_, _>>()?
+    };
     let base = site_url
         .as_deref()
         .or(parsed.site_url.as_deref())
         .and_then(|s| Url::parse(s).ok())
         .or_else(|| Url::parse(feed_url).ok());
     let now = now();
+    let link_of = |item: &ParsedItem| item.link.as_deref().and_then(|l| resolve(l, base.as_ref()));
+    let ident_of = |item: &ParsedItem, link: &Option<String>| {
+        item.guid.clone().or_else(|| link.clone()).or_else(|| item.title.clone())
+    };
 
     let mut added = Vec::new();
     let tx = conn.unchecked_transaction()?;
+    // Le flux ne propose plus un article nettoyé : inutile de s'en souvenir. Pas pour une page d'archive
+    // ni pour un flux momentanément vide, qui ne disent rien des autres articles.
+    if opts.update_info && !pruned.is_empty() && !parsed.items.is_empty() {
+        let offered: HashSet<String> = parsed.items.iter().filter_map(|i| ident_of(i, &link_of(i))).collect();
+        for gone in pruned.iter().filter(|i| !offered.contains(*i)) {
+            tx.execute("DELETE FROM pruned_articles WHERE feed_id = ?1 AND ident = ?2", params![feed_id, gone])?;
+        }
+        pruned.retain(|i| offered.contains(i));
+    }
     for item in parsed.items.iter().take(200) {
         if item.published.is_some_and(|d| d < opts.cutoff) {
             continue;
         }
-        let link = item.link.as_deref().and_then(|l| resolve(l, base.as_ref()));
-        let Some(ident) = item.guid.clone().or_else(|| link.clone()).or_else(|| item.title.clone()) else { continue };
+        let link = link_of(item);
+        let Some(ident) = ident_of(item, &link) else { continue };
+        // Déjà lu puis nettoyé : sans date, il passerait pour un article d'aujourd'hui
+        if item.published.is_none() && pruned.contains(&ident) {
+            continue;
+        }
         let key = format!("{feed_url}|{ident}");
         if !known.insert(key.clone()) {
             continue;
@@ -162,12 +213,22 @@ pub fn ingest(conn: &Connection, feed_url: &str, parsed: &ParsedFeed, opts: &Ing
     Ok(added)
 }
 
-/// Supprime les articles lus, non favoris, plus vieux que la durée de conservation.
+/// Supprime les articles lus, non favoris, plus vieux que la durée de conservation, en gardant
+/// leur identifiant : `ingest` ne doit pas les prendre pour des nouveaux.
 pub fn prune(conn: &Connection, cutoff: f64) -> Result<usize> {
     if cutoff <= 0.0 {
         return Ok(0);
     }
-    Ok(conn.execute("DELETE FROM articles WHERE is_read = 1 AND is_starred = 0 AND published < ?1", params![cutoff])?)
+    let tx = conn.unchecked_transaction()?;
+    tx.execute(
+        "INSERT OR IGNORE INTO pruned_articles (feed_id, ident)
+         SELECT feed_id, substr(key, length(feed_url) + 2) FROM articles
+         WHERE is_read = 1 AND is_starred = 0 AND published < ?1 AND feed_id IS NOT NULL",
+        params![cutoff],
+    )?;
+    let removed = tx.execute("DELETE FROM articles WHERE is_read = 1 AND is_starred = 0 AND published < ?1", params![cutoff])?;
+    tx.commit()?;
+    Ok(removed)
 }
 
 /// Réglage « marquer comme lus les articles de plus de X jours » (les favoris ne sont pas concernés).
@@ -187,8 +248,7 @@ pub fn set_image_url(conn: &Connection, key: &str, url: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db;
-    use crate::feed::{parse, ParsedItem};
+    use crate::feed::parse;
 
     const FEED: &str = r#"<rss><channel><title> Mon &amp; blog </title><link>https://b.example/</link>
         <item><title>Un</title><link>/un</link><guid>g1</guid><pubDate>Wed, 02 Oct 2024 13:00:00 GMT</pubDate>
@@ -289,6 +349,55 @@ mod tests {
         assert_eq!(prune(&c, 0.0).unwrap(), 0);
         let left: i64 = c.query_row("SELECT COUNT(*) FROM articles", [], |r| r.get(0)).unwrap();
         assert_eq!(left, 2);
+    }
+
+    #[test]
+    fn pruned_undated_article_does_not_come_back_while_offered() {
+        let (c, parsed) = setup();
+        let url = "https://b.example/feed";
+        let opts = IngestOptions { update_info: true, ..Default::default() };
+        ingest(&c, url, &parsed, &opts).unwrap();
+        let undated = "SELECT COUNT(*) FROM articles WHERE key LIKE '%sans-guid'";
+        let count = |sql: &str| c.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+        c.execute("UPDATE articles SET is_read = 1", []).unwrap();
+        // 61 jours plus tard : tout est nettoyé, l'article sans date compris
+        assert_eq!(prune(&c, now() + 1.0).unwrap(), 3);
+        assert!(ingest(&c, url, &parsed, &opts).unwrap().iter().all(|a| !a.key.ends_with("sans-guid")));
+        assert_eq!(count(undated), 0);
+
+        // Ni un flux vide ni une page d'archive ne le font oublier
+        ingest(&c, url, &ParsedFeed::default(), &opts).unwrap();
+        let without = ParsedFeed { items: parsed.items[..1].to_vec(), ..parsed.clone() };
+        ingest(&c, url, &without, &IngestOptions { update_info: false, ..opts }).unwrap();
+        assert!(ingest(&c, url, &parsed, &opts).unwrap().is_empty());
+
+        // Changement d'adresse : le souvenir suit le flux
+        crate::manage::migrate_feed(&c, url, "https://b.example/v2").unwrap();
+        ingest(&c, "https://b.example/v2", &parsed, &opts).unwrap();
+        assert_eq!(count(undated), 0);
+
+        // Le flux ne le propose plus : on l'oublie
+        ingest(&c, "https://b.example/v2", &without, &opts).unwrap();
+        assert_eq!(count("SELECT COUNT(*) FROM pruned_articles WHERE ident LIKE '%sans-guid'"), 0);
+        // Flux supprimé : ses souvenirs aussi
+        crate::manage::delete_feed(&c, "https://b.example/v2").unwrap();
+        assert_eq!(count("SELECT COUNT(*) FROM pruned_articles"), 0);
+    }
+
+    #[test]
+    fn retention_change_and_new_address_force_a_full_download() {
+        let (c, _) = setup();
+        let url = "https://b.example/feed";
+        let v = Validators { etag: Some("\"a\"".into()), last_modified: None };
+        reset_validators_on_retention_change(&c, 60).unwrap();
+        save_validators(&c, url, &v).unwrap();
+        reset_validators_on_retention_change(&c, 60).unwrap();
+        assert_eq!(validators(&c, url).unwrap(), v);
+        reset_validators_on_retention_change(&c, 180).unwrap();
+        assert_eq!(validators(&c, url).unwrap(), Validators::default());
+        save_validators(&c, url, &v).unwrap();
+        crate::manage::migrate_feed(&c, url, "https://b.example/v2").unwrap();
+        assert_eq!(validators(&c, "https://b.example/v2").unwrap(), Validators::default());
     }
 
     #[test]

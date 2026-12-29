@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import i18next from "i18next";
-import { api, sameSelection, updatesEnabled, type UpdateInfo } from "./api";
+import { api, sameSelection } from "./api";
 import type { AppInfo, ArticleRow, Prefs, Selection, Sidebar as SidebarData } from "./api";
 import { hasSavedLang, setLang } from "./i18n";
 import { errorMessage } from "./errors";
@@ -16,7 +16,7 @@ import SettingsScreen, { type Section } from "./components/SettingsScreen";
 import ContextMenu, { type MenuItem } from "./components/ContextMenu";
 import { BarChart3, Compass, Download, Info, RefreshCw, Settings, SlidersHorizontal, Upload } from "lucide-react";
 import { ConfirmDialog, InfoDialog, PromptDialog } from "./components/Dialogs";
-import { Toaster, UpdateNotes, showToast } from "aervorn-ui";
+import { Toaster, UpdateDialog, showToast, useUpdater } from "aervorn-ui";
 import FolderStyleDialog from "./components/FolderStyleDialog";
 import SmartFolderDialog from "./components/SmartFolderDialog";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
@@ -28,10 +28,11 @@ import Onboarding from "./components/Onboarding";
 import StatsDialog from "./components/StatsDialog";
 import AboutDialog from "./components/AboutDialog";
 import { prepareOffline } from "./offline";
+import { updater } from "./updater";
 import styles from "./App.module.css";
 
 export default function App() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [sidebar, setSidebar] = useState<SidebarData | null>(null);
   const [selection, setSelection] = useState<Selection>({ kind: "home" }); // l'accueil au lancement
@@ -48,24 +49,13 @@ export default function App() {
   const [tour, setTour] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
-  const [update, setUpdate] = useState<string | null>(null);
-  const [updateNotes, setUpdateNotes] = useState("");
-  // La fenêtre de mise à jour ne s'ouvre que sur demande (barre latérale, menu, clic sur la notification) ;
-  // une recherche automatique change seulement la barre latérale.
-  const [updateOpen, setUpdateOpen] = useState(false);
-  const [upToDate, setUpToDate] = useState(false);
+  const update = useUpdater(updater);
   const [swiftImport, setSwiftImport] = useState<{ available: boolean; dismissed: boolean }>({ available: false, dismissed: false });
   const [refreshing, setRefreshing] = useState(false);
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
   const [settings, setSettings] = useState<Section | null>(null);
-  /** Résultat d'une recherche de mise à jour : `null` si Flux est à jour. */
-  const showUpdate = useCallback((u: UpdateInfo | null) => {
-    setUpdate(u?.version ?? null);
-    setUpdateNotes(u?.notes ?? "");
-    setUpToDate(!u);
-  }, []);
   // Messages brefs (erreur d'une action, confirmation) : un toast, pas une fenêtre
   const setNotice = (message: string | null) => {
     if (message) showToast(message);
@@ -86,7 +76,6 @@ export default function App() {
 
   useEffect(() => {
     api.appInfo().then(setInfo).catch(() => setInfo(null)); // hors Tauri (navigateur seul), on ignore
-    if (updatesEnabled) api.checkUpdate().then(showUpdate).catch(() => undefined); // silencieux : pas de réseau, ou hors Tauri
     api.swiftImportStatus().then(setSwiftImport).catch(() => undefined);
     api.archivePending().catch(() => undefined); // favoris arrivés par la synchro ou l'import
     api.setUiLanguage(i18next.language).catch(() => undefined); // notifications et barre des menus
@@ -337,24 +326,29 @@ export default function App() {
     return () => off?.();
   }, [openArticle]);
 
-  // Mises à jour : recherche automatique du cœur Rust (toutes les 24 h), et clic sur sa notification.
+  // Mises à jour. Rust rappelle régulièrement de regarder l'heure : les minuteries d'une fenêtre masquée
+  // (barre des menus) sont ralenties. Un clic sur sa notification ouvre la fenêtre de mise à jour.
   useEffect(() => {
+    const stop = updater.start();
     const offs: Array<() => void> = [];
     let stopped = false;
-    const bind = <T,>(name: string, action: (payload: T) => void) =>
-      listen<T>(name, (e) => action(e.payload))
+    const bind = (name: string, action: () => void) =>
+      listen(name, action)
         .then((un) => (stopped ? un() : offs.push(un)))
         .catch(() => undefined);
-    void bind<UpdateInfo | null>("update-checked", showUpdate);
-    void bind<UpdateInfo>("update-open", (u) => {
-      showUpdate(u);
-      setUpdateOpen(true);
-    });
+    void bind("update-tick", updater.checkIfDue);
+    void bind("update-open", updater.openDialog);
     return () => {
+      stop();
       stopped = true;
       offs.forEach((off) => off());
     };
-  }, [showUpdate]);
+  }, []);
+  // Rust décide s'il faut une notification (fenêtre fermée ou réduite, une seule par version)
+  const foundVersion = update.found?.version;
+  useEffect(() => {
+    if (foundVersion) api.updateFound(foundVersion).catch(() => undefined);
+  }, [foundVersion]);
 
   const rangeKeys = (from: string, to: string): string[] => {
     const i = articles.findIndex((a) => a.key === from);
@@ -443,7 +437,7 @@ export default function App() {
   };
 
   const modalOpen =
-    tour || showStats || showAbout || settings !== null || asking !== null || showAddFeed || updateOpen || menu !== null ||
+    tour || showStats || showAbout || settings !== null || asking !== null || showAddFeed || update.dialogOpen || menu !== null ||
     (swiftImport.available && !swiftImport.dismissed);
 
   // Raccourcis (comme Reeder). Les touches seules sont ignorées pendant la saisie dans un champ.
@@ -544,8 +538,13 @@ export default function App() {
       listen(name, action)
         .then((un) => (stopped ? un() : offs.push(un)))
         .catch(() => undefined);
-    void bind("menu-about", () => setShowAbout(true));
-    void bind("menu-settings", () => setSettings("appearance"));
+    // Rien ne s'ouvre derrière la fenêtre de mise à jour (⌘, est un raccourci du menu, pas de la page)
+    const unlessUpdating = (action: () => void) => () => {
+      if (!updater.getState().dialogOpen) action();
+    };
+    void bind("menu-about", unlessUpdating(() => setShowAbout(true)));
+    void bind("menu-check-updates", () => void updater.check("request"));
+    void bind("menu-settings", unlessUpdating(() => setSettings("appearance")));
     return () => {
       stopped = true;
       offs.forEach((off) => off());
@@ -646,7 +645,7 @@ export default function App() {
         { label: t("settings.exportOpml"), icon: <Upload size={16} />, onClick: () => void exportOpml() },
         "separator",
         { label: t("onboarding.menu"), icon: <Compass size={16} />, onClick: () => setTour(true) },
-        { label: t("update.check"), icon: <RefreshCw size={16} />, onClick: () => void checkUpdateNow(true) },
+        { label: t("update.check"), icon: <RefreshCw size={16} />, onClick: () => void updater.check("request") },
         {
           label: t("settings.about"),
           icon: <Info size={16} />,
@@ -682,35 +681,6 @@ export default function App() {
       setNotice(text);
     } catch (e) {
       setNotice(t("swiftImport.error", { message: errorMessage(e, t) }));
-    }
-  };
-
-  /** `announce` : recherche demandée par un menu, le résultat s'affiche dans une fenêtre ; sinon, seule la barre latérale change. */
-  const checkUpdateNow = async (announce = false) => {
-    if (!updatesEnabled) {
-      if (announce) setNotice(t("update.disabled"));
-      return;
-    }
-    try {
-      const u = await api.checkUpdate();
-      showUpdate(u);
-      if (u) {
-        if (announce) setUpdateOpen(true);
-      } else if (announce) setNotice(t("update.upToDate", { version: info?.version ?? "" }));
-    } catch (e) {
-      setNotice(t("update.error", { message: errorMessage(e, t) }));
-    }
-  };
-
-  const installUpdate = async () => {
-    setUpdateOpen(false);
-    setNotice(t("update.installing"));
-    try {
-      await api.installUpdate(); // relance l'app en cas de succès
-    } catch (e) {
-      // « no-update » : plus de mise à jour entre-temps
-      const message = String(e) === "no-update" ? t("update.none") : errorMessage(e, t);
-      setNotice(t("update.error", { message }));
     }
   };
 
@@ -797,12 +767,8 @@ export default function App() {
         onSelect={select}
         favoritesExpanded={prefs.favoritesExpanded}
         onToggleFavorites={() => updatePrefs({ favoritesExpanded: !prefs.favoritesExpanded })}
-        version={info?.version ?? null}
         onStats={() => setShowStats(true)}
         onSettings={() => setSettings(settings ? null : "appearance")}
-        updateVersion={update}
-        upToDate={upToDate}
-        onCheckUpdate={() => (update ? setUpdateOpen(true) : void checkUpdateNow())}
         onRevealData={() => void api.revealDataFolder().catch((err) => setNotice(errorMessage(err, t)))}
         refreshing={refreshing}
         onRefresh={() => void refreshFeeds(true)}
@@ -943,18 +909,7 @@ export default function App() {
           }}
         />
       )}
-      {update && updateOpen && (
-        <ConfirmDialog
-          title={t("update.title")}
-          message={t("update.message", { version: update, current: info?.version ?? "?" })}
-          confirmLabel={t("update.install")}
-          cancelLabel={t("update.later")}
-          onConfirm={() => void installUpdate()}
-          onClose={() => setUpdateOpen(false)}
-        >
-          <UpdateNotes notes={updateNotes} lang={i18n.language} title={t("update.notes")} />
-        </ConfirmDialog>
-      )}
+      <UpdateDialog updater={updater} />
       {swiftImport.available && !swiftImport.dismissed && (
         <ConfirmDialog
           title={t("swiftImport.title")}

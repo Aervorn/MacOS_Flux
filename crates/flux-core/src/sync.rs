@@ -12,7 +12,9 @@
 //! Chaque Mac écrit uniquement son propre fichier (pas de conflit d'écriture) et lit ceux des
 //! autres. Chaque élément (flux, dossier, tag, règle, état d'un article) porte la date de sa
 //! dernière modification : à la fusion, la plus récente l'emporte. Une suppression est une
-//! « pierre tombale » datée, gardée 60 jours.
+//! « pierre tombale » datée, gardée 60 jours. Un Mac dont le fichier est plus vieux que cela a pu
+//! manquer des suppressions déjà oubliées : son fichier est ignoré, sinon ce qui a été supprimé
+//! reviendrait. Un Mac actif réécrit donc son fichier au moins une fois par semaine.
 //!
 //! Les changements locaux ne sont pas suivis un par un : à chaque synchro on compare la base
 //! à l'instantané précédent, et seuls les éléments qui ont changé reçoivent une nouvelle date.
@@ -30,6 +32,8 @@ use crate::{actions, db, filters, manage, smart};
 pub const SYNC_VERSION: u32 = 2;
 
 const TOMBSTONE_LIFETIME: f64 = 60.0 * 86_400.0;
+/// Même sans changement, notre fichier est réécrit à ce rythme : il montre que ce Mac suit toujours la synchro.
+const REPUBLISH_EVERY: f64 = 7.0 * 86_400.0;
 const STATE_KEY: &str = "syncState";
 const DEVICE_KEY: &str = "syncDeviceId";
 
@@ -312,8 +316,25 @@ pub fn is_icloud_available() -> bool {
     icloud_drive().is_dir()
 }
 
+/// Dossier de Flux dans iCloud Drive (synchro et sauvegardes).
+pub fn app_dir() -> PathBuf {
+    icloud_drive().join(APP_DIR.get().copied().unwrap_or("Flux"))
+}
+
+static APP_DIR: std::sync::OnceLock<&str> = std::sync::OnceLock::new();
+
+/// À appeler au lancement. La version de test (identifiant en `.test`) a son propre dossier : dans celui
+/// de Flux, elle se mêlerait à la synchro et ferait disparaître de vraies sauvegardes.
+pub fn choose_app_dir(identifier: &str) {
+    let _ = APP_DIR.set(dir_name(identifier));
+}
+
+fn dir_name(identifier: &str) -> &'static str {
+    if identifier.ends_with(".test") { "Flux Test" } else { "Flux" }
+}
+
 pub fn devices_dir() -> PathBuf {
-    icloud_drive().join("Flux").join("devices")
+    app_dir().join("devices")
 }
 
 #[derive(Debug, Clone)]
@@ -322,29 +343,35 @@ pub struct Device {
     pub name: String,
 }
 
-/// Nom du Mac tel que l'affichent les Réglages Système (« MacBook Pro de … »).
-fn computer_name() -> String {
-    std::process::Command::new("scutil")
-        .args(["--get", "ComputerName"])
-        .output()
-        .ok()
-        .and_then(|o| String::from_utf8(o.stdout).ok())
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "Mac".to_string())
+/// Nom du Mac tel que l'affichent les Réglages Système (« MacBook Pro de … »). Demandé une seule fois
+/// par lancement (il faut lancer `scutil`) : un Mac renommé apparaît sous son nouveau nom au lancement suivant.
+fn computer_name() -> &'static str {
+    static NAME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    NAME.get_or_init(|| {
+        std::process::Command::new("scutil")
+            .args(["--get", "ComputerName"])
+            .output()
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "Mac".to_string())
+    })
 }
 
-/// Identifiant de ce Mac (créé au premier appel) et son nom.
+/// Identifiant de ce Mac (créé au premier appel).
+pub fn device_id(conn: &Connection) -> Result<String> {
+    if let Some(id) = db::load_setting::<String>(conn, DEVICE_KEY)? {
+        return Ok(id);
+    }
+    let id = uuid::Uuid::new_v4().to_string().to_uppercase();
+    db::save_setting(conn, DEVICE_KEY, &id)?;
+    Ok(id)
+}
+
+/// Identifiant de ce Mac et son nom.
 pub fn device(conn: &Connection) -> Result<Device> {
-    let id = match db::load_setting::<String>(conn, DEVICE_KEY)? {
-        Some(id) => id,
-        None => {
-            let id = uuid::Uuid::new_v4().to_string().to_uppercase();
-            db::save_setting(conn, DEVICE_KEY, &id)?;
-            id
-        }
-    };
-    Ok(Device { id, name: computer_name() })
+    Ok(Device { id: device_id(conn)?, name: computer_name().to_string() })
 }
 
 /// Fichiers des autres Mac et leur date de modification.
@@ -403,9 +430,27 @@ pub struct SyncReport {
     pub incompatible: Vec<OtherDevice>,
 }
 
-/// Une synchro complète : état local → fusion des autres Mac → publication.
+/// Lit les fichiers des autres Mac. À part de `sync`, car iCloud peut devoir les télécharger d'abord :
+/// la base ne doit pas être bloquée pendant ce temps.
+pub fn read_remotes(dir: &Path, own_id: &str) -> Vec<Snapshot> {
+    remote_files(dir, own_id)
+        .into_iter()
+        .filter_map(|(path, _)| serde_json::from_slice(&std::fs::read(path).ok()?).ok())
+        .collect()
+}
+
+/// Les fichiers écrits avant cette date sont ignorés (voir l'en-tête du module). Un Mac tout neuf n'a
+/// encore rien supprimé : s'il ne trouve que de vieux fichiers, il reprend quand même les plus récents.
+fn oldest_accepted(conn: &Connection, state: &LocalState, remotes: &[Snapshot], now: f64) -> Result<f64> {
+    let brand_new = state.last_snapshot.updated_at == 0.0
+        && conn.query_row("SELECT NOT EXISTS (SELECT 1 FROM feeds)", [], |r| r.get::<_, bool>(0))?;
+    let newest = remotes.iter().filter(|r| r.version == SYNC_VERSION).map(|r| r.updated_at).fold(0.0, f64::max);
+    Ok(if brand_new { newest.min(now) } else { now } - TOMBSTONE_LIFETIME)
+}
+
+/// Une synchro complète : état local → fusion des autres Mac (`read_remotes`) → publication.
 /// `now` est passé en paramètre pour pouvoir tester les conflits.
-pub fn sync(conn: &Connection, dir: &Path, dev: &Device, retention_days: u32, now: f64) -> Result<SyncReport> {
+pub fn sync(conn: &Connection, dir: &Path, dev: &Device, remotes: &[Snapshot], retention_days: u32, now: f64) -> Result<SyncReport> {
     std::fs::create_dir_all(dir)?;
     let mut state: LocalState = db::load_setting(conn, STATE_KEY)?.unwrap_or_default();
     let mut report = SyncReport::default();
@@ -416,16 +461,18 @@ pub fn sync(conn: &Connection, dir: &Path, dev: &Device, retention_days: u32, no
     let mut current = build_snapshot(conn, &state.last_snapshot, now, retention)?;
 
     // 2. Fusion des autres Mac : la modification la plus récente l'emporte
+    let oldest = oldest_accepted(conn, &state, remotes, now)?;
     let mut others = Vec::new();
-    for (path, _) in remote_files(dir, &dev.id) {
-        let Ok(data) = std::fs::read(&path) else { continue };
-        let Ok(remote) = serde_json::from_slice::<Snapshot>(&data) else { continue };
+    for remote in remotes {
         if remote.version != SYNC_VERSION {
             report.incompatible.push(OtherDevice { name: remote.device_name.clone(), updated: remote.updated_at });
             continue;
         }
         others.push(OtherDevice { name: remote.device_name.clone(), updated: remote.updated_at });
-        let merged = merge(conn, &remote, &mut current, now)?;
+        if remote.updated_at < oldest {
+            continue;
+        }
+        let merged = merge(conn, remote, &mut current, now)?;
         report.new_feeds.extend(merged.created_feeds);
         report.changed |= merged.changed;
     }
@@ -442,7 +489,7 @@ pub fn sync(conn: &Connection, dir: &Path, dev: &Device, retention_days: u32, no
     after.updated_at = 0.0;
     let unchanged = serde_json::to_string(&before)? == serde_json::to_string(&after)?;
     let own_file = dir.join(format!("{}.json", dev.id));
-    if unchanged && own_file.exists() {
+    if unchanged && own_file.exists() && now - state.last_snapshot.updated_at < REPUBLISH_EVERY {
         current.updated_at = state.last_snapshot.updated_at;
     } else {
         current.updated_at = now;
@@ -1044,7 +1091,7 @@ mod tests {
     }
 
     fn run(c: &(Connection, Device), dir: &Path, now: f64) -> SyncReport {
-        sync(&c.0, dir, &c.1, 60, now).unwrap()
+        sync(&c.0, dir, &c.1, &read_remotes(dir, &c.1.id), 60, now).unwrap()
     }
 
     fn count(c: &Connection, sql: &str) -> i64 {
@@ -1242,6 +1289,68 @@ mod tests {
 
         run(&a, dir.path(), 4000.0);
         assert_eq!(count(&a.0, "SELECT COUNT(*) FROM feeds WHERE custom_title = 'Nom de B'"), 1);
+    }
+
+    #[test]
+    fn the_test_version_has_its_own_icloud_folder() {
+        assert_eq!(dir_name("io.github.aervorn.flux"), "Flux");
+        assert_eq!(dir_name("io.github.aervorn.flux.test"), "Flux Test");
+        choose_app_dir("io.github.aervorn.flux.test");
+        assert!(devices_dir().ends_with("Flux Test/devices"));
+        assert!(crate::backup::backups_root().ends_with("Flux Test/Sauvegardes"));
+    }
+
+    const DAY: f64 = 86_400.0;
+
+    #[test]
+    fn a_deleted_feed_never_comes_back_from_the_file_of_a_dead_mac() {
+        let dir = tempfile::tempdir().unwrap();
+        let (a, old) = (mac("A"), mac("OLD"));
+        let start = 1_800_000_000.0;
+        a.0.execute_batch("INSERT INTO feeds (id, url, title, added_at) VALUES (1, 'u1', 'Korben', 0), (2, 'u2', 'Autre', 0);").unwrap();
+        manage::create_folder(&a.0, "Tech").unwrap();
+        run(&a, dir.path(), start);
+        run(&old, dir.path(), start + 10.0); // puis ce Mac ne sert plus, son fichier reste dans iCloud
+        manage::delete_feed(&a.0, "u1").unwrap();
+        a.0.execute("DELETE FROM folders", []).unwrap();
+        for day in [0.1, 1.0, 30.0, 59.0, 60.5, 62.0, 90.0, 200.0] {
+            run(&a, dir.path(), start + day * DAY);
+            assert_eq!(count(&a.0, "SELECT COUNT(*) FROM feeds"), 1, "jour {day}");
+            assert_eq!(count(&a.0, "SELECT COUNT(*) FROM folders"), 0, "jour {day}");
+        }
+
+        // Un Mac neuf suit celui qui est actif, pas l'ancien
+        let new = mac("NEW");
+        run(&new, dir.path(), start + 201.0 * DAY);
+        assert_eq!(count(&new.0, "SELECT COUNT(*) FROM feeds"), 1);
+    }
+
+    #[test]
+    fn a_brand_new_mac_recovers_from_an_old_file_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let (old, new) = (mac("OLD"), mac("NEW"));
+        old.0.execute_batch("INSERT INTO feeds (id, url, title, added_at) VALUES (1, 'u1', 'Korben', 0);").unwrap();
+        let start = 1_800_000_000.0;
+        run(&old, dir.path(), start);
+        run(&new, dir.path(), start + 300.0 * DAY);
+        assert_eq!(count(&new.0, "SELECT COUNT(*) FROM feeds"), 1);
+        // Ensuite, l'ancien fichier ne compte plus
+        manage::delete_feed(&new.0, "u1").unwrap();
+        for day in [300.1, 361.0, 400.0] {
+            run(&new, dir.path(), start + day * DAY);
+            assert_eq!(count(&new.0, "SELECT COUNT(*) FROM feeds"), 0, "jour {day}");
+        }
+    }
+
+    #[test]
+    fn an_idle_mac_still_refreshes_its_file_every_week() {
+        let dir = tempfile::tempdir().unwrap();
+        let a = mac("A");
+        let start = 1_800_000_000.0;
+        assert!(run(&a, dir.path(), start).published);
+        assert!(!run(&a, dir.path(), start + 6.0 * DAY).published);
+        assert!(run(&a, dir.path(), start + 7.0 * DAY).published);
+        assert!(!run(&a, dir.path(), start + 8.0 * DAY).published);
     }
 
     #[test]

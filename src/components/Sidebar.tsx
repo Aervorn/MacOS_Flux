@@ -2,11 +2,12 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, BarChart3, ChevronDown, ChevronRight, CircleDot, FolderPlus, History, House, Inbox, Plus, RefreshCw, Settings, Star, Tag } from "lucide-react";
 import type { Selection, Sidebar as SidebarData, SidebarFeed, SidebarFolder, SidebarSmartFolder, SidebarTag } from "../api";
-import { sameSelection, updatesEnabled } from "../api";
+import { sameSelection } from "../api";
 import Favicon from "./Favicon";
-import { Keys } from "aervorn-ui";
+import { Keys, UpdateRow } from "aervorn-ui";
 import { folderGlyph } from "../icons";
 import { feedErrorDetail } from "../menus";
+import { updater } from "../updater";
 import styles from "./Sidebar.module.css";
 
 interface Props {
@@ -15,15 +16,9 @@ interface Props {
   onSelect: (s: Selection) => void;
   favoritesExpanded: boolean;
   onToggleFavorites: () => void;
-  /** Pied de la barre latérale : statistiques, réglages, version et résumé. */
-  version: string | null;
+  /** Pied de la barre latérale : statistiques, réglages, mises à jour et résumé. */
   onStats: () => void;
   onSettings: () => void;
-  /** Mise à jour trouvée (version), ou null. */
-  updateVersion: string | null;
-  /** Une recherche vient d'aboutir sans rien trouver. */
-  upToDate: boolean;
-  onCheckUpdate: () => void;
   onRevealData: () => void;
   refreshing: boolean;
   onRefresh: () => void;
@@ -43,7 +38,7 @@ function Count({ n }: { n: number }) {
   return n > 0 ? <span className={styles.count}>{n}</span> : null;
 }
 
-export default function Sidebar({ data, selection, onSelect, favoritesExpanded, onToggleFavorites, version, onStats, onSettings, updateVersion, upToDate, onCheckUpdate, onRevealData, refreshing,
+export default function Sidebar({ data, selection, onSelect, favoritesExpanded, onToggleFavorites, onStats, onSettings, onRevealData, refreshing,
   onRefresh,
   onAddFeed,
   onAddFolder,
@@ -277,7 +272,7 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
         )}
       </nav>
 
-      {/* Statistiques, réglages, version, puis le résumé des flux */}
+      {/* Statistiques, réglages, mises à jour, puis le résumé des flux */}
       <div className={styles.footer}>
         <button className={`${styles.row} ${styles.footerRow}`} onClick={onStats}>
           <span className={styles.icon}><BarChart3 size={15} strokeWidth={1.75} /></span>
@@ -288,31 +283,7 @@ export default function Sidebar({ data, selection, onSelect, favoritesExpanded, 
           <span className={styles.label}>{t("sidebar.settings")}</span>
           <Keys combo="⌘," />
         </button>
-        {!updatesEnabled ? (
-          <div className={`${styles.row} ${styles.footerRow}`}>
-            <span className={styles.icon}><RefreshCw size={15} strokeWidth={1.75} /></span>
-            <span className={styles.label}>{t("sidebar.version")}</span>
-            {version && <span className={styles.count}>{version}</span>}
-          </div>
-        ) : (
-        <button
-          className={`${styles.row} ${styles.footerRow} ${updateVersion ? styles.update : ""}`}
-          onClick={onCheckUpdate}
-          title={version ? `${t("sidebar.version")} ${version}` : t("sidebar.checkUpdates")}
-        >
-          <span className={styles.icon}>
-            {updateVersion ? <i className={styles.updateDot} /> : <RefreshCw size={15} strokeWidth={1.75} />}
-          </span>
-          <span className={styles.label}>
-            {updateVersion
-              ? t("sidebar.updateAvailable", { version: updateVersion })
-              : upToDate
-                ? t("sidebar.upToDate")
-                : t("sidebar.update")}
-          </span>
-          {!updateVersion && version && <span className={styles.count}>{version}</span>}
-        </button>
-        )}
+        <UpdateRow updater={updater} />
         <button className={styles.summary} onClick={onRevealData} title={t("sidebar.reveal")}>
           <span className={styles.summaryBadge}>Fx</span>
           <span className={styles.summaryText}>

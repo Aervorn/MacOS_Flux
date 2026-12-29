@@ -135,7 +135,7 @@ Réglages › Synchronisation : active-la sur chaque Mac (même compte iCloud) p
 
 ### 💾 Sauvegarde dans iCloud Drive
 
-Réglages › Sauvegarde : une fois par jour, Flux stocke une copie complète de sa base (flux, dossiers, articles, favoris, tags, règles, historique, réglages) dans un `.zip` placé dans `iCloud Drive/Flux/Sauvegardes Tauri/<nom du Mac>/`, en gardant les 3 à 30 dernières. Contrairement à la synchro, supprimer quelque chose ne touche pas aux sauvegardes déjà faites.
+Réglages › Sauvegarde : une fois par jour, Flux stocke une copie complète de sa base (flux, dossiers, articles, favoris, tags, règles, historique, réglages) dans un `.zip` placé dans `iCloud Drive/Flux/Sauvegardes/<nom du Mac>/`, en gardant les 3 à 30 dernières. Contrairement à la synchro, supprimer quelque chose ne touche pas aux sauvegardes déjà faites.
 
 - **Restaurer** remplace le contenu actuel au lancement suivant ; le contenu actuel est mis de côté avant.
 - **Limite :** les sauvegardes de la version Swift ont un autre format et ne peuvent pas être restaurées ici (utilise plutôt l'import décrit plus bas).
@@ -148,7 +148,7 @@ L'interface suit le même design que les autres apps de l'auteur (Nuvora, Glypho
 
 ### ⚙️ Réglages
 
-Apparence (système, clair ou sombre, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue (système, français ou anglais ; « Système » affiche l'anglais si ton Mac n'est pas en français), fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
+Apparence (système, clair ou sombre, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue (système, français ou anglais ; « Système » affiche l'anglais si ton Mac n'est pas en français), fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques, recherche automatique des mises à jour. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
 
 ## 🧩 Compatibilité
 
@@ -195,9 +195,29 @@ Ton historique et tes temps de lecture sont importés aussi : tes statistiques c
 
 ## 🔄 Mettre à jour
 
-Flux recherche une nouvelle version au lancement, puis toutes les 24 heures tant qu'il reste ouvert (ou menu de l'app › **Rechercher les mises à jour…**). S'il y en a une, la ligne de version de la barre latérale l'indique : clique dessus pour lire les nouveautés et l'installer. Si la fenêtre est fermée (barre des menus) ou réduite, Flux envoie aussi une notification par version, à condition que macOS autorise ses notifications. Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
+Flux recherche une nouvelle version à chaque lancement, puis toutes les 24 heures tant qu'il reste ouvert. S'il y en a une, la ligne **Mises à jour** de la barre latérale l'indique : clique dessus pour lire les nouveautés et l'installer. Rien ne s'installe sans ton accord.
+
+- **Rechercher toi-même** : menu **Flux › Rechercher les mises à jour…**, menu ☰ de la barre d'en-tête, ou **Réglages › Mises à jour**.
+- **Couper la recherche automatique** : **Réglages › Mises à jour**. Tu peux toujours lancer une recherche à la main.
+- **Fenêtre fermée (barre des menus) ou réduite** : Flux envoie une notification par version, à condition que macOS autorise ses notifications ; clique dessus pour ouvrir la fenêtre de mise à jour.
+- **Installation** : la barre latérale montre la progression du téléchargement, puis Flux se relance. S'il n'y arrive pas, la ligne devient **Relancer Flux**, sans nouveau téléchargement.
+
+Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 0.14.0
+- Nouveau : **Réglages › Mises à jour** montre ta version, la date de la dernière recherche, et permet de couper la recherche automatique. **Rechercher les mises à jour…** est aussi dans le menu **Flux**.
+- Amélioration : la barre latérale montre la **progression** du téléchargement d'une mise à jour, et les erreurs sont plus claires.
+- Correction : un flux, un dossier ou un tag **supprimé ne revient plus** après 60 jours quand le fichier de synchro d'un ancien Mac est resté dans iCloud Drive.
+- Correction : un article **sans date** ne revient plus en « non lu » après son nettoyage.
+- Correction : synchroniser, sauvegarder ou restaurer **ne fige plus la fenêtre**.
+- Correction : une **sauvegarde abîmée** ou faite par une version plus récente est refusée, au lieu d'empêcher Flux de démarrer.
+- Correction : les apostrophes et le signe € s'affichent correctement sur les vieux sites (Windows-1252).
+- Amélioration : un flux qui n'a pas changé n'est plus retéléchargé en entier, et Flux travaille moins en arrière-plan.
+- Sécurité : protection contre les flux piégés, et barrière supplémentaire autour du contenu des articles.
+- Changement : les sauvegardes sont maintenant dans `iCloud Drive/Flux/Sauvegardes`. Pour retrouver les anciennes dans Flux, déplace-les depuis `Sauvegardes Tauri`.
+- Limite : un Mac rallumé après plus de 60 jours peut encore faire revenir des éléments supprimés entre-temps sur un autre Mac.
 
 ### 0.13.2
 - Correction : Flux recherche maintenant une nouvelle version **toutes les 24 heures** tant qu'il reste ouvert, et plus seulement au lancement. Si sa fenêtre est fermée (barre des menus) ou réduite, une **notification** te prévient ; clique dessus pour voir les nouveautés et l'installer.

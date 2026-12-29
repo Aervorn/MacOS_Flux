@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ReactNode } from "react";
 import styles from "./AddFeedDialog.module.css";
 
 function useEscape(onClose: () => void) {
@@ -69,16 +68,12 @@ export function PromptDialog({ title, initial = "", placeholder, confirmLabel, a
 interface ConfirmProps {
   title: string;
   message: string;
-  /** Contenu sous le message (notes de version…) */
-  children?: ReactNode;
   confirmLabel: string;
-  /** « Annuler » par défaut */
-  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export function ConfirmDialog({ title, message, children, confirmLabel, cancelLabel, onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onClose }: ConfirmProps) {
   const { t } = useTranslation();
   useEscape(onClose);
   return (
@@ -86,10 +81,9 @@ export function ConfirmDialog({ title, message, children, confirmLabel, cancelLa
       <div className={styles.dialog} onMouseDown={(e) => e.stopPropagation()}>
         <h2 className={styles.title}>{title}</h2>
         <p className={styles.help}>{message}</p>
-        {children}
         <div className={styles.actions}>
           <button type="button" className={styles.button} onClick={onClose}>
-            {cancelLabel ?? t("addFeed.cancel")}
+            {t("addFeed.cancel")}
           </button>
           <button
             type="button"

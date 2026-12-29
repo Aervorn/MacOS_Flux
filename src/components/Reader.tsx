@@ -10,6 +10,7 @@ import { cachedImageSrc, restoreOnError, rewriteImages } from "../reader/images"
 import { bodyHtml, heroAlreadyInBody, sanitizeArticle } from "../reader/sanitize";
 import { createPlayer, parseEmbed } from "../reader/video";
 import { looksLikeExcerpt, plainText } from "../reader/text";
+import { updater } from "../updater";
 import styles from "./Reader.module.css";
 
 const MIN_FONT = 13;
@@ -329,6 +330,7 @@ export default function Reader({ articleKey, prefs, onPrefs, onOpenArticle, tags
   // ⌘+ / ⌘= / ⌘− / ⌘0 (⌘= pour les claviers AZERTY), Échap pour revenir à la grille.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (updater.getState().dialogOpen) return; // rien ne bouge derrière la fenêtre de mise à jour
       if (e.metaKey && (e.key === "+" || e.key === "=")) {
         e.preventDefault();
         setFont(prefs.readerFontSize + 1);

@@ -1,7 +1,7 @@
 {
   "name": "flux",
   "private": true,
-  "version": "0.13.2",
+  "version": "0.14.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -23,7 +23,9 @@
     "@mozilla/readability": "^0.6.0",
     "@tauri-apps/api": "^2.12.5",
     "@tauri-apps/plugin-dialog": "^2.8.4",
-    "aervorn-ui": "github:Aervorn/aervorn-ui#v0.1.4",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.2",
     "dompurify": "^3.5.0",
     "i18next": "^27.2.6",
     "lucide-react": "^1.79.0",

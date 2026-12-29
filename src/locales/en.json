@@ -19,11 +19,6 @@
   "sidebar": {
     "stats": "Statistics",
     "settings": "Settings",
-    "version": "Version",
-    "checkUpdates": "Check for Updates…",
-    "update": "Updates",
-    "upToDate": "Flux is up to date",
-    "updateAvailable": "Update {{version}}",
     "reveal": "Show the data folder in Finder",
     "summary": "{{feeds}} feeds · {{unread}} unread",
     "home": "Home",
@@ -293,14 +288,14 @@
       "backup_archive": "Couldn't create or open the backup archive.",
       "backup_download": "The archive couldn't be downloaded from iCloud Drive.",
       "backup_invalid": "This file isn't a Flux backup.",
+      "backup_damaged": "This backup is damaged: it wasn't restored and your current data is intact. Try another one.",
+      "backup_newer": "This backup comes from a newer version of Flux: update the app, then restore it.",
       "backup_apply": "Couldn't apply the backup.",
       "backup_path": "This file isn't in the Flux backups folder.",
       "pdf_call": "The macOS call failed.",
       "pdf_no_answer": "The window didn't answer.",
       "pdf_missing": "The PDF file wasn't created.",
-      "update_network": "The update server didn't answer correctly. Check your connection.",
       "notification_refused": "macOS refused the notification. Check that Flux's notifications are allowed.",
-      "update_signature": "The update's signature isn't valid: it wasn't installed.",
       "import_not_store": "This file doesn't contain Flux data.",
       "import_not_empty": "Flux already contains data.",
       "import_unreadable": "The previous version's data can't be read.",
@@ -413,7 +408,7 @@
   },
   "backup": {
     "enable": "Daily backup to iCloud Drive",
-    "help": "One archive per day, stored in iCloud Drive/Flux/Sauvegardes Tauri. Unlike sync, it's a frozen snapshot: a deletion never erases anything from it.",
+    "help": "One archive per day, stored in iCloud Drive/Flux/Sauvegardes. Unlike sync, it's a frozen snapshot: a deletion never erases anything from it.",
     "keep": "Backups kept",
     "keepCount": "Last {{count}}",
     "includeArchive": "Include favorites' images",
@@ -447,17 +442,7 @@
     "gb": "{{value}} GB"
   },
   "update": {
-    "check": "Check for updates…",
-    "title": "Update available",
-    "message": "Flux {{version}} is available — you have {{current}}. Flux will download it, install it and restart.",
-    "notes": "What's new",
-    "install": "Install and restart",
-    "later": "Later",
-    "installing": "Downloading the update… Flux will restart by itself.",
-    "upToDate": "Flux is up to date (version {{version}}).",
-    "none": "no update available",
-    "disabled": "Disabled in development builds.",
-    "error": "Update failed: {{message}}"
+    "check": "Check for updates…"
   },
   "onboarding": {
     "menu": "Discover Flux",

@@ -14,7 +14,7 @@ use tauri::menu::{Menu, MenuBuilder, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{AppState, UpdateInfo};
+use crate::AppState;
 
 /// Au-delà, une seule notification regroupe les nouveaux articles.
 const MAX_SEPARATE: usize = 3;
@@ -50,9 +50,8 @@ impl Target {
 
 #[derive(Default)]
 pub struct Notifier {
-    /// Dernière mise à jour signalée : une seule notification par version, et le contenu de la
-    /// fenêtre ouverte par un clic.
-    update: Mutex<Option<UpdateInfo>>,
+    /// Dernière mise à jour signalée : une seule notification par version.
+    update: Mutex<Option<String>>,
 }
 
 fn is_french(app: &AppHandle) -> bool {
@@ -138,25 +137,25 @@ pub fn test(app: &AppHandle) -> Result<(), String> {
     send("Flux", body, &Target::Unread.encode())
 }
 
-/// Nouvelle version trouvée. Fenêtre visible : la barre latérale l'indique, rien de plus. Fenêtre
+/// Nouvelle version trouvée par l'interface. Fenêtre visible : la barre latérale l'indique, rien de plus. Fenêtre
 /// fermée (barre des menus) ou réduite : une notification, une seule fois par version.
-pub fn update_found(app: &AppHandle, info: &UpdateInfo) {
+pub fn update_found(app: &AppHandle, version: &str) {
     let visible = app
         .get_webview_window("main")
         .is_some_and(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false));
     let already = match app.state::<AppState>().notifier.update.lock() {
-        Ok(mut update) => update.replace(info.clone()).is_some_and(|old| old.version == info.version),
+        Ok(mut update) => update.replace(version.to_string()).is_some_and(|old| old == version),
         Err(_) => true,
     };
     // Diagnostic (visible en lançant Flux depuis le Terminal)
-    eprintln!("mise à jour : {} trouvée, fenêtre visible : {visible}, déjà signalée : {already}", info.version);
+    eprintln!("mise à jour : {version} trouvée, fenêtre visible : {visible}, déjà signalée : {already}");
     if visible || already {
         return;
     }
     let (title, body) = if is_french(app) {
-        (format!("Flux {} est disponible", info.version), "Clique pour voir les nouveautés et l’installer.")
+        (format!("Flux {version} est disponible"), "Clique pour voir les nouveautés et l’installer.")
     } else {
-        (format!("Flux {} is available", info.version), "Click to see what's new and install it.")
+        (format!("Flux {version} is available"), "Click to see what's new and install it.")
     };
     show(&title, body, &Target::Update);
 }
@@ -191,11 +190,8 @@ fn open(target: &str) {
     let _ = match Target::decode(target) {
         Target::Article(key) => app.emit("notification-open", Some(key)),
         Target::Unread => app.emit("notification-open", None::<String>),
-        Target::Update => {
-            // Flux relancé par le clic : version inconnue pour l'instant, la recherche du lancement s'en charge
-            let info = app.state::<AppState>().notifier.update.lock().ok().and_then(|u| u.clone());
-            info.map_or(Ok(()), |info| app.emit("update-open", info))
-        }
+        // Flux relancé par le clic : sans effet, la recherche du lancement remplira la barre latérale
+        Target::Update => app.emit_to("main", "update-open", ()),
     };
 }
 

@@ -70,7 +70,7 @@ pub fn migrate_feed(conn: &Connection, old_url: &str, new_url: &str) -> Result<(
         let rows = stmt.query_map(params![old_url], |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)? != 0, r.get::<_, i64>(3)? != 0)))?;
         rows.collect::<std::result::Result<_, _>>()?
     };
-    tx.execute("UPDATE feeds SET url = ?2, previous_url = ?1, last_error = NULL WHERE id = ?3", params![old_url, new_url, feed_id])?;
+    tx.execute("UPDATE feeds SET url = ?2, previous_url = ?1, last_error = NULL, etag = NULL, last_modified = NULL WHERE id = ?3", params![old_url, new_url, feed_id])?;
     for (id, key, read, starred) in articles {
         let ident = key.strip_prefix(&old_prefix).unwrap_or(&key);
         let new_key = format!("{new_url}|{ident}");

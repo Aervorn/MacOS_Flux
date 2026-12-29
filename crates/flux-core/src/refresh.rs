@@ -15,7 +15,7 @@ use crate::feed::{self, clean_title, ParsedFeed};
 use crate::feeds::{self, IngestOptions, NewArticle};
 use crate::html;
 use crate::images::{cache_name, sniff_mime, ImageDirs};
-use crate::net;
+use crate::net::{self, Validators};
 use crate::prefs::Prefs;
 
 /// Nombre de téléchargements de flux en parallèle.
@@ -45,6 +45,15 @@ pub async fn fetch_feed(url: &str) -> Result<ParsedFeed> {
     feed::parse(&response.data).ok_or(Error::Feed(FeedError::NotAFeed))
 }
 
+/// Flux relu, avec de quoi demander au serveur la suite ; `None` s'il n'a pas changé.
+type Fetched = Option<(ParsedFeed, Validators)>;
+
+async fn fetch_if_changed(url: &str, known: &Validators) -> Result<Fetched> {
+    let Some(response) = net::get_feed_if_changed(url, known).await? else { return Ok(None) };
+    let parsed = feed::parse(&response.data).ok_or(Error::Feed(FeedError::NotAFeed))?;
+    Ok(Some((parsed, response.validators)))
+}
+
 /// Accepte l'adresse d'un flux, ou celle d'un site (détection automatique).
 /// Renvoie l'adresse finale du flux et son contenu.
 pub async fn discover(url: &Url) -> Result<(String, ParsedFeed)> {
@@ -53,7 +62,7 @@ pub async fn discover(url: &Url) -> Result<(String, ParsedFeed)> {
         return Ok((response.final_url, parsed));
     }
 
-    let page = net::decode_html(&response.data);
+    let page = net::decode_text(&response.data);
     let base = Url::parse(&response.final_url).unwrap_or_else(|_| url.clone());
     for candidate in html::feed_links(&page, &base) {
         if let Ok(r) = net::get_feed(candidate.as_str()).await {
@@ -220,13 +229,17 @@ pub struct RefreshReport {
 
 /// Actualise tous les flux.
 pub async fn refresh_all(db: &Mutex<Connection>, prefs: &Prefs, images: &ImageDirs) -> Result<RefreshReport> {
-    let urls = {
+    let urls: Vec<(String, Validators)> = {
         let conn = lock(db)?;
+        feeds::reset_validators_on_retention_change(&conn, prefs.retention_days)?;
         feeds::feed_urls(&conn)?
+            .into_iter()
+            .map(|url| feeds::validators(&conn, &url).map(|known| (url, known)))
+            .collect::<Result<_>>()?
     };
 
-    let results: Vec<(String, Result<ParsedFeed>)> = stream::iter(urls.into_iter().map(|url| async move {
-        let result = fetch_feed(&url).await;
+    let results: Vec<(String, Result<Fetched>)> = stream::iter(urls.into_iter().map(|(url, known)| async move {
+        let result = fetch_if_changed(&url, &known).await;
         (url, result)
     }))
     .buffer_unordered(FEED_CONCURRENCY)
@@ -243,10 +256,13 @@ pub async fn refresh_all(db: &Mutex<Connection>, prefs: &Prefs, images: &ImageDi
         let conn = lock(db)?;
         for (url, result) in &results {
             match result {
-                Ok(parsed) => {
+                Ok(None) => feeds::mark_refreshed(&conn, url, None)?,
+                Ok(Some((parsed, validators))) => {
                     feeds::mark_refreshed(&conn, url, None)?;
                     if let Ok(new) = feeds::ingest(&conn, url, parsed, &opts) {
                         added.extend(new);
+                        // Seulement une fois les articles en base : sinon on ne les redemanderait jamais
+                        feeds::save_validators(&conn, url, validators)?;
                     }
                 }
                 // Pas de connexion : ce n'est pas la faute du flux, on ne le signale pas en erreur.
@@ -358,4 +374,66 @@ async fn fill_images(db: &Mutex<Connection>, articles: &[NewArticle], images: &I
         .buffer_unordered(IMAGE_CONCURRENCY)
         .collect::<Vec<bool>>()
         .await;
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    use super::*;
+
+    /// Petit serveur : le flux à la première demande, 304 si on lui renvoie son `ETag`.
+    fn serve() -> (String, std::sync::mpsc::Receiver<bool>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/feed", listener.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let mut request = Vec::new();
+                let mut chunk = [0u8; 1024];
+                while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                    let n = stream.read(&mut chunk).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    request.extend_from_slice(&chunk[..n]);
+                }
+                let known = String::from_utf8_lossy(&request).to_lowercase().contains("if-none-match: \"v1\"");
+                let body = "<rss><channel><title>B</title><item><title>Un</title><guid>g1</guid></item></channel></rss>";
+                let answer = if known {
+                    "HTTP/1.1 304 Not Modified\r\nETag: \"v1\"\r\nConnection: close\r\n\r\n".to_string()
+                } else {
+                    format!("HTTP/1.1 200 OK\r\nETag: \"v1\"\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+                };
+                let _ = stream.write_all(answer.as_bytes());
+                let _ = tx.send(known);
+            }
+        });
+        (url, rx)
+    }
+
+    #[tokio::test]
+    async fn an_unchanged_feed_is_not_downloaded_again() {
+        let (url, requests) = serve();
+        let conn = crate::db::open_in_memory().unwrap();
+        feeds::add_feed_row(&conn, &url, "B", None, None).unwrap();
+        let db = Mutex::new(conn);
+        let dir = tempfile::tempdir().unwrap();
+        let images = ImageDirs { own: dir.path().join("i"), archive: dir.path().join("a"), others: vec![] };
+        let mut prefs = Prefs::default();
+
+        let first = refresh_all(&db, &prefs, &images).await.unwrap();
+        let second = refresh_all(&db, &prefs, &images).await.unwrap();
+        assert_eq!((first.added, second.added, second.failed), (1, 0, 0));
+        assert_eq!(requests.try_iter().collect::<Vec<_>>(), [false, true]);
+
+        // Durée de conservation allongée : le flux est relu en entier
+        prefs.retention_days = 365;
+        refresh_all(&db, &prefs, &images).await.unwrap();
+        assert_eq!(requests.try_iter().collect::<Vec<_>>(), [false]);
+        let error: Option<String> = db.lock().unwrap().query_row("SELECT last_error FROM feeds", [], |r| r.get(0)).unwrap();
+        assert_eq!(error, None);
+    }
 }

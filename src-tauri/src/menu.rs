@@ -10,6 +10,7 @@ use tauri::{AppHandle, Emitter, Runtime};
 
 struct Labels {
     about: &'static str,
+    check_updates: &'static str,
     settings: &'static str,
     services: &'static str,
     hide: &'static str,
@@ -35,6 +36,7 @@ fn labels(language: &str) -> Labels {
     if language.starts_with("fr") {
         Labels {
             about: "À propos de Flux",
+            check_updates: "Rechercher les mises à jour…",
             settings: "Réglages…",
             services: "Services",
             hide: "Masquer Flux",
@@ -58,6 +60,7 @@ fn labels(language: &str) -> Labels {
     } else {
         Labels {
             about: "About Flux",
+            check_updates: "Check for Updates…",
             settings: "Settings…",
             services: "Services",
             hide: "Hide Flux",
@@ -84,10 +87,12 @@ fn labels(language: &str) -> Labels {
 fn build<R: Runtime>(app: &AppHandle<R>, language: &str) -> tauri::Result<Menu<R>> {
     let l = labels(language);
     let about = MenuItem::with_id(app, "about", l.about, true, None::<&str>)?;
+    let check_updates = MenuItem::with_id(app, "check_updates", l.check_updates, true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", l.settings, true, Some("CmdOrCtrl+,"))?;
     let select_all = MenuItem::with_id(app, "select_all", l.select_all, true, Some("CmdOrCtrl+A"))?;
     let app_menu = SubmenuBuilder::new(app, "Flux")
         .item(&about)
+        .item(&check_updates)
         .separator()
         .item(&settings)
         .separator()
@@ -129,6 +134,9 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     match event.id().as_ref() {
         "about" => {
             let _ = app.emit("menu-about", ());
+        }
+        "check_updates" => {
+            let _ = app.emit("menu-check-updates", ());
         }
         "settings" => {
             let _ = app.emit("menu-settings", ());

@@ -83,7 +83,10 @@
   background: var(--hover);
 }
 
+/* 30 px dans toutes les densités, comme la ligne des mises à jour (aervorn-ui) qui suit */
 .footerRow {
+  height: 30px;
+  padding-block: 0;
   color: var(--text-secondary);
 }
 
@@ -192,7 +195,7 @@
   font-size: var(--text-12);
 }
 
-/* Pied : statistiques, réglages, version, résumé des flux (comme Glypho et Nuvora) */
+/* Pied : statistiques, réglages, mises à jour, résumé des flux (comme Glypho et Nuvora) */
 .footer {
   display: flex;
   flex: none;
@@ -205,21 +208,6 @@
 .footerRow:hover {
   background: var(--hover);
   color: var(--text);
-}
-
-/* Mise à jour disponible : la ligne prend la couleur du thème, avec un point */
-.update,
-.update:hover {
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.updateDot {
-  width: 7px;
-  height: 7px;
-  margin: 0 4px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 .summary {

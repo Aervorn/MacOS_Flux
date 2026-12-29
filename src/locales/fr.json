@@ -19,11 +19,6 @@
   "sidebar": {
     "stats": "Statistiques",
     "settings": "Réglages",
-    "version": "Version",
-    "checkUpdates": "Rechercher les mises à jour…",
-    "update": "Mises à jour",
-    "upToDate": "Flux est à jour",
-    "updateAvailable": "Mise à jour {{version}}",
     "reveal": "Afficher le dossier des données dans le Finder",
     "summary": "{{feeds}} flux · {{unread}} non lus",
     "home": "Accueil",
@@ -293,14 +288,14 @@
       "backup_archive": "Impossible de créer ou d'ouvrir l'archive de la sauvegarde.",
       "backup_download": "L'archive n'a pas pu être téléchargée depuis iCloud Drive.",
       "backup_invalid": "Ce fichier n'est pas une sauvegarde de Flux.",
+      "backup_damaged": "Cette sauvegarde est abîmée : elle n'a pas été restaurée et tes données actuelles sont intactes. Essaies-en une autre.",
+      "backup_newer": "Cette sauvegarde vient d'une version plus récente de Flux : mets l'app à jour, puis restaure-la.",
       "backup_apply": "Impossible d'appliquer la sauvegarde.",
       "backup_path": "Ce fichier n'est pas dans le dossier des sauvegardes de Flux.",
       "pdf_call": "L'appel à macOS a échoué.",
       "pdf_no_answer": "La fenêtre n'a pas répondu.",
       "pdf_missing": "Le fichier PDF n'a pas été créé.",
-      "update_network": "Le serveur de mises à jour n'a pas répondu correctement. Vérifie ta connexion.",
       "notification_refused": "macOS a refusé la notification. Vérifie que celles de Flux sont autorisées.",
-      "update_signature": "La signature de la mise à jour n'est pas valide : elle n'a pas été installée.",
       "import_not_store": "Ce fichier ne contient pas de données de Flux.",
       "import_not_empty": "Flux contient déjà des données.",
       "import_unreadable": "Les données de l'ancienne version sont illisibles.",
@@ -413,7 +408,7 @@
   },
   "backup": {
     "enable": "Sauvegarde quotidienne dans iCloud Drive",
-    "help": "Une archive par jour, rangée dans iCloud Drive/Flux/Sauvegardes Tauri. Contrairement à la synchronisation, c'est une photo figée : une suppression n'y efface rien.",
+    "help": "Une archive par jour, rangée dans iCloud Drive/Flux/Sauvegardes. Contrairement à la synchronisation, c'est une photo figée : une suppression n'y efface rien.",
     "keep": "Sauvegardes conservées",
     "keepCount": "{{count}} dernières",
     "includeArchive": "Inclure les images des favoris",
@@ -447,17 +442,7 @@
     "gb": "{{value}} Go"
   },
   "update": {
-    "check": "Rechercher les mises à jour…",
-    "title": "Mise à jour disponible",
-    "message": "Flux {{version}} est disponible — tu as la {{current}}. Flux va télécharger la mise à jour, l’installer puis redémarrer.",
-    "notes": "Nouveautés",
-    "install": "Installer et redémarrer",
-    "later": "Plus tard",
-    "installing": "Téléchargement de la mise à jour… Flux redémarrera tout seul.",
-    "upToDate": "Flux est à jour (version {{version}}).",
-    "none": "aucune mise à jour disponible",
-    "disabled": "Désactivées en développement.",
-    "error": "Mise à jour impossible : {{message}}"
+    "check": "Rechercher les mises à jour…"
   },
   "onboarding": {
     "menu": "Découvrir Flux",

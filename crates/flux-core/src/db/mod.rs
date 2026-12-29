@@ -9,7 +9,10 @@ use crate::error::{Error, Result};
 use crate::prefs::Prefs;
 
 /// Migrations dans l'ordre : l'indice + 1 est le numéro de version (`PRAGMA user_version`).
-const MIGRATIONS: &[&str] = &[include_str!("schema_v1.sql"), include_str!("schema_v2.sql")];
+const MIGRATIONS: &[&str] = &[include_str!("schema_v1.sql"), include_str!("schema_v2.sql"), include_str!("schema_v3.sql")];
+
+/// Version du schéma écrite par cette version de Flux.
+pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
 /// Ouvre (et crée au besoin) la base d'un fichier, en mode WAL.
 pub fn open(path: &Path) -> Result<Connection> {

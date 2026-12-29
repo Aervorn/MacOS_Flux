@@ -4,10 +4,11 @@
 //! sauvegarde est une photo figée : une archive `.zip` par jour, rangée dans
 //!
 //! ```text
-//! iCloud Drive/Flux/Sauvegardes Tauri/<nom du Mac>/Flux AAAA-MM-JJ HH.mm.zip
+//! iCloud Drive/Flux/Sauvegardes/<nom du Mac>/Flux AAAA-MM-JJ HH.mm.zip
 //! ```
 //!
-//! (dossier distinct de celui de l'app Swift : les deux formats ne sont pas compatibles).
+//! (`Sauvegardes Tauri` jusqu'à la 0.13.2). L'app Swift utilisait le même dossier dans un autre format :
+//! ses archives, sans `flux.sqlite`, sont refusées à la restauration.
 //! Elle contient la base (flux, dossiers, articles, favoris, règles, historique, réglages) et,
 //! en option, les images des favoris. Le reste du cache d'images n'y est pas : il se retélécharge.
 //!
@@ -28,11 +29,14 @@ use crate::{db, sync};
 
 const DB_NAME: &str = "flux.sqlite";
 const PENDING: &str = "pending-restore";
+/// Décompression en cours : prend le nom `PENDING` une fois complète et contrôlée. Si Flux s'arrête
+/// avant, rien n'est appliqué au lancement suivant.
+const UNPACKING: &str = "pending-restore.partial";
 const BEFORE: &str = "before-restore";
 const LAST_BACKUP_KEY: &str = "lastBackup";
 
 pub fn backups_root() -> PathBuf {
-    sync::icloud_drive().join("Flux").join("Sauvegardes Tauri")
+    sync::app_dir().join("Sauvegardes")
 }
 
 /// Un sous-dossier par Mac : la rotation d'un Mac n'efface pas les sauvegardes de l'autre.
@@ -239,17 +243,38 @@ fn ensure_local(zip: &Path) -> Result<()> {
 pub fn prepare_restore(data_dir: &Path, zip: &Path) -> Result<()> {
     ensure_local(zip)?;
     let pending = data_dir.join(PENDING);
+    let unpacking = data_dir.join(UNPACKING);
     let _ = fs::remove_dir_all(&pending);
-    fs::create_dir_all(&pending)?;
-    if let Err(e) = ditto(&[Path::new("-x"), Path::new("-k"), zip, &pending]) {
-        let _ = fs::remove_dir_all(&pending);
-        return Err(e);
+    let _ = fs::remove_dir_all(&unpacking);
+    fs::create_dir_all(&unpacking)?;
+    let result = ditto(&[Path::new("-x"), Path::new("-k"), zip, &unpacking])
+        .and_then(|()| check_restorable(&unpacking.join(DB_NAME)))
+        .and_then(|()| Ok(fs::rename(&unpacking, &pending)?));
+    if result.is_err() {
+        let _ = fs::remove_dir_all(&unpacking);
     }
-    if !pending.join(DB_NAME).is_file() {
-        let _ = fs::remove_dir_all(&pending);
+    result
+}
+
+/// Refuse une base que Flux ne pourrait pas ouvrir : absente, abîmée, ou écrite par une version plus
+/// récente. Acceptée, elle empêcherait l'app de démarrer.
+fn check_restorable(db_path: &Path) -> Result<()> {
+    if !db_path.is_file() {
         return Err(Error::Code("backup_invalid"));
     }
-    Ok(())
+    let read = || -> rusqlite::Result<(String, i64, bool)> {
+        let conn = Connection::open_with_flags(db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        Ok((
+            conn.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?,
+            conn.query_row("PRAGMA user_version", [], |r| r.get(0))?,
+            conn.query_row("SELECT COUNT(*) = 3 FROM sqlite_master WHERE name IN ('feeds', 'articles', 'settings')", [], |r| r.get(0))?,
+        ))
+    };
+    match read() {
+        Ok((_, version, _)) if version > db::SCHEMA_VERSION => Err(Error::Code("backup_newer")),
+        Ok((check, _, true)) if check == "ok" => Ok(()),
+        _ => Err(Error::Code("backup_damaged")),
+    }
 }
 
 /// Au lancement, avant d'ouvrir la base : applique une restauration préparée.
@@ -314,6 +339,46 @@ pub fn apply_pending_restore(data_dir: &Path) -> Result<bool> {
     Ok(true)
 }
 
+#[cfg(test)]
+mod check_tests {
+    use super::*;
+
+    fn code(path: &Path) -> String {
+        check_restorable(path).map(|()| "ok".to_string()).unwrap_or_else(|e| e.to_string())
+    }
+
+    #[test]
+    fn only_a_database_flux_can_open_is_restorable() {
+        let dir = tempfile::tempdir().unwrap();
+        let live = db::open(&dir.path().join("live.sqlite")).unwrap();
+        for i in 0..2000 {
+            live.execute("INSERT INTO feeds (url, title, added_at) VALUES (?1, 'Un flux au nom assez long', 0)", params![format!("https://exemple.fr/{i}")])
+                .unwrap();
+        }
+        let path = dir.path().join(DB_NAME);
+        assert_eq!(code(&path), "flux:backup_invalid"); // absente
+        live.execute("VACUUM INTO ?1", params![path.to_string_lossy().to_string()]).unwrap();
+        assert_eq!(code(&path), "ok");
+
+        let good = fs::read(&path).unwrap();
+        fs::write(&path, &good[..good.len() / 2]).unwrap(); // coupée
+        assert_eq!(code(&path), "flux:backup_damaged");
+        let mut scrambled = good.clone();
+        let middle = good.len() / 2;
+        scrambled[middle..middle + 8192].fill(0xA5);
+        fs::write(&path, scrambled).unwrap();
+        assert_eq!(code(&path), "flux:backup_damaged");
+        fs::write(&path, b"pas une base").unwrap();
+        assert_eq!(code(&path), "flux:backup_damaged");
+        fs::write(&path, b"").unwrap(); // SQLite y voit une base vide et valide
+        assert_eq!(code(&path), "flux:backup_damaged");
+
+        fs::write(&path, &good).unwrap();
+        Connection::open(&path).unwrap().execute_batch(&format!("PRAGMA user_version = {}", db::SCHEMA_VERSION + 1)).unwrap();
+        assert_eq!(code(&path), "flux:backup_newer");
+    }
+}
+
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;
@@ -361,5 +426,6 @@ mod tests {
         ditto(&[Path::new("-c"), Path::new("-k"), staging.path(), &zip]).unwrap();
         assert!(prepare_restore(data.path(), &zip).is_err());
         assert!(!data.path().join(PENDING).exists());
+        assert!(!data.path().join(UNPACKING).exists());
     }
 }

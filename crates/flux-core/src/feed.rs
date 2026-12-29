@@ -1,7 +1,5 @@
 //! Lecture des flux RSS 2.0, RSS 1.0 (RDF), Atom et JSON Feed (même comportement que `FeedParser.swift`).
 
-use std::borrow::Cow;
-
 use chrono::{DateTime, NaiveDate, NaiveDateTime};
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::Reader;
@@ -200,6 +198,9 @@ fn element(e: &BytesStart<'_>) -> (String, Vec<(String, String)>) {
     let name = String::from_utf8_lossy(e.name().as_ref()).to_lowercase();
     let attrs = e
         .attributes()
+        // Sans la recherche de doublons, dont le temps explose sur une balise piégée (RUSTSEC-2026-0194) ;
+        // `attr` prend le premier attribut de ce nom
+        .with_checks(false)
         .flatten()
         .map(|a| {
             let key = String::from_utf8_lossy(a.key.as_ref()).to_string();
@@ -214,11 +215,7 @@ fn element(e: &BytesStart<'_>) -> (String, Vec<(String, String)>) {
 }
 
 fn parse_xml(data: &[u8]) -> Option<ParsedFeed> {
-    // Flux en ISO Latin 1 : on convertit en UTF-8 avant la lecture.
-    let text: Cow<'_, str> = match std::str::from_utf8(data) {
-        Ok(s) => Cow::Borrowed(s),
-        Err(_) => Cow::Owned(data.iter().map(|&b| b as char).collect()),
-    };
+    let text = crate::net::decode_text(data);
     let mut reader = Reader::from_str(&text);
     reader.config_mut().check_end_names = false;
 
@@ -482,6 +479,15 @@ mod tests {
         latin1.push(0xE9);
         latin1.extend_from_slice(b"</title></channel></rss>");
         assert_eq!(parse(&latin1).unwrap().title.as_deref(), Some("Café"));
+    }
+
+    #[test]
+    fn a_tag_stuffed_with_attributes_does_not_block_the_parser() {
+        let attrs: String = (0..200_000).map(|i| format!(" a{i}=\"\"")).collect();
+        let xml = format!("<rss><channel><title>T</title><item{attrs}><title>A</title></item></channel></rss>");
+        let start = std::time::Instant::now();
+        assert_eq!(parse(xml.as_bytes()).unwrap().items.len(), 1);
+        assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
     }
 
     #[test]

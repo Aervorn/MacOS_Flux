@@ -135,7 +135,7 @@ Settings › Sync: turn it on on each Mac (same iCloud account) to keep your **f
 
 ### 💾 Backup to iCloud Drive
 
-Settings › Backup: once a day, Flux stores a complete copy of its database (feeds, folders, articles, favorites, tags, rules, history, settings) as a `.zip` in `iCloud Drive/Flux/Sauvegardes Tauri/<Mac name>/`, keeping the last 3 to 30. Unlike sync, deleting something doesn't touch backups already made.
+Settings › Backup: once a day, Flux stores a complete copy of its database (feeds, folders, articles, favorites, tags, rules, history, settings) as a `.zip` in `iCloud Drive/Flux/Sauvegardes/<Mac name>/`, keeping the last 3 to 30. Unlike sync, deleting something doesn't touch backups already made.
 
 - **Restore** replaces the current contents at the next launch; the current contents are set aside first.
 - **Limitation:** backups made by the Swift version use another format and can't be restored here (use the import described below instead).
@@ -148,7 +148,7 @@ The interface follows the same design as the author's other apps (Nuvora, Glypho
 
 ### ⚙️ Settings
 
-Appearance (system, light or dark, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language (system, French or English; “System” shows English when your Mac isn't in French), refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
+Appearance (system, light or dark, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language (system, French or English; “System” shows English when your Mac isn't in French), refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries, automatic update checks. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
 
 ## 🧩 Compatibility
 
@@ -195,9 +195,29 @@ Your reading history and reading times are imported too, so your statistics carr
 
 ## 🔄 Updating
 
-Flux checks for a new version at launch, then every 24 hours while it stays open (or app menu › **Check for updates…**). When there is one, the version row of the sidebar shows it: click it to read what's new and install it. If the window is closed (menu bar) or minimized, Flux also sends one notification per version, provided macOS allows its notifications. Updates are signed, and Flux refuses any file that wasn't signed by the author.
+Flux checks for a new version each time it opens, then every 24 hours while it stays open. When there is one, the **Updates** row of the sidebar shows it: click it to read what's new and install it. Nothing is installed without your consent.
+
+- **Check yourself**: **Flux › Check for Updates…** in the menu bar, the ☰ menu of the header bar, or **Settings › Updates**.
+- **Turn automatic checks off**: **Settings › Updates**. You can still check by hand.
+- **Window closed (menu bar) or minimized**: Flux sends one notification per version, provided macOS allows its notifications; click it to open the update window.
+- **Installing**: the sidebar shows the download progress, then Flux restarts. If it can't, the row becomes **Restart Flux**, without downloading again.
+
+Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 0.14.0
+- New: **Settings › Updates** shows your version and the date of the last check, and lets you turn automatic checks off. **Check for Updates…** is also in the **Flux** menu.
+- Improvement: the sidebar shows the **progress** of an update's download, and errors are clearer.
+- Fix: a **deleted** feed, folder or tag **no longer comes back** after 60 days when the sync file of an old Mac is still in iCloud Drive.
+- Fix: an article **without a date** no longer comes back as unread after being cleaned up.
+- Fix: syncing, backing up or restoring **no longer freezes the window**.
+- Fix: a **damaged backup**, or one made by a newer version, is refused instead of preventing Flux from starting.
+- Fix: apostrophes and the € sign show correctly on old websites (Windows-1252).
+- Improvement: a feed that hasn't changed is no longer downloaded in full, and Flux does less work in the background.
+- Security: protection against booby-trapped feeds, and an extra barrier around the content of articles.
+- Change: backups are now in `iCloud Drive/Flux/Sauvegardes`. To find the old ones in Flux, move them from `Sauvegardes Tauri`.
+- Limitation: a Mac turned on again after more than 60 days can still bring back items deleted on another Mac in the meantime.
 
 ### 0.13.2
 - Fix: Flux now checks for a new version **every 24 hours** while it stays open, not only at launch. If its window is closed (menu bar) or minimized, a **notification** tells you about it; click it to see what's new and install it.

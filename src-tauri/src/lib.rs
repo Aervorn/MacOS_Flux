@@ -48,8 +48,6 @@ struct AppState {
     /// Langue de l'interface ("fr" ou "en"), pour les notifications et la barre des menus.
     language: Mutex<String>,
     notifier: notifications::Notifier,
-    /// Dernière recherche de mise à jour réussie (secondes), 0 si aucune depuis le lancement.
-    last_update_check: Mutex<f64>,
 }
 
 #[derive(Default, Clone, Serialize)]
@@ -95,17 +93,6 @@ fn io_error(e: std::io::Error) -> String {
 /// Erreur de Tauri ou de macOS, sans traduction dédiée.
 fn internal(e: impl std::fmt::Display) -> String {
     format!("flux:internal|{e}")
-}
-
-/// Erreur de l'updater : téléchargement, signature ou installation.
-fn update_error(e: tauri_plugin_updater::Error) -> String {
-    use tauri_plugin_updater::Error as E;
-    match e {
-        E::Reqwest(_) | E::Network(_) | E::ReleaseNotFound => "flux:update_network".into(),
-        E::Minisign(_) | E::Base64(_) | E::SignatureUtf8(_) => "flux:update_signature".into(),
-        E::Io(e) => io_error(e),
-        e => internal(e),
-    }
 }
 
 fn lock<'a>(state: &'a State<'_, AppState>) -> Result<std::sync::MutexGuard<'a, Connection>, String> {
@@ -717,21 +704,32 @@ fn run_sync(app: &tauri::AppHandle) -> Result<(), String> {
         }
         st.syncing = true;
     }
-    let result = (|| -> Result<flux_core::sync::SyncReport, String> {
+    let result = (|| -> Result<Option<flux_core::sync::SyncReport>, String> {
         if !flux_core::sync::is_icloud_available() {
             return Err("icloud_unavailable".to_string());
         }
+        let dir = flux_core::sync::devices_dir();
+        let dev = {
+            let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
+            flux_core::sync::device(&conn).map_err(|e| e.to_string())?
+        };
+        // Sans bloquer la base : iCloud peut devoir télécharger ces fichiers
+        let remotes = flux_core::sync::read_remotes(&dir, &dev.id);
         let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
         let prefs = flux_core::db::load_prefs(&conn).map_err(|e| e.to_string())?;
-        let dev = flux_core::sync::device(&conn).map_err(|e| e.to_string())?;
-        flux_core::sync::sync(&conn, &flux_core::sync::devices_dir(), &dev, prefs.retention_days, flux_core::feeds::now())
+        if !prefs.sync_enabled {
+            return Ok(None); // désactivée pendant la lecture : ne pas republier ce Mac
+        }
+        flux_core::sync::sync(&conn, &dir, &dev, &remotes, prefs.retention_days, flux_core::feeds::now())
+            .map(Some)
             .map_err(|e| icloud_error(e.to_string()))
     })();
     let mut st = state.sync.lock().map_err(|_| LOCKED.to_string())?;
     st.syncing = false;
     st.icloud_available = flux_core::sync::is_icloud_available();
     match result {
-        Ok(report) => {
+        Ok(None) => Ok(()),
+        Ok(Some(report)) => {
             st.last_sync = Some(flux_core::feeds::now());
             st.error = None;
             st.others = report.others.clone();
@@ -756,17 +754,24 @@ fn sync_status(state: State<'_, AppState>) -> Result<SyncStatus, String> {
     Ok(st)
 }
 
+/// Travail long (iCloud, disque) hors du fil principal, sinon la fenêtre se fige.
+async fn in_background<T: Send + 'static>(work: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(work).await.map_err(internal)?
+}
+
 #[tauri::command]
-fn sync_now(app: tauri::AppHandle) -> Result<(), String> {
-    run_sync(&app)
+async fn sync_now(app: tauri::AppHandle) -> Result<(), String> {
+    in_background(move || run_sync(&app)).await
 }
 
 /// Appelé après l'activation (synchro tout de suite) ou la désactivation (on retire ce Mac).
 #[tauri::command]
-fn sync_apply(app: tauri::AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<(), String> {
-    if enabled {
-        return run_sync(&app);
-    }
+async fn sync_apply(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    in_background(move || if enabled { run_sync(&app) } else { stop_sync(&app) }).await
+}
+
+fn stop_sync(app: &tauri::AppHandle) -> Result<(), String> {
+    let state = app.state::<AppState>();
     let conn = lock(&state)?;
     let dev = flux_core::sync::device(&conn).map_err(|e| e.to_string())?;
     flux_core::sync::disable(&conn, &flux_core::sync::devices_dir(), &dev).map_err(|e| e.to_string())?;
@@ -786,18 +791,17 @@ fn sync_loop(app: tauri::AppHandle) {
     loop {
         std::thread::sleep(Duration::from_secs(2));
         let state = app.state::<AppState>();
-        let (enabled, changes, dev_id) = {
+        let current = {
             let Ok(conn) = state.db.lock() else { continue };
             let enabled = flux_core::db::load_prefs(&conn).map(|p| p.sync_enabled).unwrap_or(false);
-            let id = flux_core::sync::device(&conn).map(|d| d.id).unwrap_or_default();
-            (enabled, conn.total_changes(), id)
+            enabled.then(|| (conn.total_changes(), flux_core::sync::device_id(&conn).unwrap_or_default()))
         };
-        if !enabled {
+        let Some((changes, dev_id)) = current else {
             last_changes = None;
             dirty_since = None;
             first = true;
             continue;
-        }
+        };
         let mut due = std::mem::take(&mut first);
         if last_changes.is_some_and(|prev| prev != changes) {
             dirty_since = Some(Instant::now());
@@ -840,22 +844,26 @@ fn run_backup(app: &tauri::AppHandle) -> Result<(), String> {
         if !flux_core::sync::is_icloud_available() {
             return Err("icloud_unavailable".to_string());
         }
-        // La base n'est bloquée que le temps de la copie ; la compression se fait ensuite.
-        let (staging, dest, keep) = {
+        let (prefs, dev) = {
             let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
             let prefs = flux_core::db::load_prefs(&conn).map_err(|e| e.to_string())?;
-            let dev = flux_core::sync::device(&conn).map_err(|e| e.to_string())?;
-            let staging = flux_core::backup::stage(
-                &conn,
+            (prefs, flux_core::sync::device(&conn).map_err(|e| e.to_string())?)
+        };
+        // Copie par une connexion à part : l'interface garde la sienne et reste utilisable
+        let staging = {
+            let copy = flux_core::db::open(&state.db_path).map_err(|e| e.to_string())?;
+            flux_core::backup::stage(
+                &copy,
                 &state.images,
                 prefs.backup_include_archive,
                 &dev.name,
                 &app.package_info().version.to_string(),
             )
-            .map_err(|e| e.to_string())?;
-            (staging, flux_core::backup::device_dir(&flux_core::backup::backups_root(), &dev.name), prefs.backup_keep)
+            .map_err(|e| e.to_string())?
         };
-        flux_core::backup::pack(&staging, &dest, &flux_core::backup::stamp_now(), keep).map_err(|e| icloud_error(e.to_string()))?;
+        let dest = flux_core::backup::device_dir(&flux_core::backup::backups_root(), &dev.name);
+        flux_core::backup::pack(&staging, &dest, &flux_core::backup::stamp_now(), prefs.backup_keep)
+            .map_err(|e| icloud_error(e.to_string()))?;
         let conn = state.db.lock().map_err(|_| LOCKED.to_string())?;
         flux_core::backup::record_backup(&conn, flux_core::feeds::now()).map_err(|e| e.to_string())
     })();
@@ -884,15 +892,26 @@ fn backup_status(state: State<'_, AppState>) -> Result<BackupInfo, String> {
 }
 
 #[tauri::command]
-fn backup_now(app: tauri::AppHandle) -> Result<(), String> {
-    run_backup(&app)
+async fn backup_now(app: tauri::AppHandle) -> Result<(), String> {
+    in_background(move || run_backup(&app)).await
 }
 
 /// Prépare la restauration, puis relance l'app pour l'appliquer. En développement, la relance
 /// est laissée à l'utilisateur (renvoie false) : `tauri dev` ne survit pas à un redémarrage.
 #[tauri::command]
-fn restore_backup(app: tauri::AppHandle, state: State<'_, AppState>, path: String) -> Result<bool, String> {
-    let zip = PathBuf::from(&path);
+async fn restore_backup(app: tauri::AppHandle, path: String) -> Result<bool, String> {
+    let handle = app.clone();
+    in_background(move || prepare_restore(&handle, &path)).await?;
+    if cfg!(debug_assertions) {
+        Ok(false)
+    } else {
+        app.restart()
+    }
+}
+
+fn prepare_restore(app: &tauri::AppHandle, path: &str) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let zip = PathBuf::from(path);
     // Uniquement une archive rangée dans le dossier des sauvegardes
     if !zip.starts_with(flux_core::backup::backups_root()) || zip.components().any(|c| c.as_os_str() == "..") {
         return Err("flux:backup_path".to_string());
@@ -909,13 +928,7 @@ fn restore_backup(app: tauri::AppHandle, state: State<'_, AppState>, path: Strin
     if let Err(e) = &result {
         st.error = Some(e.clone());
     }
-    drop(st);
-    result?;
-    if cfg!(debug_assertions) {
-        Ok(false)
-    } else {
-        app.restart()
-    }
+    result
 }
 
 /// Quitte l'app (après une restauration préparée en développement, où la relance est manuelle).
@@ -1048,92 +1061,22 @@ fn import_swift_data(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
     Ok(report)
 }
 
-#[derive(Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdateInfo {
-    version: String,
-    /// Notes de version, en anglais et en français (sections `<!-- lang:xx -->`) : l'interface
-    /// affiche celles de la langue choisie.
-    notes: String,
-}
-
-/// Cherche une mise à jour (fichier `latest.json` de la dernière release GitHub).
+/// L'interface a trouvé une nouvelle version : notification si la fenêtre est fermée ou réduite.
 #[tauri::command]
-async fn check_update(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, String> {
-    run_update_check(&app).await
+fn update_found(app: tauri::AppHandle, version: String) {
+    notifications::update_found(&app, &version);
 }
 
-/// Recherche commune à l'interface (lancement, menu) et à `update_loop`.
-async fn run_update_check(app: &tauri::AppHandle) -> Result<Option<UpdateInfo>, String> {
-    use tauri_plugin_updater::UpdaterExt;
-    let update = app
-        .updater()
-        .map_err(update_error)?
-        .check()
-        .await
-        .map_err(update_error)?;
-    if let Ok(mut last) = app.state::<AppState>().last_update_check.lock() {
-        *last = flux_core::feeds::now();
-    }
-    let info = update.map(|u| UpdateInfo { version: u.version, notes: u.body.unwrap_or_default() });
-    if let Some(info) = &info {
-        notifications::update_found(app, info);
-    }
-    Ok(info)
-}
+/// Rythme des rappels envoyés à l'interface (secondes).
+const UPDATE_TICK_SECS: u64 = 300;
 
-/// Délai entre deux recherches automatiques de mise à jour (secondes).
-const UPDATE_CHECK_EVERY: f64 = 86_400.0;
-/// Délai avant un nouvel essai quand la recherche a échoué (pas de réseau…).
-const UPDATE_RETRY_AFTER: f64 = 3_600.0;
-
-fn update_check_due(now: f64, last_success: f64, last_attempt: f64) -> bool {
-    now - last_success >= UPDATE_CHECK_EVERY && now - last_attempt >= UPDATE_RETRY_AFTER
-}
-
-/// Recherche automatique de mise à jour, toutes les 24 h, même fenêtre fermée (barre des menus).
-/// Celle du lancement est faite par l'interface. L'heure est relue chaque minute : une attente de
-/// 24 h d'un coup ne compterait pas le temps de veille du Mac.
-fn update_loop(app: tauri::AppHandle) {
-    // Mises à jour coupées en développement, comme dans l'interface (`updatesEnabled`)
-    if tauri::is_dev() {
-        return;
-    }
-    let mut last_attempt = flux_core::feeds::now();
+/// Rappelle régulièrement à l'interface de regarder s'il est l'heure de chercher une mise à jour : ses
+/// propres minuteries sont ralenties quand la fenêtre est masquée. Rien d'autre ne se décide ici.
+fn update_tick_loop(app: tauri::AppHandle) {
     loop {
-        std::thread::sleep(std::time::Duration::from_secs(60));
-        let last_success = app.state::<AppState>().last_update_check.lock().map(|l| *l).unwrap_or(0.0);
-        let now = flux_core::feeds::now();
-        if !update_check_due(now, last_success, last_attempt) {
-            continue;
-        }
-        last_attempt = now;
-        match tauri::async_runtime::block_on(run_update_check(&app)) {
-            Ok(info) => {
-                let _ = app.emit("update-checked", &info);
-            }
-            Err(e) => eprintln!("recherche de mise à jour : {e}"),
-        }
+        std::thread::sleep(std::time::Duration::from_secs(UPDATE_TICK_SECS));
+        let _ = app.emit_to("main", "update-tick", ());
     }
-}
-
-/// Télécharge et installe la mise à jour (signature vérifiée avec la clé publique de
-/// `tauri.conf.json`), puis relance l'app.
-#[tauri::command]
-async fn install_update(app: tauri::AppHandle) -> Result<(), String> {
-    use tauri_plugin_updater::UpdaterExt;
-    let update = app
-        .updater()
-        .map_err(update_error)?
-        .check()
-        .await
-        .map_err(update_error)?
-        .ok_or_else(|| "no-update".to_string())?;
-    update
-        .download_and_install(|_, _| {}, || {})
-        .await
-        .map_err(update_error)?;
-    app.restart()
 }
 
 /// Sert `flux-image://localhost/<nom de cache>` depuis le cache d'images de l'app Swift
@@ -1176,7 +1119,9 @@ pub fn run() {
                 .with_denylist(&[tray_popup::LABEL])
                 .build(),
         )
+        // Mises à jour : tout se passe dans la page (`src/updater.ts`), avec ces deux plugins
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         // Avec l'option « barre des menus », fermer la fenêtre la masque et retire Flux du Dock.
         .on_window_event(|window, event| {
             // La petite fenêtre de la barre des menus se referme dès qu'on clique ailleurs
@@ -1201,6 +1146,7 @@ pub fn run() {
             if single_instance::older_instance_running(&app.config().identifier) {
                 std::process::exit(0);
             }
+            flux_core::sync::choose_app_dir(&app.config().identifier);
             // Menu construit de zéro (voir `menu.rs`) ; il est posé plus bas, quand la langue est connue
             if let Some(window) = app.get_webview_window("main") {
                 window_frame::remember(&window);
@@ -1238,7 +1184,6 @@ pub fn run() {
                 keep_in_menu_bar: AtomicBool::new(startup_prefs.menu_bar),
                 language: Mutex::new(language.clone()),
                 notifier: notifications::Notifier::default(),
-                last_update_check: Mutex::new(0.0),
             });
             app.manage(tray_popup::TrayPopup::default());
             menu::install(app.handle(), &language)?;
@@ -1259,7 +1204,7 @@ pub fn run() {
             let handle = app.handle().clone();
             std::thread::spawn(move || backup_loop(handle));
             let handle = app.handle().clone();
-            std::thread::spawn(move || update_loop(handle));
+            std::thread::spawn(move || update_tick_loop(handle));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -1325,8 +1270,7 @@ pub fn run() {
             print_page,
             export_pdf,
             change_feed_address,
-            check_update,
-            install_update,
+            update_found,
             swift_import_status,
             swift_import_dismiss,
             import_swift_data,
@@ -1352,22 +1296,4 @@ pub fn run() {
                 notifications::show_main(_app);
             }
         });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn update_check_every_day_with_hourly_retries() {
-        let launch = 1_800_000_000.0;
-        let hour = 3_600.0;
-        // Recherche du lancement réussie : la suivante vient 24 h plus tard
-        assert!(!update_check_due(launch + 23.0 * hour, launch, launch));
-        assert!(update_check_due(launch + 24.0 * hour, launch, launch));
-        // Recherche du lancement ratée : nouvel essai au bout d'une heure, puis toutes les heures
-        assert!(!update_check_due(launch + 0.5 * hour, 0.0, launch));
-        assert!(update_check_due(launch + hour, 0.0, launch));
-        assert!(!update_check_due(launch + 1.5 * hour, 0.0, launch + hour));
-    }
 }

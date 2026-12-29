@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type AiStatus } from "../api";
 import { useTranslation } from "react-i18next";
+import { UpdateSettings } from "aervorn-ui";
 import { Archive, Bell, BookOpen, Cloud, Palette, Rss, SlidersHorizontal } from "lucide-react";
 import type { Prefs, SidebarFeed, SidebarFolder, SidebarSmartFolder } from "../api";
 import { LANG_CHOICES, langChoice, setLang, type LangChoice } from "../i18n";
@@ -8,6 +9,7 @@ import type { ThemeChoice } from "../theme";
 import AppearanceThemes from "./AppearanceThemes";
 import NotificationSettings from "./NotificationSettings";
 import { ARTICLE_FONTS, UI_FONTS } from "../fonts";
+import { updater } from "../updater";
 import FiltersPanel from "./FiltersPanel";
 import BackupSection from "./BackupSection";
 import SyncSection from "./SyncSection";
@@ -32,6 +34,10 @@ const SECTIONS: { id: Section; icon: React.ReactNode; labelKey: string; tint: st
 
 /** Colonnes de cartes, choisies pour avoir des hauteurs proches ; à petite largeur, elles passent l'une sous l'autre dans cet ordre. */
 const COLUMNS: Section[][] = [["appearance", "reading"], ["feeds"], ["filters", "notifications"], ["backup", "sync"]];
+
+/** Colonne qui se termine par le panneau des mises à jour : la plus courte (« Flux »), choisie une fois pour toutes.
+ *  Celle des sauvegardes ne l'est que tant qu'il y en a peu : sa liste s'allonge avec elles. */
+const UPDATES_COLUMN = 1;
 
 const MIN_FONT = 13;
 const MAX_FONT = 28;
@@ -324,6 +330,7 @@ export default function SettingsScreen({ section, prefs, onPrefs, onTheme, onDup
                   </section>
                 );
               })}
+              {i === UPDATES_COLUMN && <UpdateSettings updater={updater} />}
             </div>
           ))}
         </div>
