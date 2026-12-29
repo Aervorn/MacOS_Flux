@@ -4,22 +4,34 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.13.2</title>
-      <pubDate>Mon, 28 Dec 2026 19:27:03 +0000</pubDate>
-      <sparkle:version>22</sparkle:version>
-      <sparkle:shortVersionString>0.13.2</sparkle:shortVersionString>
+      <title>Flux 0.14.0</title>
+      <pubDate>Tue, 29 Dec 2026 17:51:32 +0000</pubDate>
+      <sparkle:version>23</sparkle:version>
+      <sparkle:shortVersionString>0.14.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Fix: Flux now checks for a new version <b>every 24 hours</b> while it stays open, not only at launch. If its window is closed (menu bar) or minimized, a <b>notification</b> tells you about it; click it to see what's new and install it.</li>
-<li>Fix: <b>notifications</b> (new articles, test) could be sent without ever showing on recent versions of macOS. Flux now sends them through Apple's current system.</li>
-<li>Fix: in English, sizes (image cache, favorites archive, backups) are now shown in KB, MB and GB instead of Ko, Mo and Go.</li>
-<li>Improvement: the update window shows the version you have, and its button to close it says <b>Later</b>.</li>
-<li>Limitation: the notification needs Flux's notifications to be allowed in macOS; otherwise, only the sidebar shows the new version.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Correction : Flux recherche maintenant une nouvelle version <b>toutes les 24 heures</b> tant qu'il reste ouvert, et plus seulement au lancement. Si sa fenêtre est fermée (barre des menus) ou réduite, une <b>notification</b> te prévient ; clique dessus pour voir les nouveautés et l'installer.</li>
-<li>Correction : les <b>notifications</b> (nouveaux articles, test) pouvaient être envoyées sans jamais s'afficher sur les versions récentes de macOS. Flux passe maintenant par le système actuel d'Apple.</li>
-<li>Correction : en anglais, les tailles (cache d'images, archive des favoris, sauvegardes) s'affichent maintenant en KB, MB et GB au lieu de Ko, Mo et Go.</li>
-<li>Amélioration : la fenêtre de mise à jour indique la version que tu as, et son bouton pour la fermer s'appelle <b>Plus tard</b>.</li>
-<li>Limite : la notification demande que celles de Flux soient autorisées dans macOS ; sinon, seule la barre latérale indique la nouvelle version.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.13.2/Flux-0.13.2.dmg" type="application/octet-stream" sparkle:edSignature="SaJj+c0FgylrDGS1nmAw1qbfFYW0rTx0p4W8Qhz+OZ6RinzQNInY9asiHfZ04hY+33R2UDBBOk2SgVZT9F+NCw==" length="20355041" />
+      <description><![CDATA[<ul><li>New: <b>Settings › Updates</b> shows your version and the date of the last check, and lets you turn automatic checks off. <b>Check for Updates…</b> is also in the <b>Flux</b> menu.</li>
+<li>Improvement: the sidebar shows the <b>progress</b> of an update's download, and errors are clearer.</li>
+<li>Fix: a <b>deleted</b> feed, folder or tag <b>no longer comes back</b> after 60 days when the sync file of an old Mac is still in iCloud Drive.</li>
+<li>Fix: an article <b>without a date</b> no longer comes back as unread after being cleaned up.</li>
+<li>Fix: syncing, backing up or restoring <b>no longer freezes the window</b>.</li>
+<li>Fix: a <b>damaged backup</b>, or one made by a newer version, is refused instead of preventing Flux from starting.</li>
+<li>Fix: apostrophes and the € sign show correctly on old websites (Windows-1252).</li>
+<li>Improvement: a feed that hasn't changed is no longer downloaded in full, and Flux does less work in the background.</li>
+<li>Security: protection against booby-trapped feeds, and an extra barrier around the content of articles.</li>
+<li>Change: backups are now in <code>iCloud Drive/Flux/Sauvegardes</code>. To find the old ones in Flux, move them from <code>Sauvegardes Tauri</code>.</li>
+<li>Limitation: a Mac turned on again after more than 60 days can still bring back items deleted on another Mac in the meantime.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : <b>Réglages › Mises à jour</b> montre ta version, la date de la dernière recherche, et permet de couper la recherche automatique. <b>Rechercher les mises à jour…</b> est aussi dans le menu <b>Flux</b>.</li>
+<li>Amélioration : la barre latérale montre la <b>progression</b> du téléchargement d'une mise à jour, et les erreurs sont plus claires.</li>
+<li>Correction : un flux, un dossier ou un tag <b>supprimé ne revient plus</b> après 60 jours quand le fichier de synchro d'un ancien Mac est resté dans iCloud Drive.</li>
+<li>Correction : un article <b>sans date</b> ne revient plus en « non lu » après son nettoyage.</li>
+<li>Correction : synchroniser, sauvegarder ou restaurer <b>ne fige plus la fenêtre</b>.</li>
+<li>Correction : une <b>sauvegarde abîmée</b> ou faite par une version plus récente est refusée, au lieu d'empêcher Flux de démarrer.</li>
+<li>Correction : les apostrophes et le signe € s'affichent correctement sur les vieux sites (Windows-1252).</li>
+<li>Amélioration : un flux qui n'a pas changé n'est plus retéléchargé en entier, et Flux travaille moins en arrière-plan.</li>
+<li>Sécurité : protection contre les flux piégés, et barrière supplémentaire autour du contenu des articles.</li>
+<li>Changement : les sauvegardes sont maintenant dans <code>iCloud Drive/Flux/Sauvegardes</code>. Pour retrouver les anciennes dans Flux, déplace-les depuis <code>Sauvegardes Tauri</code>.</li>
+<li>Limite : un Mac rallumé après plus de 60 jours peut encore faire revenir des éléments supprimés entre-temps sur un autre Mac.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.14.0/Flux-0.14.0.dmg" type="application/octet-stream" sparkle:edSignature="xbA2Ho1hUqIeEOqo1y12NTBdsT5tyHQhbYyC3OvusMufPW/PNeMplOLZq7qdpQpnqEqmpFQ1iAfOq3Zux2PRBg==" length="20719414" />
     </item>
   </channel>
 </rss>
