@@ -6,11 +6,13 @@ import type { AiStatus, ArticleDetail, Prefs, SidebarTag } from "../api";
 import { errorMessage } from "../errors";
 import { formatPublished } from "../format";
 import { extractArticle } from "../reader/extract";
+import { linkAddress } from "../reader/link";
 import { cachedImageSrc, restoreOnError, rewriteImages } from "../reader/images";
 import { bodyHtml, heroAlreadyInBody, sanitizeArticle } from "../reader/sanitize";
 import { createPlayer, parseEmbed } from "../reader/video";
 import { looksLikeExcerpt, plainText } from "../reader/text";
 import { updater } from "../updater";
+import LinkAddress from "./LinkAddress";
 import styles from "./Reader.module.css";
 
 const MIN_FONT = 13;
@@ -377,7 +379,7 @@ export default function Reader({ articleKey, prefs, onPrefs, onOpenArticle, tags
     const href = anchor.getAttribute("href") ?? "";
     if (href.startsWith("#")) return; // ancre interne : on reste dans l'article
     e.preventDefault();
-    if (href) api.openUrl(href).catch(() => undefined);
+    if (href) api.openUrl(linkAddress(href)).catch(() => undefined);
   };
 
   if (!detail) return <div className={styles.empty} />;
@@ -593,6 +595,7 @@ export default function Reader({ articleKey, prefs, onPrefs, onOpenArticle, tags
           {detail.link && <p className={styles.source}>{t("detail.sourceLine", { link: detail.link })}</p>}
         </article>
       </div>
+      <LinkAddress key={safeBody} body={bodyRef} scroll={scrollRef} />
     </div>
   );
 }

@@ -1,16 +1,32 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EyeOff, CircleCheck, FolderSearch, Pencil, Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { Checklist, Segmented, SettingRow, SettingsGroup, Switch } from "aervorn-ui";
 import { api } from "../api";
 import type { FilterInput, FilterRule, SidebarFeed, SmartFolder } from "../api";
 import { errorMessage } from "../errors";
 import { ConfirmDialog } from "./Dialogs";
-import Select from "./Select";
 import SmartFolderDialog from "./SmartFolderDialog";
-import base from "./AddFeedDialog.module.css";
-import styles from "./FiltersPanel.module.css";
+
+/** Règles et dossiers intelligents. À appeler hors de la section : son résumé en a besoin quand elle est repliée. */
+export function useFilters() {
+  const { t } = useTranslation();
+  const [rules, setRules] = useState<FilterRule[] | null>(null);
+  const [smartFolders, setSmartFolders] = useState<SmartFolder[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    api.filters().then(setRules).catch((e) => setError(errorMessage(e, t)));
+    api.smartFolders().then(setSmartFolders).catch((e) => setError(errorMessage(e, t)));
+  }, [t]);
+  useEffect(load, [load]);
+
+  const summary = rules && smartFolders && `${t("filters.rules", { count: rules.length })} · ${t("smart.folders", { count: smartFolders.length })}`;
+  return { rules: rules ?? [], smartFolders: smartFolders ?? [], error, setError, load, summary };
+}
 
 interface Props {
+  filters: ReturnType<typeof useFilters>;
   feeds: SidebarFeed[];
   /** Appelé après chaque modification (compteurs et liste à recharger). */
   onChanged: () => void;
@@ -21,27 +37,21 @@ interface Props {
 const EMPTY: FilterInput = { keyword: "", wholeWord: true, action: "hide", feedUrls: [] };
 
 /** Gestion des règles de filtres : liste, puis formulaire d'ajout ou de modification. */
-export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Props) {
+export default function FiltersPanel({ filters, feeds, onChanged, onEditingChange }: Props) {
   const { t } = useTranslation();
-  const [rules, setRules] = useState<FilterRule[]>([]);
+  const { rules, smartFolders, error, setError, load } = filters;
   const [editing, setEditing] = useState<{ uid: string | null; form: FilterInput } | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [smartFolders, setSmartFolders] = useState<SmartFolder[]>([]);
   /** Dossier intelligent en cours de création (uid null) ou de modification. */
   const [smartEditing, setSmartEditing] = useState<{ uid: string | null } | null>(null);
   /** Suppression à confirmer (règle ou dossier intelligent). */
   const [deleting, setDeleting] = useState<{ title: string; message: string; job: () => Promise<void> } | null>(null);
 
-  const load = useCallback(() => {
-    api.filters().then(setRules).catch((e) => setError(errorMessage(e, t)));
-    api.smartFolders().then(setSmartFolders).catch((e) => setError(errorMessage(e, t)));
-  }, [t]);
-  useEffect(load, [load]);
-
   useEffect(() => {
     onEditingChange?.(editing !== null || smartEditing !== null || deleting !== null);
   }, [editing, smartEditing, deleting, onEditingChange]);
+  // Section repliée pendant une modification : le formulaire disparaît, Échap doit de nouveau fermer les réglages
+  useEffect(() => () => onEditingChange?.(false), [onEditingChange]);
 
   useEffect(() => {
     if (!editing) return;
@@ -99,204 +109,158 @@ export default function FiltersPanel({ feeds, onChanged, onEditingChange }: Prop
       setEditing(null);
     });
 
-  const toggleFeed = (url: string) =>
-    setEditing((cur) => {
-      if (!cur) return cur;
-      const set = new Set(cur.form.feedUrls);
-      if (!set.delete(url)) set.add(url);
-      return { ...cur, form: { ...cur.form, feedUrls: [...set] } };
-    });
-
   const patch = (change: Partial<FilterInput>) =>
     setEditing((cur) => (cur ? { ...cur, form: { ...cur.form, ...change } } : cur));
 
+  const actions = (name: string, onEdit: () => void, onDelete: () => void) => (
+    <>
+      <button type="button" className="button" aria-label={`${t("filters.edit")} : ${name}`} onClick={onEdit}>
+        {t("filters.edit")}
+      </button>
+      <button type="button" className="button" title={t("filters.delete")} aria-label={`${t("filters.delete")} : ${name}`} onClick={onDelete}>
+        <Trash2 size={14} />
+      </button>
+    </>
+  );
+  const errorRow = error && <SettingRow label={<span className="error-text selectable">{error}</span>} />;
+
+  if (editing && form) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (form.keyword.trim()) void save();
+        }}
+      >
+        <SettingRow label={t("filters.keyword")} help={t("filters.keywordHelp")}>
+          <input
+            autoFocus
+            value={form.keyword}
+            onChange={(e) => patch({ keyword: e.target.value })}
+            aria-label={t("filters.keyword")}
+            spellCheck={false}
+          />
+        </SettingRow>
+        <SettingRow label={t("filters.wholeWord")}>
+          <Switch label={t("filters.wholeWord")} checked={form.wholeWord} onChange={(wholeWord) => patch({ wholeWord })} />
+        </SettingRow>
+        <SettingRow label={t("filters.action")}>
+          <Segmented
+            label={t("filters.action")}
+            value={form.action}
+            options={[
+              ["hide", t("filters.hide")],
+              ["markRead", t("filters.markRead")],
+            ]}
+            onChange={(action) => patch({ action })}
+          />
+        </SettingRow>
+        <Checklist
+          label={`${t("filters.feeds")} : ${form.feedUrls.length === 0 ? t("filters.allFeeds") : t("filters.someFeeds", { count: form.feedUrls.length })}`}
+          value={form.feedUrls}
+          options={feeds.map((feed) => [feed.url, feed.title])}
+          onChange={(feedUrls) => patch({ feedUrls })}
+        />
+        {errorRow}
+        <SettingRow label={preview !== null && <span className="muted">{t("filters.preview", { count: preview })}</span>}>
+          <button type="button" className="button" onClick={() => setEditing(null)}>
+            {t("filters.back")}
+          </button>
+          <button type="submit" className="button primary" disabled={!form.keyword.trim()}>
+            {editing.uid ? t("filters.save") : t("filters.create")}
+          </button>
+        </SettingRow>
+      </form>
+    );
+  }
+
   return (
-    <div className={styles.panel}>
-        {!editing && (
-          <>
-            <h3 className={styles.heading}>{t("filters.exclusionTitle")}</h3>
-            <div className={styles.list}>
-              {rules.length === 0 && <p className={base.help}>{t("filters.empty")}</p>}
-              {rules.map((rule) => (
-                <div key={rule.uid} className={styles.rule}>
-                  {rule.action === "hide" ? <EyeOff size={16} /> : <CircleCheck size={16} />}
-                  <div className={styles.ruleText}>
-                    <div className={styles.keyword}>{rule.keyword}</div>
-                    <div className={styles.details}>
-                      {[
-                        rule.wholeWord ? t("filters.wholeWord") : null,
-                        scope(rule),
-                        t(rule.action === "hide" ? "filters.hide" : "filters.markRead"),
-                        t("filters.matches", { count: rule.matchCount }),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </div>
-                  </div>
-                  <button
-                    className={styles.icon}
-                    title={t("filters.edit")}
-                    onClick={() =>
-                      setEditing({
-                        uid: rule.uid,
-                        form: {
-                          keyword: rule.keyword,
-                          wholeWord: rule.wholeWord,
-                          action: rule.action,
-                          feedUrls: rule.feedUrls,
-                        },
-                      })
-                    }
-                  >
-                    <Pencil size={15} />
-                  </button>
-                  <button
-                    className={styles.icon}
-                    title={t("filters.delete")}
-                    onClick={() =>
-                      setDeleting({
-                        title: t("filters.deleteTitle", { name: rule.keyword }),
-                        message: t(rule.action === "hide" ? "filters.deleteBody" : "filters.deleteReadBody"),
-                        job: () => api.deleteFilter(rule.uid),
-                      })
-                    }
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <p className={base.help}>{t("filters.footer")}</p>
-            {error && <p className={base.error}>{error}</p>}
-            <div className={base.actions}>
-              <button className={base.button} onClick={() => setEditing({ uid: null, form: EMPTY })}>
-                <Plus size={14} /> {t("filters.add")}
-              </button>
-            </div>
+    <>
+      <SettingsGroup title={t("filters.exclusionTitle")} />
+      {rules.map((rule) => (
+        <SettingRow
+          key={rule.uid}
+          label={rule.keyword}
+          help={[
+            t(rule.action === "hide" ? "filters.hide" : "filters.markRead"),
+            rule.wholeWord ? t("filters.wholeWord") : null,
+            scope(rule),
+            t("filters.matches", { count: rule.matchCount }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          {actions(
+            rule.keyword,
+            () =>
+              setEditing({
+                uid: rule.uid,
+                form: { keyword: rule.keyword, wholeWord: rule.wholeWord, action: rule.action, feedUrls: rule.feedUrls },
+              }),
+            () =>
+              setDeleting({
+                title: t("filters.deleteTitle", { name: rule.keyword }),
+                message: t(rule.action === "hide" ? "filters.deleteBody" : "filters.deleteReadBody"),
+                job: () => api.deleteFilter(rule.uid),
+              }),
+          )}
+        </SettingRow>
+      ))}
+      <SettingRow label={rules.length === 0 ? t("filters.rules", { count: 0 }) : t("filters.new")} help={t("filters.footer")}>
+        <button type="button" className="button" onClick={() => setEditing({ uid: null, form: EMPTY })}>
+          {t("filters.add")}
+        </button>
+      </SettingRow>
 
-            <h3 className={styles.heading}>{t("smart.sectionTitle")}</h3>
-            <div className={styles.list}>
-              {smartFolders.length === 0 && <p className={base.help}>{t("smart.empty")}</p>}
-              {smartFolders.map((folder) => (
-                <div key={folder.uid} className={styles.rule}>
-                  <FolderSearch size={16} />
-                  <div className={styles.ruleText}>
-                    <div className={styles.keyword}>{folder.name}</div>
-                    <div className={styles.details}>
-                      {[
-                        folder.keywords.join(", "),
-                        folder.wholeWord ? t("filters.wholeWord") : null,
-                        t("smart.articles", { count: folder.articleCount }),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </div>
-                  </div>
-                  <button className={styles.icon} title={t("filters.edit")} onClick={() => setSmartEditing({ uid: folder.uid })}>
-                    <Pencil size={15} />
-                  </button>
-                  <button
-                    className={styles.icon}
-                    title={t("filters.delete")}
-                    onClick={() =>
-                      setDeleting({
-                        title: t("dialogs.deleteSmartFolderTitle", { name: folder.name }),
-                        message: t("dialogs.deleteSmartFolderBody"),
-                        job: () => api.deleteSmartFolder(folder.uid),
-                      })
-                    }
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <p className={base.help}>{t("smart.footer")}</p>
-            <div className={base.actions}>
-              <button className={base.button} onClick={() => setSmartEditing({ uid: null })}>
-                <Plus size={14} /> {t("smart.add")}
-              </button>
-            </div>
-          </>
-        )}
+      <SettingsGroup title={t("smart.sectionTitle")} />
+      {smartFolders.map((folder) => (
+        <SettingRow
+          key={folder.uid}
+          label={folder.name}
+          help={[folder.keywords.join(", "), folder.wholeWord ? t("filters.wholeWord") : null, t("smart.articles", { count: folder.articleCount })]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          {actions(
+            folder.name,
+            () => setSmartEditing({ uid: folder.uid }),
+            () =>
+              setDeleting({
+                title: t("dialogs.deleteSmartFolderTitle", { name: folder.name }),
+                message: t("dialogs.deleteSmartFolderBody"),
+                job: () => api.deleteSmartFolder(folder.uid),
+              }),
+          )}
+        </SettingRow>
+      ))}
+      <SettingRow label={smartFolders.length === 0 ? t("smart.folders", { count: 0 }) : t("smart.newTitle")} help={t("smart.footer")}>
+        <button type="button" className="button" onClick={() => setSmartEditing({ uid: null })}>
+          {t("smart.add")}
+        </button>
+      </SettingRow>
+      {errorRow}
 
-        {smartEditing && (
-          <SmartFolderDialog
-            uid={smartEditing.uid}
-            onSaved={() => {
-              setSmartEditing(null);
-              load();
-              onChanged();
-            }}
-            onClose={() => setSmartEditing(null)}
-          />
-        )}
+      {smartEditing && (
+        <SmartFolderDialog
+          uid={smartEditing.uid}
+          onSaved={() => {
+            setSmartEditing(null);
+            load();
+            onChanged();
+          }}
+          onClose={() => setSmartEditing(null)}
+        />
+      )}
 
-        {deleting && (
-          <ConfirmDialog
-            title={deleting.title}
-            message={deleting.message}
-            confirmLabel={t("dialogs.delete")}
-            onConfirm={() => void run(deleting.job)}
-            onClose={() => setDeleting(null)}
-          />
-        )}
-
-        {editing && form && (
-          <form
-            className={base.dialog}
-            style={{ width: "auto", padding: 0, border: "none", background: "none" }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (form.keyword.trim()) void save();
-            }}
-          >
-            <input
-              className={base.field}
-              autoFocus
-              value={form.keyword}
-              onChange={(e) => patch({ keyword: e.target.value })}
-              placeholder={t("filters.keyword")}
-              spellCheck={false}
-            />
-            <label className={styles.check}>
-              <input type="checkbox" checked={form.wholeWord} onChange={(e) => patch({ wholeWord: e.target.checked })} />
-              {t("filters.wholeWord")}
-            </label>
-            <div className={base.row}>
-              <span>{t("filters.action")}</span>
-              <Select
-                value={form.action}
-                onChange={(action) => patch({ action })}
-                options={[
-                  { value: "hide", label: t("filters.hide") },
-                  { value: "markRead", label: t("filters.markRead") },
-                ]}
-              />
-            </div>
-            <span className={base.help}>
-              {t("filters.feeds")} : {form.feedUrls.length === 0 ? t("filters.allFeeds") : t("filters.someFeeds", { count: form.feedUrls.length })}
-            </span>
-            <div className={styles.feeds}>
-              {feeds.map((feed) => (
-                <label key={feed.url} className={styles.check}>
-                  <input type="checkbox" checked={form.feedUrls.includes(feed.url)} onChange={() => toggleFeed(feed.url)} />
-                  {feed.title}
-                </label>
-              ))}
-            </div>
-            {preview !== null && <p className={styles.preview}>{t("filters.preview", { count: preview })}</p>}
-            {error && <p className={base.error}>{error}</p>}
-            <div className={base.actions}>
-              <button type="button" className={base.button} onClick={() => setEditing(null)}>
-                {t("filters.back")}
-              </button>
-              <button type="submit" className={base.primary} disabled={!form.keyword.trim()}>
-                {editing.uid ? t("filters.save") : t("filters.create")}
-              </button>
-            </div>
-          </form>
-        )}
-    </div>
+      {deleting && (
+        <ConfirmDialog
+          title={deleting.title}
+          message={deleting.message}
+          confirmLabel={t("dialogs.delete")}
+          onConfirm={() => void run(deleting.job)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+    </>
   );
 }

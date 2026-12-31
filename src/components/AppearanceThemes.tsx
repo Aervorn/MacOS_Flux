@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { Segmented, SettingRow } from "aervorn-ui";
 import type { Prefs } from "../api";
 import { APPEARANCES, THEMES, THEME_ACCENTS, migrateAccent, migrateAppearance, type ThemeChoice } from "../theme";
-import Segmented from "./Segmented";
 import styles from "./AppearanceThemes.module.css";
 
 interface Props {
@@ -12,23 +12,19 @@ interface Props {
 /** Réglages › Apparence : système, clair ou sombre, puis la couleur d'accent (comme Nuvora et Glypho). */
 export default function AppearanceThemes({ prefs, onTheme }: Props) {
   const { t } = useTranslation();
-  const appearance = migrateAppearance(prefs.appearance);
   const accent = migrateAccent(prefs.accent);
 
   return (
     <>
-      <div className={styles.group}>
-        <span className={styles.label}>{t("settings.appearance")}</span>
+      <SettingRow label={t("settings.appearance")}>
         <Segmented
           label={t("settings.appearance")}
-          value={appearance}
-          options={APPEARANCES.map((a) => ({ value: a, label: t(`settings.appearance_${a}`) }))}
-          onPick={(value) => onTheme({ appearance: value })}
+          value={migrateAppearance(prefs.appearance)}
+          options={APPEARANCES.map((a) => [a, t(`settings.appearance_${a}`)] as const)}
+          onChange={(appearance) => onTheme({ appearance })}
         />
-        <p className={styles.help}>{t("settings.appearanceHelp")}</p>
-      </div>
-      <div className={styles.group}>
-        <span className={styles.label}>{t("settings.accent")}</span>
+      </SettingRow>
+      <SettingRow label={t("settings.accent")} help={t(`settings.theme_${accent}`)}>
         <div className={styles.accents} role="radiogroup" aria-label={t("settings.accent")}>
           {THEMES.map((theme) => {
             const label = t(`settings.theme_${theme}`);
@@ -47,9 +43,8 @@ export default function AppearanceThemes({ prefs, onTheme }: Props) {
               />
             );
           })}
-          <span className={styles.accentName}>{t(`settings.theme_${accent}`)}</span>
         </div>
-      </div>
+      </SettingRow>
     </>
   );
 }

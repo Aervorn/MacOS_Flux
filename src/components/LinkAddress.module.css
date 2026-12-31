@@ -1,0 +1,45 @@
+/* Par-dessus l'article, sans déplacer le texte ni arrêter les clics */
+.label {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 5;
+  display: flex;
+  max-width: min(720px, calc(100% - 16px));
+  padding: 4px 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-s);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-s);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+/* Trop longue : la fin est coupée d'abord, puis l'identifiant avant « @ », jamais le domaine */
+.before,
+.after {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.before {
+  flex: 0 1 auto;
+}
+
+.after {
+  flex: 0 1000 auto;
+}
+
+.host {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.host strong {
+  font-weight: 500;
+  color: var(--text);
+}

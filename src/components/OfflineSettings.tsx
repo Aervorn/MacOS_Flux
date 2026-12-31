@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Select, SettingRow, Switch } from "aervorn-ui";
 import { api, type OfflineInfo, type Prefs } from "../api";
 import { countPending, onOfflineProgress, prepareOffline, type OfflineProgress } from "../offline";
 import { formatSize } from "../format";
-import styles from "./SettingsControls.module.css";
 
 interface Props {
   prefs: Prefs;
   onPrefs: (patch: Partial<Prefs>) => void;
-  toggle: (label: string, checked: boolean, onChange: (v: boolean) => void) => ReactNode;
-  select: (value: number, options: { value: number; label: string }[], onPick: (v: number) => void) => ReactNode;
+  /** Lignes placées entre la lecture hors ligne et le cache. */
+  children?: ReactNode;
 }
 
 const LIMITS_MB = [250, 500, 1024, 2048, 5120];
 
 /** Lecture hors ligne et taille du cache d'images. */
-export default function OfflineSettings({ prefs, onPrefs, toggle, select }: Props) {
+export default function OfflineSettings({ prefs, onPrefs, children }: Props) {
   const { t, i18n } = useTranslation();
   const [info, setInfo] = useState<OfflineInfo | null>(null);
   const [progress, setProgress] = useState<OfflineProgress>(null);
@@ -48,57 +48,56 @@ export default function OfflineSettings({ prefs, onPrefs, toggle, select }: Prop
     }, 300);
 
   const limits = LIMITS_MB.includes(prefs.imageCacheLimitMb) ? LIMITS_MB : [...LIMITS_MB, prefs.imageCacheLimitMb].sort((a, b) => a - b);
-  const label = (mb: number) => formatSize(mb * 1024 * 1024, t, i18n.language);
+  const size = (bytes: number) => formatSize(bytes, t, i18n.language);
+  const idle = !progress && !info?.working;
+  const state = progress
+    ? t("settings.offlineArticles", { done: progress.done, total: progress.total })
+    : info?.working
+      ? t("settings.cachePreparing")
+      : pending
+        ? t("settings.offlinePending", { count: pending })
+        : t("settings.offlineReady");
+  const clearCache = () =>
+    api
+      .clearImageCache()
+      .catch(() => undefined)
+      .finally(() => void load());
 
   return (
     <>
-      <div className={styles.row}>
-        {toggle(t("settings.offlineEnabled"), prefs.offlineEnabled, (offlineEnabled) => {
-          onPrefs({ offlineEnabled });
-          if (offlineEnabled) apply();
-        })}
-        <p className={styles.help}>{t("settings.offlineHelp")}</p>
-        {prefs.offlineEnabled && (
-          <p className={styles.help}>
-            {progress
-              ? t("settings.offlineArticles", { done: progress.done, total: progress.total })
-              : info?.working
-                ? t("settings.cachePreparing")
-                : pending
-                  ? t("settings.offlinePending", { count: pending })
-                  : t("settings.offlineReady")}
-            {!progress && !info?.working && (
-              <>
-                {" "}
-                <button onClick={apply}>{t("settings.offlineNow")}</button>
-              </>
-            )}
-          </p>
+      <SettingRow label={t("settings.offlineEnabled")} help={prefs.offlineEnabled ? state : t("settings.offlineHelp")}>
+        {prefs.offlineEnabled && idle && (
+          <button type="button" className="button" onClick={apply}>
+            {t("settings.offlineNow")}
+          </button>
         )}
-      </div>
-      <div className={styles.row}>
-        <span className={styles.label}>{t("settings.cacheLimit")}</span>
-        {select(prefs.imageCacheLimitMb, limits.map((mb) => ({ value: mb, label: label(mb) })), (imageCacheLimitMb) => {
-          onPrefs({ imageCacheLimitMb });
-          apply();
-        })}
-        <p className={styles.help}>{t("settings.cacheLimitHelp")}</p>
-        {info && (
-          <p className={styles.help}>
-            {t("settings.cacheSize", { size: formatSize(info.cacheBytes, t, i18n.language) })}{" "}
-            <button
-              onClick={() =>
-                api
-                  .clearImageCache()
-                  .catch(() => undefined)
-                  .finally(() => void load())
-              }
-            >
-              {t("settings.cacheClear")}
-            </button>
-          </p>
-        )}
-      </div>
+        <Switch
+          label={t("settings.offlineEnabled")}
+          checked={prefs.offlineEnabled}
+          onChange={(offlineEnabled) => {
+            onPrefs({ offlineEnabled });
+            if (offlineEnabled) apply();
+          }}
+        />
+      </SettingRow>
+      {children}
+      <SettingRow
+        label={t("settings.cacheLimit")}
+        help={info ? t("settings.cacheUsed", { size: size(info.cacheBytes) }) : t("settings.cacheLimitHelp")}
+      >
+        <button type="button" className="button" onClick={() => void clearCache()}>
+          {t("settings.cacheClear")}
+        </button>
+        <Select
+          label={t("settings.cacheLimit")}
+          value={prefs.imageCacheLimitMb}
+          options={limits.map((mb) => [mb, size(mb * 1024 * 1024)])}
+          onChange={(imageCacheLimitMb) => {
+            onPrefs({ imageCacheLimitMb });
+            apply();
+          }}
+        />
+      </SettingRow>
     </>
   );
 }

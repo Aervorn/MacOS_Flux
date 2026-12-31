@@ -45,8 +45,8 @@ importers:
         specifier: ^2.14.1
         version: 2.14.1
       aervorn-ui:
-        specifier: github:Aervorn/aervorn-ui#v0.2.2
-        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/1f49a07c764c8c1233026df3339dc4b81946cf77(lucide-react@1.79.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        specifier: github:Aervorn/aervorn-ui#v0.3.2
+        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/da61b384ba35616305c75e8dfbcb5ad29ac2162f(lucide-react@1.79.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       dompurify:
         specifier: ^3.5.0
         version: 3.5.0
@@ -596,12 +596,15 @@ packages:
   '@vitest/spy@5.1.1':
     resolution: {integrity: sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ==}
 
-  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/1f49a07c764c8c1233026df3339dc4b81946cf77:
-    resolution: {gitHosted: true, integrity: sha512-ysZ3fdgEPPNfuFtrFsGF4bQqZYr3KnOukeO7s29l6khMNU0tOTmS/BG5BsOne+63KKKs8Vtc2EYiOZoIGjt8Dw==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/1f49a07c764c8c1233026df3339dc4b81946cf77}
-    version: 0.2.2
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/da61b384ba35616305c75e8dfbcb5ad29ac2162f:
+    resolution: {gitHosted: true, integrity: sha512-gIfIU9Y0ISDF4a1h9RTzcj5DeMsl9vppEFdA1BxQ/7yONFK2D6pb4ee1v58Plv9Di23+XWEEC2VoU9RTICmXYQ==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/da61b384ba35616305c75e8dfbcb5ad29ac2162f}
+    version: 0.3.2
     peerDependencies:
       lucide-react: '>=0.500.0'
       react: '>=18'
+    peerDependenciesMeta:
+      lucide-react:
+        optional: true
 
   ajv@8.21.0:
     resolution: {integrity: sha512-Eyl0v5TPG03C86vR1zCZ0FWzVkgnLBKhjRcw9UgatB4nKgQtjdyJkfz2ZZtELcr8Mi/8hYgaHs8dDN5vRkwgTA==}
@@ -2080,10 +2083,11 @@ snapshots:
 
   '@vitest/spy@5.1.1': {}
 
-  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/1f49a07c764c8c1233026df3339dc4b81946cf77(lucide-react@1.79.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1):
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/da61b384ba35616305c75e8dfbcb5ad29ac2162f(lucide-react@1.79.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1):
     dependencies:
-      lucide-react: 1.79.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
+    optionalDependencies:
+      lucide-react: 1.79.0(@types/react@19.3.0)(react@19.3.1)
 
   ajv@8.21.0:
     dependencies:

@@ -1,21 +1,24 @@
+/* Toute la largeur, sur les mêmes bords pour la date, les titres et les cartes. Colonnes et hauteurs viennent de
+   `fitHome` (src/home.ts), qui remplit la fenêtre sans la faire défiler : ses constantes suivent les tailles d'ici. */
 .home {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  max-width: 1100px;
-  padding: 28px 28px 40px;
+  gap: 26px;
+  padding: 24px 16px 16px;
 }
 
 .hero {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
 }
 
 .date {
   margin: 0;
   font-size: var(--text-title);
   font-weight: 650;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
@@ -28,22 +31,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: 4px 16px;
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--text-m);
 }
 
-.factLink {
+.link {
   padding: 0;
   border: 0;
   background: none;
   color: var(--accent);
-  font: inherit;
   cursor: pointer;
 }
 
-.factLink:hover {
+.link:hover {
   text-decoration: underline;
 }
 
@@ -54,56 +55,231 @@
   color: var(--warning);
 }
 
+.nothing {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 .section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
 }
 
 .sectionHeader {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding: 0 12px;
-  color: var(--text-secondary);
+  min-height: 24px;
 }
 
-.sectionHeader svg {
-  align-self: center;
+.sectionHeader > svg {
+  flex: none;
   color: var(--accent);
 }
 
 .sectionHeader h2 {
   margin: 0;
-  color: var(--text);
-  font-size: 16px;
+  font-size: var(--text-l);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .help {
-  color: var(--text-tertiary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-12);
+  color: var(--text-secondary);
 }
 
-.empty {
-  margin: 0;
-  padding: 12px;
-  color: var(--text-tertiary);
-  font-size: var(--text-m);
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--text-12);
+  white-space: nowrap;
 }
 
+/* Titres des deux sections, au-dessus de leurs colonnes */
+.titles {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.titles .recentTitle {
+  grid-column: 2 / -1;
+}
+
+/* --- Petit article : ligne d'un dossier intelligent, ou d'un sujet quand la page est étroite --- */
+.row,
+.topic {
+  display: flex;
+  min-width: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row {
+  gap: 10px;
+  height: 74px;
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--separator);
+}
+
+.row:hover,
+.topic:hover {
+  background: var(--hover);
+}
+
+.thumb {
+  flex: none;
+  width: 56px;
+  height: 40px;
+  border-radius: var(--radius-s);
+}
+
+.briefBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.source {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.published {
+  flex: none;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  color: var(--accent);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.star {
+  flex: none;
+  color: var(--star);
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 600;
+}
+
+.read .title {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* --- Sujets du moment : vignettes --- */
+.topics {
+  display: grid;
+  grid-template-columns: repeat(var(--topic-columns), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.topic {
+  position: relative;
+  flex-direction: column;
+  gap: 7px;
+  height: calc(var(--topic-image) + 98px);
+  padding: 6px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+}
+
+/* L'image prend la place que laisse le texte */
+.topic .thumb {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: var(--radius-m);
+}
+
+.topic .briefBody {
+  flex: none;
+  padding: 0 4px 4px;
+}
+
+.topic .title {
+  -webkit-line-clamp: 3;
+}
+
+.topic .badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+/* Dans la première colonne des non lus, sur la hauteur de deux cartes */
+.lead {
+  grid-row: span 2;
+}
+
+.lead .topic {
+  height: 100%;
+}
+
+/* Page étroite : des lignes dans un cadre. Le trait du haut de la première se confond avec le bord. */
+.topicLines {
+  display: grid;
+  grid-template-columns: repeat(var(--topic-columns), minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-top: 0;
+  border-radius: var(--radius-card);
+}
+
+/* --- Dossiers intelligents --- */
 .smartGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-  padding: 8px 12px;
+  grid-template-columns: repeat(var(--folder-columns), minmax(0, 1fr));
+  gap: 12px 8px;
+}
+
+.briefs {
+  display: grid;
+  grid-template-columns: repeat(var(--brief-columns), minmax(0, 1fr));
 }
 
 .smartCard {
   overflow: hidden;
   border: 1px solid var(--separator);
   border-radius: var(--radius-card);
-  background: var(--bg);
 }
 
 .smartTitle {
@@ -111,14 +287,17 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 10px 14px 2px;
+  height: 40px;
+  padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--text);
-  font: inherit;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+}
+
+.smartTitle:hover {
+  background: var(--hover);
 }
 
 .smartTitle span:first-child {
@@ -129,12 +308,8 @@
   white-space: nowrap;
 }
 
-.smartTitle:hover {
-  color: var(--accent);
-}
-
 .count {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-12);
   font-weight: 500;
 }

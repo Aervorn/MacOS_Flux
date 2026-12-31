@@ -947,7 +947,7 @@ dependencies = [
 
 [[package]]
 name = "flux"
-version = "0.14.0"
+version = "1.0.0"
 dependencies = [
  "flux-core",
  "objc2",
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "flux-core"
-version = "0.14.0"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "encoding_rs",

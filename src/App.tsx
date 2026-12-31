@@ -12,7 +12,7 @@ import ArticleList from "./components/ArticleList";
 import Resizer from "./components/Resizer";
 import Sidebar from "./components/Sidebar";
 import AddFeedDialog from "./components/AddFeedDialog";
-import SettingsScreen, { type Section } from "./components/SettingsScreen";
+import SettingsScreen, { type RevealedSection } from "./components/SettingsScreen";
 import ContextMenu, { type MenuItem } from "./components/ContextMenu";
 import { BarChart3, Compass, Download, Info, RefreshCw, Settings, SlidersHorizontal, Upload } from "lucide-react";
 import { ConfirmDialog, InfoDialog, PromptDialog } from "./components/Dialogs";
@@ -55,7 +55,8 @@ export default function App() {
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
-  const [settings, setSettings] = useState<Section | null>(null);
+  /** Écran des réglages ; `reveal` : la section à montrer, si on vient d'un menu qui mène droit à elle. */
+  const [settings, setSettings] = useState<{ reveal: RevealedSection | null } | null>(null);
   // Messages brefs (erreur d'une action, confirmation) : un toast, pas une fenêtre
   const setNotice = (message: string | null) => {
     if (message) showToast(message);
@@ -468,7 +469,7 @@ export default function App() {
         setShowStats(true);
       } else if (e.key === ",") {
         e.preventDefault();
-        setSettings("appearance");
+        setSettings({ reveal: null });
       } else if ((e.code === "KeyP" && !e.altKey) || (e.code === "KeyE" && e.altKey)) {
         e.preventDefault();
         if (selectedKey) api.printPage().catch(() => undefined);
@@ -544,7 +545,7 @@ export default function App() {
     };
     void bind("menu-about", unlessUpdating(() => setShowAbout(true)));
     void bind("menu-check-updates", () => void updater.check("request"));
-    void bind("menu-settings", unlessUpdating(() => setSettings("appearance")));
+    void bind("menu-settings", unlessUpdating(() => setSettings({ reveal: null })));
     return () => {
       stopped = true;
       offs.forEach((off) => off());
@@ -634,8 +635,8 @@ export default function App() {
       x: rect.right - 230,
       y: rect.bottom + 6,
       items: [
-        { label: t("settings.open"), icon: <Settings size={16} />, onClick: () => setSettings("appearance") },
-        { label: t("settings.filters"), icon: <SlidersHorizontal size={16} />, onClick: () => setSettings("filters") },
+        { label: t("settings.open"), icon: <Settings size={16} />, onClick: () => setSettings({ reveal: null }) },
+        { label: t("settings.filters"), icon: <SlidersHorizontal size={16} />, onClick: () => setSettings({ reveal: "filters" }) },
         { label: t("stats.menu"), icon: <BarChart3 size={16} />, onClick: () => setShowStats(true) },
         "separator",
         ...(swiftImport.available
@@ -768,7 +769,7 @@ export default function App() {
         favoritesExpanded={prefs.favoritesExpanded}
         onToggleFavorites={() => updatePrefs({ favoritesExpanded: !prefs.favoritesExpanded })}
         onStats={() => setShowStats(true)}
-        onSettings={() => setSettings(settings ? null : "appearance")}
+        onSettings={() => setSettings(settings ? null : { reveal: null })}
         onRevealData={() => void api.revealDataFolder().catch((err) => setNotice(errorMessage(err, t)))}
         refreshing={refreshing}
         onRefresh={() => void refreshFeeds(true)}
@@ -790,7 +791,7 @@ export default function App() {
       <main className={styles.main}>
         {settings ? (
             <SettingsScreen
-              section={settings}
+              reveal={settings.reveal}
               prefs={prefs}
               onPrefs={updatePrefs}
               onTheme={(patch) => {
@@ -825,6 +826,7 @@ export default function App() {
           canHideRead={canHideRead}
           onToggleHideRead={() => updatePrefs({ hideRead: !prefs.hideRead })}
           onMarkAllRead={markAllRead}
+          hasList={selection.kind !== "home"}
           onMenu={openAppMenu}
           offline={!online}
         />
@@ -905,7 +907,7 @@ export default function App() {
           onClose={() => setTour(false)}
           onOpenSync={() => {
             setTour(false);
-            setSettings("sync");
+            setSettings({ reveal: "sync" });
           }}
         />
       )}

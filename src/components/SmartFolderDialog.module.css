@@ -4,3 +4,15 @@
   font: inherit;
   line-height: 1.5;
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview {
+  margin: 0;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}

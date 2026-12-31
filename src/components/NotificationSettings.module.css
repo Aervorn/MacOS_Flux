@@ -1,49 +1,8 @@
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.label {
-  font-size: var(--text-m);
-  color: var(--text-secondary);
-}
-
-.help {
-  margin: 0;
-  font-size: var(--text-12);
-  color: var(--text-tertiary);
-}
-
-.warning {
-  margin: 0;
-  font-size: var(--text-12);
-  color: var(--warning);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 160px;
-  padding: 8px 10px;
-  overflow-y: auto;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-m);
-  background: var(--chip-bg);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-m);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: 8px;
 }
 
 .chip {
@@ -55,6 +14,7 @@
   border-radius: 999px;
   background: var(--chip-bg);
   font-size: var(--text-12);
+  color: var(--text);
 }
 
 .chip button {
@@ -63,8 +23,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-tertiary);
-  cursor: pointer;
+  color: var(--text-secondary);
 }
 
 .chip button:hover {
@@ -75,63 +34,4 @@
 .addRow {
   display: flex;
   gap: 8px;
-}
-
-.addRow input {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-m);
-  outline: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  user-select: text;
-}
-
-.addRow input:focus {
-  border-color: var(--accent);
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-m);
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow-segment);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 4%, var(--bg-elevated));
-}
-
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* Notifications non autorisées dans macOS */
-.alert {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--separator));
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--warning) 10%, transparent);
-}
-
-.alert p {
-  margin: 0;
-  font-size: var(--text-m);
 }

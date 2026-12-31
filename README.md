@@ -55,9 +55,11 @@ Flux is a [Tauri](https://tauri.app) app (Rust core, React interface), available
 
 ### 🏠 Home
 
-Flux opens on **Home**, a briefing of what's new, with nothing to set up: today's date, the number of articles published today, your unread count and feeds with an error; **trending topics** (stories covered by several of your sources in the last 48 hours, the most covered first); the latest unread articles of each **smart folder**; and your **unread articles from the last 24 hours**. An article opens in place, with a back arrow.
+Flux opens on **Home**, a briefing of what's new, with nothing to set up: today's date, the number of articles published today, your unread count and feeds with an error; **trending topics** (stories covered by several of your sources in the last 48 hours, the most covered first); your **unread articles from the last 24 hours**, with a link to all the others; and the latest unread articles of each **smart folder**. An article opens in place, with a back arrow.
 
-- **Limitation:** trending topics rely on the grouping of similar articles: the section stays empty when grouping is turned off.
+The page adapts to the window: Flux picks the number of articles and their size to fill it without scrolling. An empty section isn't shown, and when today's unread articles aren't enough, older ones fill the rest.
+
+- **Limitations:** trending topics rely on the grouping of similar articles: the section disappears when grouping is turned off. In a small window with many topics and smart folders, the page can still scroll.
 
 ### 🖼️ A list you enjoy browsing
 
@@ -72,8 +74,9 @@ Flux opens on **Home**, a briefing of what's new, with nothing to set up: today'
 
 - When a feed only provides an excerpt, Flux downloads the page and extracts the article with [Readability.js](https://github.com/mozilla/readability), the engine behind Firefox's Reader View. A button switches between the feed version and the full article.
 - Clean reading layout, light or dark, with an adjustable text size (⌘+ or ⌘= / ⌘− / ⌘0), three text widths and a choice of article fonts. Links open in your default browser.
+- **A link's address** appears at the bottom left of the article when you hover it, or reach it with Tab: you know where it leads before you click.
 - **Print or export as PDF** from the article toolbar: the PDF button asks where to save, then writes the article to a file with the print layout (no sidebar, no buttons).
-- **Limitations:** articles reserved for a site's subscribers stay cut, since the site itself doesn't serve the rest. Pages built entirely in JavaScript can be extracted poorly: the “Open in browser” button is there for those. Embedded videos from YouTube, Vimeo and Dailymotion show a “Play the video” box and only load when you click it (and not offline); other players are removed from the article, only their link remains.
+- **Limitations:** articles reserved for a site's subscribers stay cut, since the site itself doesn't serve the rest. Pages built entirely in JavaScript can be extracted poorly: the “Open in browser” button is there for those. The address shown is the link's own: if the site then redirects elsewhere, Flux can't know; a domain name with accents is shown in its technical form (`xn--…`). Embedded videos from YouTube, Vimeo and Dailymotion show a “Play the video” box and only load when you click it (and not offline); other players are removed from the article, only their link remains.
 
 ### ✨ Summaries with Apple Intelligence
 
@@ -148,6 +151,8 @@ The interface follows the same design as the author's other apps (Nuvora, Glypho
 
 ### ⚙️ Settings
 
+A single column of sections to unfold: folded, each one sums up its values, and Flux remembers the ones you leave open.
+
 Appearance (system, light or dark, accent color), interface font and sidebar density, article font, text size and width, number of summary lines in the list, language (system, French or English; “System” shows English when your Mac isn't in French), refresh interval, mark-as-read delay, automatic cleanup, duplicate sensitivity, offline preparation and image cache size, favorites archive, notifications, menu bar and launch at login, automatic summaries, automatic update checks. A short **tour** of Flux opens on first launch (app menu › Discover Flux to see it again).
 
 ## 🧩 Compatibility
@@ -200,11 +205,23 @@ Flux checks for a new version each time it opens, then every 24 hours while it s
 - **Check yourself**: **Flux › Check for Updates…** in the menu bar, the ☰ menu of the header bar, or **Settings › Updates**.
 - **Turn automatic checks off**: **Settings › Updates**. You can still check by hand.
 - **Window closed (menu bar) or minimized**: Flux sends one notification per version, provided macOS allows its notifications; click it to open the update window.
-- **Installing**: the sidebar shows the download progress, then Flux restarts. If it can't, the row becomes **Restart Flux**, without downloading again.
+- **Installing**: the sidebar shows the download progress, then Flux restarts and comes back to the front. If it can't, the row becomes **Restart Flux**, without downloading again.
 
 Updates are signed, and Flux refuses any file that wasn't signed by the author.
 
 ## 📝 Changelog
+
+### 1.0.0
+- Flux reaches **version 1.0**: everything planned at the start is there.
+- New: **Home** uses the whole window, and picks the number of articles and their size to fill it without scrolling. An empty section is no longer shown, and **See all … unread** leads to the rest.
+- New: **Settings** now fit in a single column of sections to unfold. Folded, each one sums up its values, and Flux remembers the ones you leave open.
+- New: in an article, a **link's address** appears at the bottom left when you hover it, or reach it with Tab.
+- Fix: after an update, or after restoring a backup, Flux **comes back in front of the other windows**.
+- Fix: in a long list, the **scroll bar handle** was almost invisible; it is now larger and has more contrast.
+- Security: macOS now prevents another program from injecting code into Flux or reading its memory.
+- Change: **Mark all as read** and the layout buttons are no longer in the toolbar on Home; they stay in the article lists.
+- Limitation: the version already installed is the one that restarts Flux. When updating to 1.0.0, it can still reopen behind your windows; this is settled from the next update on.
+- Limitation: in a small window with a lot to show, Home can still scroll.
 
 ### 0.14.0
 - New: **Settings › Updates** shows your version and the date of the last check, and lets you turn automatic checks off. **Check for Updates…** is also in the **Flux** menu.

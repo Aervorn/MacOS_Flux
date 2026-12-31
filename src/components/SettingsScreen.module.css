@@ -1,4 +1,4 @@
-/* Réglages : à la place de la liste et du lecteur, des cartes sur le fond de la fenêtre (comme Nuvora et Glypho) */
+/* Réglages : à la place de la liste et du lecteur, une colonne de sections dépliables (composants d'aervorn-ui) */
 .screen {
   display: flex;
   flex: 1;
@@ -28,58 +28,14 @@
 }
 
 .body {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
+  min-height: 0;
+  padding: 20px 24px 32px;
   overflow-y: auto;
 }
 
-/* Quatre colonnes de cartes aux hauteurs proches ; moins de colonnes quand la fenêtre est étroite */
-.columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-.column {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* Panneau : une carte blanche (gris foncé en sombre) ; sa teinte ne colore que l'icône du titre */
-.panel {
-  scroll-margin-top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-container);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-.panel h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 -6px;
-  font-size: var(--text-l);
-  font-weight: 600;
-}
-
-.panel h3 svg {
-  color: var(--tint);
-}
-
-.panelBody {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+/* Phrase d'exemple dans la police de l'article */
+.sample {
+  font-size: var(--text-m);
+  color: var(--text);
 }

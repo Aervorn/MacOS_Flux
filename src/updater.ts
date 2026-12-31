@@ -10,6 +10,7 @@ export const updater = createUpdater({
   backend: pluginBackend(check, relaunch),
   version: getVersion,
   identifier: getIdentifier,
-  dev: import.meta.env.DEV,
+  // `tauri build --debug` construit la page comme pour une version publiée : c'est Tauri qui dit que c'est un essai
+  dev: import.meta.env.DEV || import.meta.env.TAURI_ENV_DEBUG === "true",
   language: () => i18n.language,
 });

@@ -3,6 +3,7 @@ mod autostart;
 mod menu;
 mod notifications;
 mod pdf;
+mod relaunch;
 mod single_instance;
 mod tray_popup;
 mod window_frame;
@@ -905,7 +906,9 @@ async fn restore_backup(app: tauri::AppHandle, path: String) -> Result<bool, Str
     if cfg!(debug_assertions) {
         Ok(false)
     } else {
-        app.restart()
+        // Et non `restart()`, qui saute les événements de sortie (voir `relaunch`) s'il est appelé du fil principal
+        app.request_restart();
+        Ok(true)
     }
 }
 
@@ -1108,6 +1111,12 @@ fn serve_image(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    // Relance (mise à jour, restauration) : l'ancienne instance se termine d'abord, avant qu'on touche à la base.
+    // Si elle ne se termine pas, Flux est simplement déjà ouvert : on la laisse.
+    if single_instance::still_running_after_wait(&context.config().identifier) {
+        return;
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         // Le plugin ne retient plus que le plein écran (et affiche la fenêtre) : la taille et la
@@ -1142,7 +1151,8 @@ pub fn run() {
         })
         .register_uri_scheme_protocol("flux-image", |ctx, request| serve_image(ctx, request))
         .setup(|app| {
-            // Déjà lancé (agent de lancement + réouverture de macOS au démarrage) : on laisse l'ancienne instance
+            // Lancé deux fois en même temps (agent de lancement + réouverture de macOS au démarrage) : l'autre instance
+            // n'était pas encore connue de macOS au début de `run`. On la laisse.
             if single_instance::older_instance_running(&app.config().identifier) {
                 std::process::exit(0);
             }
@@ -1287,13 +1297,15 @@ pub fn run() {
             tray_hide,
             tray_open
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("erreur au lancement de Flux")
-        .run(|_app, _event| {
+        .run(|app, event| match event {
             // Clic sur l'icône du Dock alors que la fenêtre est masquée (barre des menus)
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Reopen { .. } = _event {
-                notifications::show_main(_app);
-            }
+            tauri::RunEvent::Reopen { .. } => notifications::show_main(app),
+            tauri::RunEvent::ExitRequested { code, .. } => relaunch::exit_requested(code),
+            // En dernier : ce que Flux enregistre en quittant passe avant (l'état de la fenêtre l'est déjà, par son plugin)
+            tauri::RunEvent::Exit => relaunch::on_exit(app),
+            _ => {}
         });
 }

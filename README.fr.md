@@ -55,9 +55,11 @@ Flux est une app [Tauri](https://tauri.app) (cœur en Rust, interface en React),
 
 ### 🏠 Accueil
 
-Flux s'ouvre sur l'**Accueil**, un point sur les nouveautés, sans rien à régler : la date, le nombre d'articles publiés aujourd'hui, tes non-lus et les flux en erreur ; les **sujets du moment** (repris par plusieurs de tes sources ces dernières 48 heures, les plus repris d'abord) ; les derniers non-lus de chaque **dossier intelligent** ; et tes **non-lus des dernières 24 heures**. Un article s'ouvre à la place, avec une flèche de retour.
+Flux s'ouvre sur l'**Accueil**, un point sur les nouveautés, sans rien à régler : la date, le nombre d'articles publiés aujourd'hui, tes non-lus et les flux en erreur ; les **sujets du moment** (repris par plusieurs de tes sources ces dernières 48 heures, les plus repris d'abord) ; tes **non-lus des dernières 24 heures**, avec un lien vers tous les autres ; et les derniers non-lus de chaque **dossier intelligent**. Un article s'ouvre à la place, avec une flèche de retour.
 
-- **Limite :** les sujets du moment reposent sur le regroupement des articles similaires : la section reste vide s'il est désactivé.
+La page s'adapte à la fenêtre : Flux choisit le nombre d'articles et leur taille pour la remplir sans la faire défiler. Une section vide n'est pas affichée, et quand les non-lus du jour ne suffisent pas, de plus anciens complètent.
+
+- **Limites :** les sujets du moment reposent sur le regroupement des articles similaires : la section disparaît s'il est désactivé. Dans une petite fenêtre avec beaucoup de sujets et de dossiers intelligents, la page peut encore défiler.
 
 ### 🖼️ Une liste agréable à parcourir
 
@@ -72,8 +74,9 @@ Flux s'ouvre sur l'**Accueil**, un point sur les nouveautés, sans rien à régl
 
 - Quand un flux ne donne qu'un extrait, Flux télécharge la page et en extrait l'article avec [Readability.js](https://github.com/mozilla/readability), le moteur du mode Lecture de Firefox. Un bouton bascule entre la version du flux et l'article complet.
 - Mise en page soignée, claire ou sombre, avec une taille de texte réglable (⌘+ ou ⌘= / ⌘− / ⌘0), trois largeurs de texte et un choix de polices d'article. Les liens s'ouvrent dans ton navigateur par défaut.
+- **L'adresse d'un lien** s'affiche en bas à gauche de l'article quand tu le survoles, ou quand tu l'atteins avec Tab : tu sais où il mène avant de cliquer.
 - **Imprimer ou exporter en PDF** depuis la barre d'outils de l'article : le bouton PDF demande où enregistrer, puis écrit l'article dans un fichier avec la mise en page d'impression (sans barre latérale ni boutons).
-- **Limites :** les articles réservés aux abonnés d'un site restent coupés, puisque le site ne fournit pas la suite. Les pages entièrement construites en JavaScript peuvent être mal extraites : le bouton « Ouvrir dans le navigateur » est là pour elles. Les vidéos intégrées de YouTube, Vimeo et Dailymotion affichent un cadre « Lire la vidéo » et ne se chargent qu'au clic (et pas hors ligne) ; les autres lecteurs sont retirés de l'article, seul leur lien reste.
+- **Limites :** les articles réservés aux abonnés d'un site restent coupés, puisque le site ne fournit pas la suite. Les pages entièrement construites en JavaScript peuvent être mal extraites : le bouton « Ouvrir dans le navigateur » est là pour elles. L'adresse affichée est celle du lien : si le site redirige ensuite ailleurs, Flux ne peut pas le savoir ; un nom de domaine accentué s'affiche sous sa forme technique (`xn--…`). Les vidéos intégrées de YouTube, Vimeo et Dailymotion affichent un cadre « Lire la vidéo » et ne se chargent qu'au clic (et pas hors ligne) ; les autres lecteurs sont retirés de l'article, seul leur lien reste.
 
 ### ✨ Résumés par Apple Intelligence
 
@@ -148,6 +151,8 @@ L'interface suit le même design que les autres apps de l'auteur (Nuvora, Glypho
 
 ### ⚙️ Réglages
 
+Une seule colonne de sections à déplier : repliée, chacune résume ses valeurs, et Flux retient celles que tu laisses ouvertes.
+
 Apparence (système, clair ou sombre, couleur d'accent), police de l'interface et densité de la barre latérale, police des articles, taille et largeur du texte, nombre de lignes de résumé dans la liste, langue (système, français ou anglais ; « Système » affiche l'anglais si ton Mac n'est pas en français), fréquence d'actualisation, délai avant de marquer comme lu, nettoyage automatique, sensibilité des doublons, préparation hors ligne et taille du cache d'images, archive des favoris, notifications, barre des menus et lancement à l'ouverture de session, résumés automatiques, recherche automatique des mises à jour. Une courte **visite guidée** de Flux s'ouvre au premier lancement (menu de l'app › Découvrir Flux pour la revoir).
 
 ## 🧩 Compatibilité
@@ -200,11 +205,23 @@ Flux recherche une nouvelle version à chaque lancement, puis toutes les 24 heur
 - **Rechercher toi-même** : menu **Flux › Rechercher les mises à jour…**, menu ☰ de la barre d'en-tête, ou **Réglages › Mises à jour**.
 - **Couper la recherche automatique** : **Réglages › Mises à jour**. Tu peux toujours lancer une recherche à la main.
 - **Fenêtre fermée (barre des menus) ou réduite** : Flux envoie une notification par version, à condition que macOS autorise ses notifications ; clique dessus pour ouvrir la fenêtre de mise à jour.
-- **Installation** : la barre latérale montre la progression du téléchargement, puis Flux se relance. S'il n'y arrive pas, la ligne devient **Relancer Flux**, sans nouveau téléchargement.
+- **Installation** : la barre latérale montre la progression du téléchargement, puis Flux se relance et revient au premier plan. S'il n'y arrive pas, la ligne devient **Relancer Flux**, sans nouveau téléchargement.
 
 Les mises à jour sont signées : Flux refuse tout fichier qui n'a pas été signé par l'auteur.
 
 ## 📝 Historique des versions
+
+### 1.0.0
+- Flux passe en **version 1.0** : tout ce qui était prévu au départ est là.
+- Nouveau : l'**Accueil** occupe toute la fenêtre, et choisit le nombre d'articles et leur taille pour la remplir sans défiler. Une section vide ne s'affiche plus, et **Voir les … non lus** mène à la suite.
+- Nouveau : les **Réglages** tiennent dans une seule colonne de sections à déplier. Repliée, chacune résume ses valeurs, et Flux retient celles que tu laisses ouvertes.
+- Nouveau : dans un article, l'**adresse d'un lien** s'affiche en bas à gauche quand tu le survoles, ou quand tu l'atteins avec Tab.
+- Correction : après une mise à jour ou la restauration d'une sauvegarde, Flux **revient devant les autres fenêtres**.
+- Correction : dans une longue liste, la **poignée de l'ascenseur** était presque invisible ; elle est plus grande et plus contrastée.
+- Sécurité : macOS empêche maintenant un autre programme d'injecter du code dans Flux ou de lire sa mémoire.
+- Changement : **Tout marquer comme lu** et le choix de la disposition ne sont plus dans la barre d'outils de l'Accueil ; ils restent dans les listes d'articles.
+- Limite : c'est la version déjà installée qui relance Flux. En passant à la 1.0.0, il peut donc encore se rouvrir derrière tes fenêtres ; ce sera réglé à partir de la mise à jour suivante.
+- Limite : dans une petite fenêtre bien remplie, l'Accueil peut encore défiler.
 
 ### 0.14.0
 - Nouveau : **Réglages › Mises à jour** montre ta version, la date de la dernière recherche, et permet de couper la recherche automatique. **Rechercher les mises à jour…** est aussi dans le menu **Flux**.

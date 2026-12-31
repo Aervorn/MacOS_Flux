@@ -18,13 +18,15 @@ interface Props {
   canHideRead: boolean;
   onToggleHideRead: () => void;
   onMarkAllRead: () => void;
+  /** Une liste d'articles est affichée : « tout marquer comme lu » et la disposition ne servent à rien sur l'accueil. */
+  hasList: boolean;
   /** Ouvre le menu de l'app (réglages, OPML, à propos). */
   onMenu: (e: React.MouseEvent<HTMLButtonElement>) => void;
   /** Pas de connexion : on affiche une pastille « Hors ligne ». */
   offline?: boolean;
 }
 
-export default function Toolbar({ title, search, onSearch, searchInTitle, searchInBody, onSearchScope, layout, onLayout, hideRead, canHideRead, onToggleHideRead, onMarkAllRead, onMenu, offline }: Props) {
+export default function Toolbar({ title, search, onSearch, searchInTitle, searchInBody, onSearchScope, layout, onLayout, hideRead, canHideRead, onToggleHideRead, onMarkAllRead, hasList, onMenu, offline }: Props) {
   const { t } = useTranslation();
   const [scopeOpen, setScopeOpen] = useState(false);
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -138,14 +140,16 @@ export default function Toolbar({ title, search, onSearch, searchInTitle, search
         )}
       </div>
 
-      <button
-        className={styles.iconButton}
-        onClick={onMarkAllRead}
-        title={t("toolbar.markAllRead")}
-        aria-label={t("toolbar.markAllRead")}
-      >
-        <CheckCheck size={16} />
-      </button>
+      {hasList && (
+        <button
+          className={styles.iconButton}
+          onClick={onMarkAllRead}
+          title={t("toolbar.markAllRead")}
+          aria-label={t("toolbar.markAllRead")}
+        >
+          <CheckCheck size={16} />
+        </button>
+      )}
 
       {canHideRead && (
         <button
@@ -158,11 +162,13 @@ export default function Toolbar({ title, search, onSearch, searchInTitle, search
         </button>
       )}
 
-      <div className={styles.segmented}>
-        {layoutButton("list", <List size={16} />, t("toolbar.layoutList"))}
-        {layoutButton("grid", <LayoutGrid size={16} />, t("toolbar.layoutGrid"))}
-        {layoutButton("gridFull", <PanelTop size={16} />, t("toolbar.layoutGridFull"))}
-      </div>
+      {hasList && (
+        <div className={styles.segmented}>
+          {layoutButton("list", <List size={16} />, t("toolbar.layoutList"))}
+          {layoutButton("grid", <LayoutGrid size={16} />, t("toolbar.layoutGrid"))}
+          {layoutButton("gridFull", <PanelTop size={16} />, t("toolbar.layoutGridFull"))}
+        </div>
+      )}
 
       <button className={styles.iconButton} onClick={onMenu} title={t("settings.menu")} aria-label={t("settings.menu")}>
         <Menu size={16} />

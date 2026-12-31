@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import { errorMessage } from "../errors";
 import base from "./AddFeedDialog.module.css";
-import filters from "./FiltersPanel.module.css";
 import styles from "./SmartFolderDialog.module.css";
 
 interface Props {
@@ -130,11 +129,11 @@ export default function SmartFolderDialog({ uid, onSaved, onClose }: Props) {
           disabled={!loaded}
         />
         <p className={base.help}>{t("smart.keywordsHelp")}</p>
-        <label className={filters.check}>
+        <label className={styles.check}>
           <input type="checkbox" checked={wholeWord} onChange={(e) => setWholeWord(e.target.checked)} />
           {t("filters.wholeWord")}
         </label>
-        {preview !== null && <p className={filters.preview}>{t("smart.preview", { count: preview })}</p>}
+        {preview !== null && <p className={styles.preview}>{t("smart.preview", { count: preview })}</p>}
         {error && <p className={base.error}>{error}</p>}
         <div className={base.actions}>
           <button type="button" className={base.button} onClick={onClose}>

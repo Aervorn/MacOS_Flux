@@ -1,4 +1,6 @@
+/* Positionné pour accueillir l'adresse des liens */
 .reader {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;

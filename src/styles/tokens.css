@@ -10,6 +10,10 @@
   --placeholder-from: light-dark(#e6dcdf, #33272b);
   --placeholder-to: light-dark(#d9d4d2, #221e1d);
 
+  /* Poignée des ascenseurs */
+  --scrollbar: light-dark(rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.24));
+  --scrollbar-hover: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.42));
+
   /* Densité de la barre latérale : taille du texte, marge verticale des lignes, espace entre elles. */
   --sb-font: var(--text-m);
   --sb-row-py: 5px;

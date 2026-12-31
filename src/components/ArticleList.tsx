@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Layers, Star } from "lucide-react";
 import type { ArticleLayout, ArticleRow } from "../api";
@@ -12,14 +13,18 @@ interface Props {
   selectedKeys: string[];
   /** Lignes du début de l'article sous le titre (0 : aucune). */
   summaryLines: number;
+  /** En liste, sur l'accueil : cartes de même hauteur, en colonnes (variables CSS `--columns` et `--card-height`). */
+  columns?: boolean;
+  /** Avec `columns` : premier élément de la grille. */
+  lead?: ReactNode;
   onSelect: (article: ArticleRow, e: React.MouseEvent) => void;
   onMenu: (e: React.MouseEvent, article: ArticleRow) => void;
 }
 
-export default function ArticleList({ articles, layout, selectedKeys, summaryLines, onSelect, onMenu }: Props) {
+export default function ArticleList({ articles, layout, selectedKeys, summaryLines, columns, lead, onSelect, onMenu }: Props) {
   const { t, i18n } = useTranslation();
 
-  if (articles.length === 0) {
+  if (articles.length === 0 && !lead) {
     return <p className={styles.empty}>{t("list.noResults")}</p>;
   }
 
@@ -59,7 +64,8 @@ export default function ArticleList({ articles, layout, selectedKeys, summaryLin
   }
 
   return (
-    <div className={styles.list}>
+    <div className={columns ? styles.columns : styles.list}>
+      {lead}
       {articles.map((a) => {
         const selected = chosen.has(a.key);
         return (
