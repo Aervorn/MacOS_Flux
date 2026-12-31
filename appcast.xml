@@ -4,34 +4,32 @@
     <title>Flux</title>
     <link>https://github.com/Aervorn/MacOS_Flux</link>
     <item>
-      <title>Flux 0.14.0</title>
-      <pubDate>Tue, 29 Dec 2026 17:51:32 +0000</pubDate>
-      <sparkle:version>23</sparkle:version>
-      <sparkle:shortVersionString>0.14.0</sparkle:shortVersionString>
+      <title>Flux 1.0.0</title>
+      <pubDate>Thu, 31 Dec 2026 20:36:12 +0000</pubDate>
+      <sparkle:version>24</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>New: <b>Settings › Updates</b> shows your version and the date of the last check, and lets you turn automatic checks off. <b>Check for Updates…</b> is also in the <b>Flux</b> menu.</li>
-<li>Improvement: the sidebar shows the <b>progress</b> of an update's download, and errors are clearer.</li>
-<li>Fix: a <b>deleted</b> feed, folder or tag <b>no longer comes back</b> after 60 days when the sync file of an old Mac is still in iCloud Drive.</li>
-<li>Fix: an article <b>without a date</b> no longer comes back as unread after being cleaned up.</li>
-<li>Fix: syncing, backing up or restoring <b>no longer freezes the window</b>.</li>
-<li>Fix: a <b>damaged backup</b>, or one made by a newer version, is refused instead of preventing Flux from starting.</li>
-<li>Fix: apostrophes and the € sign show correctly on old websites (Windows-1252).</li>
-<li>Improvement: a feed that hasn't changed is no longer downloaded in full, and Flux does less work in the background.</li>
-<li>Security: protection against booby-trapped feeds, and an extra barrier around the content of articles.</li>
-<li>Change: backups are now in <code>iCloud Drive/Flux/Sauvegardes</code>. To find the old ones in Flux, move them from <code>Sauvegardes Tauri</code>.</li>
-<li>Limitation: a Mac turned on again after more than 60 days can still bring back items deleted on another Mac in the meantime.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : <b>Réglages › Mises à jour</b> montre ta version, la date de la dernière recherche, et permet de couper la recherche automatique. <b>Rechercher les mises à jour…</b> est aussi dans le menu <b>Flux</b>.</li>
-<li>Amélioration : la barre latérale montre la <b>progression</b> du téléchargement d'une mise à jour, et les erreurs sont plus claires.</li>
-<li>Correction : un flux, un dossier ou un tag <b>supprimé ne revient plus</b> après 60 jours quand le fichier de synchro d'un ancien Mac est resté dans iCloud Drive.</li>
-<li>Correction : un article <b>sans date</b> ne revient plus en « non lu » après son nettoyage.</li>
-<li>Correction : synchroniser, sauvegarder ou restaurer <b>ne fige plus la fenêtre</b>.</li>
-<li>Correction : une <b>sauvegarde abîmée</b> ou faite par une version plus récente est refusée, au lieu d'empêcher Flux de démarrer.</li>
-<li>Correction : les apostrophes et le signe € s'affichent correctement sur les vieux sites (Windows-1252).</li>
-<li>Amélioration : un flux qui n'a pas changé n'est plus retéléchargé en entier, et Flux travaille moins en arrière-plan.</li>
-<li>Sécurité : protection contre les flux piégés, et barrière supplémentaire autour du contenu des articles.</li>
-<li>Changement : les sauvegardes sont maintenant dans <code>iCloud Drive/Flux/Sauvegardes</code>. Pour retrouver les anciennes dans Flux, déplace-les depuis <code>Sauvegardes Tauri</code>.</li>
-<li>Limite : un Mac rallumé après plus de 60 jours peut encore faire revenir des éléments supprimés entre-temps sur un autre Mac.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v0.14.0/Flux-0.14.0.dmg" type="application/octet-stream" sparkle:edSignature="xbA2Ho1hUqIeEOqo1y12NTBdsT5tyHQhbYyC3OvusMufPW/PNeMplOLZq7qdpQpnqEqmpFQ1iAfOq3Zux2PRBg==" length="20719414" />
+      <description><![CDATA[<ul><li>Flux reaches <b>version 1.0</b>: everything planned at the start is there.</li>
+<li>New: <b>Home</b> uses the whole window, and picks the number of articles and their size to fill it without scrolling. An empty section is no longer shown, and <b>See all … unread</b> leads to the rest.</li>
+<li>New: <b>Settings</b> now fit in a single column of sections to unfold. Folded, each one sums up its values, and Flux remembers the ones you leave open.</li>
+<li>New: in an article, a <b>link's address</b> appears at the bottom left when you hover it, or reach it with Tab.</li>
+<li>Fix: after an update, or after restoring a backup, Flux <b>comes back in front of the other windows</b>.</li>
+<li>Fix: in a long list, the <b>scroll bar handle</b> was almost invisible; it is now larger and has more contrast.</li>
+<li>Security: macOS now prevents another program from injecting code into Flux or reading its memory.</li>
+<li>Change: <b>Mark all as read</b> and the layout buttons are no longer in the toolbar on Home; they stay in the article lists.</li>
+<li>Limitation: the version already installed is the one that restarts Flux. When updating to 1.0.0, it can still reopen behind your windows; this is settled from the next update on.</li>
+<li>Limitation: in a small window with a lot to show, Home can still scroll.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Flux passe en <b>version 1.0</b> : tout ce qui était prévu au départ est là.</li>
+<li>Nouveau : l'<b>Accueil</b> occupe toute la fenêtre, et choisit le nombre d'articles et leur taille pour la remplir sans défiler. Une section vide ne s'affiche plus, et <b>Voir les … non lus</b> mène à la suite.</li>
+<li>Nouveau : les <b>Réglages</b> tiennent dans une seule colonne de sections à déplier. Repliée, chacune résume ses valeurs, et Flux retient celles que tu laisses ouvertes.</li>
+<li>Nouveau : dans un article, l'<b>adresse d'un lien</b> s'affiche en bas à gauche quand tu le survoles, ou quand tu l'atteins avec Tab.</li>
+<li>Correction : après une mise à jour ou la restauration d'une sauvegarde, Flux <b>revient devant les autres fenêtres</b>.</li>
+<li>Correction : dans une longue liste, la <b>poignée de l'ascenseur</b> était presque invisible ; elle est plus grande et plus contrastée.</li>
+<li>Sécurité : macOS empêche maintenant un autre programme d'injecter du code dans Flux ou de lire sa mémoire.</li>
+<li>Changement : <b>Tout marquer comme lu</b> et le choix de la disposition ne sont plus dans la barre d'outils de l'Accueil ; ils restent dans les listes d'articles.</li>
+<li>Limite : c'est la version déjà installée qui relance Flux. En passant à la 1.0.0, il peut donc encore se rouvrir derrière tes fenêtres ; ce sera réglé à partir de la mise à jour suivante.</li>
+<li>Limite : dans une petite fenêtre bien remplie, l'Accueil peut encore défiler.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Flux/releases/download/v1.0.0/Flux-1.0.0.dmg" type="application/octet-stream" sparkle:edSignature="wHV1tP/mUn7p31/DLdwYL4QxzRl+InejFWizS40c/t4zGUAIECVvRhcf4DhoF5sow3J/ZsQb+7P/MbhQWZ+dDA==" length="20728206" />
     </item>
   </channel>
 </rss>
